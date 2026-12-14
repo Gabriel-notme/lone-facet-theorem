@@ -1,4 +1,4 @@
-# The Lone Facet Theorem
+# The Lone Facet Theorem: The minimum number of facets of a strictly monostable homogeneous convex polyhedron
 
 **We prove that a solid convex polyhedron of uniform density needs at least 14 faces to rest stably on exactly one face and tip over on every other face.**
 
