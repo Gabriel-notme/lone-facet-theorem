@@ -1,0 +1,204 @@
+\section{What the volume centroid forces on the poles}\label{sec:moments}
+
+The inclusion $-q_i/3\in Q$ alone loses information on how many poles
+are needed to represent that point. Write $\E,\E_j$ for volume and
+facet averages, $V=\vol(P)$ and $f_i=1-q_i\cdot X$ for a facet slack.
+Set
+\begin{equation}\label{eq:weights}
+ \lambda_j=\frac{|F_j|}{3V|q_j|},\quad
+ w_{ij}=\lambda_j\E_j f_i,\quad
+ b_{ik,j}=\frac32\lambda_j\E_j(f_i f_k),\quad
+ a_{ij}=b_{ii,j}.
+\end{equation}
+In particular $\lambda_j$ is the volume fraction of the cone from the
+centroid to $F_j$. All the coefficients are nonnegative. A slack with
+index $j$ vanishes on $F_j$, so $w_{jj}=b_{jk,j}=b_{ij,j}=0$.
+
+\begin{theorem}[Centroid representations]\label{thm:weights}
+For every choice of indices,
+\begin{align}
+ \sum_j\lambda_jq_j&=0,&\sum_j\lambda_j&=1,
+    &\lambda_j&\le1/4,\label{eq:mass0}\\
+ 3\sum_j w_{ij}q_j&=-q_i,& \sum_jw_{ij}&=1,
+    &w_{ij}&<37/100,\label{eq:mass1}\\
+ 2\sum_j b_{ik,j}q_j&=-q_i-q_k,&
+ \sum_j b_{ik,j}&=\tfrac52\E(f_i f_k)-1,
+    &b_{ik,j}&\le1 .\label{eq:mass2}
+\end{align}
+The total in \eqref{eq:mass2} is in $[2/3,3]$, and in $[5/3,3]$
+when $i=k$.
+\end{theorem}
+
+\begin{proof}
+For smooth $u$, apply divergence to $u$ times each coordinate vector
+and to $Xu$, respectively. Since $X\cdot q_j=1$ on $F_j$,
+\[
+ \sum_j\lambda_j(\E_j u)q_j=\tfrac13\E\nabla u,\qquad
+ \sum_j\lambda_j\E_j u=\E(u+X\cdot\nabla u/3).
+\]
+Substitute $1,f_i,f_i f_k$ using $\E f_i=1$ and $X\cdot\nabla f_i=f_i-1$.
+
+\emph{One slack.} Set $S(t)=\Prob(f_i\ge t)$ and $R=\max_P f_i$. Contracting $P$
+towards a maximizer by the factor $1-t/R$ gives
+$S(t)\ge(1-t/R)^3$ for $0\le t\le R$. Integration gives $R\le4$.
+The Brunn--Minkowski inequality applied to the nested superlevel
+sets makes $S^{1/3}$ concave on $[0,R]$. Its right derivative at $0$
+is $-|F_i|/(3V|q_i|)=-\lambda_i$, by slicing. Hence
+$S(t)\le(1-\lambda_i t)_+^3$, and integration gives $\lambda_i\le1/4$.
+
+The difference $S(t)-(1-t/4)_+^3$ can change sign only from positive
+to negative on $(0,4)$. Indeed, compare the concave cube root with
+the line $1-t/4$ starting at the same point, and use $R\le4$.
+The two integrals are equal, so multiplication by $2t$ and integration
+gives $\E f_i^2\le8/5$. For the other estimate take $O\in F_i$
+in Lemma~\ref{lem:radial}. Now $f_i(X)=r f_i(Z)$, so
+$\E f_i^2\ge\E r^2/(\E r)^2=16/15$.
+
+\emph{One facet.} It suffices to prove $a_{ij}\le1$ for $i\ne j$,
+since $b_{ik,j}^2\le a_{ij}a_{kj}$. Let $F(u,v)=\Prob(f_i\ge u,f_j\ge v)$,
+log concave by Brunn--Minkowski. Given $0<y<1$ take $r,s$ with
+$\int_0^r F(t,0)\,dt=\int_0^s F(0,t)\,dt=y$. For $A+B=1$,
+$A,B>0$, put $h=(A/r+B/s)^{-1}$, $\theta=Ah/r$. Then
+\[
+ h'=\theta^2r'/A+(1-\theta)^2s'/B
+ \ge (r')^\theta(s')^{1-\theta}\ge1/F(Ah,Bh).
+\]
+Indeed use weighted AM--GM and
+$(A/\theta)^\theta(B/(1-\theta))^{1-\theta}\le1$, then
+$r'=1/F(r,0)$, $s'=1/F(0,s)$ and log concavity.
+Integrating in $y$ gives $\int_0^\infty F(At,Bt)\,dt\ge1$.
+With $\tau=B/A$, $\E\min(f_i,f_j/\tau)\ge1/(1+\tau)$. Hence
+\[
+ 1\ge\lim_{\tau\downarrow0}\tau^{-1}\E(f_i-f_j/\tau)_+
+   =\frac1{V|q_j|}\int_{F_j}\int_0^4(f_i-u)_+\,du\,dA=a_{ij}.
+\]
+Slice at $f_j=\tau u$. The translated slices converge almost
+everywhere to $F_j$ with bounded support, justifying the limit.
+
+\emph{Reduction to an interval.} For nonnegative affine $f,g$ with
+$\E f=1$, $\E g>0$ and continuous $\varphi$, the ratio
+$\E(g\varphi(f))/\E g$ is bounded by the infimum and supremum of
+\begin{equation}\label{eq:needles}
+ \frac{\int_0^1 G(t)\varphi(u+dt)k(t)^2\,dt}{\int_0^1G(t)k(t)^2\,dt},
+ \qquad u+d\mu=1,\quad\mu=\int tk^2/\int k^2.
+\end{equation}
+Here $u,d\ge0$, $[u,u+d]\subset f(P)$, and $G,k$ are nonzero
+nonnegative functions, affine and concave respectively.
+For the upper estimate replace $g$ by $g+\delta$, $\delta>0$.
+Project onto a plane containing both gradients. Of the lines bisecting
+projected area one pulls back to a cut preserving $\E f=1$ in both
+halves. Indeed for an oriented unit normal the unique bisecting offset
+is continuous by strict increase of area, and the integral of $f-1$
+on one side changes sign on reversal. Keep the half with larger ratio.
+Repeat. The nested projections shrink to a point or segment since
+their areas halve. If $f$ is constant there, the limit is $\varphi(1)$.
+Otherwise write $f=u+dt$ on each retained body, using its current
+range. The density of $t$ is proportional to a concave function
+squared by Brunn--Minkowski on slices. As the range endpoints
+converge, $g+\delta$ differs uniformly by $o(1)$ from its affine
+parametrization $G(t)$ on the limiting segment, by compactness.
+Since $G\ge\delta$, this proves the upper estimate on letting
+$\delta\downarrow0$. Negate $\varphi$ for the lower estimate.
+
+\emph{Mixed mass.} Concavity makes $k/(1-t)$ increasing and $k/t$
+decreasing in the weak sense. Comparing with the densities
+$3(1-t)^2,3t^2$ gives $1/4\le\mu\le3/4$, strictly unless the
+corresponding normalized densities agree. We claim $\E(f_i f_k)\ge2/3$.
+Use \eqref{eq:needles} with $\varphi(x)=x$. Under the normalized
+density $k^2$ it suffices by bilinearity to check pairs of $t,1-t$.
+Only the unlike pair needs proof. Choose $\ell=a(1-t)+bt$, $a,b\ge0$,
+so $\ell^2$ has mass one and mean $\mu$, possible by continuity.
+The difference $k^2-\ell^2$ is nonnegative on an interval $[c,d]$
+and nonpositive elsewhere by concavity. Integrating against
+$(t-c)(t-d)$ shows that replacing $k^2$ by $\ell^2$ can only
+decrease the mean of $t(1-t)$. Directly,
+\[
+ 3\int t(1-t)\ell^2\int\ell^2-2\int t\ell^2\int(1-t)\ell^2
+       =(a-b)^2(3a^2+8ab+3b^2)/360\ge0 .
+\]
+This and the one-slack estimates with Cauchy--Schwarz prove the
+claimed total mass bounds.
+
+\emph{One parent.} With $f=f_j,g=f_i$, slicing as above gives
+$3w_{ij}=\lim_{L\to\infty}\E(gL\exp(-Lf))/\E g$ by right continuity
+of slice integrals at zero. In \eqref{eq:needles} choose data within
+$1/L$ of the supremum for $\varphi(x)=L\exp(-Lx)$ and normalize
+$\max k_L=G_L(0)+G_L(1)=1$ using one-sided limits. Pass to a
+subsequence realizing the upper limit, with $u_L\to u$, $G_L\to G$
+uniformly and $k_L\to k$ locally uniformly on $(0,1)$ by interior
+slope bounds. Since $k_L(t)\ge\min(t,1-t)$, the limiting denominator
+is positive and $\mu_L\to\mu$ by dominated convergence.
+
+If $u>0$ the ratio tends to zero. Otherwise
+$d_L=(1-u_L)/\mu_L\to1/\mu$. Fix $0<\eta<1$. The contribution of
+$t>\eta$ tends to zero, while on $0\le t\le\eta$ concavity gives
+\[
+ k_L(t)\le\frac{1-t}{1-\eta}\,k_L(\eta),\qquad
+ G_L(t)\le G_L(0)+\eta .
+\]
+Use $\exp(-Lu_L)\le1$ and
+$\int_0^\eta L\exp(-Ld_Lt)\,dt\le1/d_L$.
+First taking the upper limit and then $\eta\downarrow0$ gives
+\begin{equation}\label{eq:limitw}
+ 3w_{ij}\le\frac{\mu k(0)^2G(0)}{\int Gk^2}
+       \le\frac{\mu k(0)^2}{(1-\mu)\int k^2}.
+\end{equation}
+Here $k(0)$ is the right limit. This argument allows arbitrarily
+steep slopes near the endpoint.
+
+Suppose $a=k(0)>0$, the other case being immediate.
+By the mean bounds, $\mu<3/4$ since $k$ is not proportional
+to $t$. Choose $r\ge0$ so that $\ell(t)=a(1-t+rt)$ gives the
+same mean under density proportional to $\ell^2$. Let $A=\int k^2$
+and $A_0=\int\ell^2$. If $A<A_0$, the concave function
+$k/\sqrt A-\ell/\sqrt{A_0}$ is strictly positive at zero. The
+normalized densities must then cross from positive difference to
+negative difference just once, with both signs on sets of positive
+measure. Integrating against $t$ minus the crossing point would give
+a strictly smaller mean for $k^2$. Hence $A\ge A_0$.
+
+Substitute $A_0=a^2(1+r+r^2)/3$ and
+$\mu=(1+2r+3r^2)/(4(1+r+r^2))$ in \eqref{eq:limitw}.
+Then $w_{ij}\le(1+2r+3r^2)/[(1+r+r^2)(3+2r+r^2)]$. The numerator
+of its derivative is
+$1+6r-6r^2-16r^3-15r^4-6r^5$. There is just one positive root,
+between $.46797$ and $.46798$ by substitution and the one sign
+change. Evaluating the original numerator at the upper endpoint
+and its denominator at the lower gives a ratio below $.36994$.
+\end{proof}
+
+\subsection{Directional tests and shared ancestors}\label{sec:directional}
+Fix a direction $v\ne0$ of arbitrary length, write $s_j=q_j\cdot v$
+and $H_v=\max_j s_j>0$, and let $U_j\ge s_j$ be available upper
+bounds. We use decreasing order statistics $U_{(1)}\ge U_{(2)}\ge
+\cdots$, distinguishing their ranks from their original labels.
+The diagonal part of \eqref{eq:mass2} gives
+\begin{equation}\label{eq:top3}
+ -s_i=\sum_{j\ne i}a_{ij}s_j\le
+ \text{sum of the three largest positive parts among the other }s_j .
+\end{equation}
+To see this, fill the largest positive entries first, with capacity one
+per entry and total at most three. In \eqref{eq:mass0} we must use
+a total mass of exactly one. Thus the four largest \emph{signed}
+projections sum to at least zero. The weaker bound $w_{ij}\le2/5$
+in \eqref{eq:mass1} similarly gives
+\begin{equation}\label{eq:signed}
+ 0\le\sum_{j=1}^4 U_{(j)},\qquad
+ -5s_i\le6U_{(1)}+6U_{(2)}+3U_{(3)}.
+\end{equation}
+In particular the third term in the second inequality can be negative.
+
+For an application with many shared comparisons, let $p$ be a
+maximum parent of $q_j$ and let $B$ include every label with
+$q_j\cdot q_k>|q_j|^2$, excluding $j$. Write $G_{ij}=q_i\cdot q_j$,
+using the index of $p$ in subscripts. Since $w_{ii}=0$, the total
+mass placed in $B$ by row $i$ is at most
+$c=\min(1,.37|B\setminus\{i\}|)$. Taking the scalar product of
+\eqref{eq:mass1} with $q_j$ gives
+\begin{equation}\label{eq:shared37}
+            G_{ji}+3cG_{jp}+3(1-c)G_{jj}\ge0.
+\end{equation}
+The same Gram matrix must work for every row $i$. The use of a
+short list $B$ requires a prior reason for excluding every omitted
+strict comparison, as in Section~\ref{sec:setup}.
+

@@ -1,0 +1,342 @@
+\section{Coupling the two sides of a central section}\label{sec:volume}
+
+Knowing the facet inequalities on a plane does not specify their slopes
+out of the plane. We eliminate these slopes using both projected
+centroid equations. The \emph{ends} below are the two ends of a chord
+parallel to the $y$-axis. The \emph{sides} are the signs of $z$.
+A choice of side for a row has consequences at both signs.
+
+\subsection{A centred planar body}\label{sec:planar}
+Write the inequalities in linear coordinates as $u_jx+b_jy+c_jz\le1$,
+initially with $b_j\ne0$. Group by $b_j>0$ and $b_j<0$ into
+$\mathcal I_1,\mathcal I_2$, respectively. Put
+$(H_j,d_j,s_j)=(1,u_j,c_j)/|b_j|$. The chord length is
+\begin{equation}\label{eq:width}
+ W(x,z)=\left(\sum_{i=1}^2\min_{j\in\mathcal I_i}
+                      (H_j-d_jx-s_jz)\right)_+ .
+\end{equation}
+Only the sum is truncated. For $v\ne0$ set
+$\mathcal J(v)=12\int_0^\infty t^2W(tv)\,dt$ and put
+\begin{equation}\label{eq:MN}
+ M=\mathcal J(1,0),\qquad N=\mathcal J(-1,0),\qquad
+ A=(N/M)^{1/3}\le2
+\end{equation}
+by Lemma~\ref{lem:eight}. The body $L=\{0\}\cup\{\mathcal J\ge M\}$
+is convex. Indeed, partition $[0,1]$ into intervals, choosing on each
+one row from each end. With $H,d,s$ denoting the sums on an interval,
+put $C=\sum H\Delta r^3$ and $D(v)=\sum(dv_x+sv_z)\Delta r^4$. Then
+\begin{equation}\label{eq:row-support}
+ D(v)\le C^{4/3}\mathcal J(v)^{-1/3},\qquad
+ L=\bigcap\{v:D(v)\le C^{4/3}M^{-1/3}\}.
+\end{equation}
+For the ray length $T$ of the projection of $P$, integrate the chosen
+pairs at $t=Tr$ to get $\mathcal J(v)\le4CT^3-3D(v)T^4$. For $D>0$
+the maximum is $C^4/D^3$. The active pairs give equality since
+$C=TD$ by cancellation at switches and zero terminal width.
+The first bound also holds for a subsystem retaining the chosen pairs.
+On an infinite ray no pair decreases, so $D\le0$.
+
+By radial integration on any cone $\mathcal C$,
+\begin{equation}\label{eq:conemoment}
+ \int_{\mathcal C}vW(v)\,dv=\frac M4\int_{L\cap\mathcal C}v\,dv .
+\end{equation}
+Indeed its radial function cubed is $\mathcal J/M$ in each unit
+direction. Thus $L$ has centroid zero and axial interval $[-A,1]$. Take a
+support $x+\lambda z=1$ at $(1,0)$ and use $x+\lambda z$ as the new
+$x$. The construction commutes with this shear. Now $x\le1$ on $L$,
+$s_j$ becomes $s_j-\lambda d_j$, and $M,N,H_j,d_j$ are unchanged.
+
+At $x=0$ let $L$ span $[-Z_-,Z_+]$ in $z$. On each side write
+$u=\sigma z/Z_\sigma$ and let $K_\sigma$ be the image of that half
+of $L$. With integrals over $K_\sigma$ in $dx\,du$ put
+\[
+ p_\sigma=6\int x_+,\quad q_\sigma=6\int(-x)_+,\quad
+ S_\sigma=p_\sigma-q_\sigma,\quad V_\sigma=24\int u .
+\]
+The centroid equations read
+\begin{equation}\label{eq:twoequations}
+ Z_+S_++Z_-S_-=0,\qquad Z_+^2V_+=Z_-^2V_- .
+\end{equation}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.78\linewidth]{figures/section.pdf}
+\caption{Shear and separate rescaling. The part to the left of
+$-A$ still contributes to both moments.}\label{fig:section}
+\end{figure}
+
+\subsection{Assignment and the two-sided test}\label{sec:assignment}
+At each end retain on both sides a reference $j_i$ minimizing $H_j$,
+with value $H_i^*$. Assign every other row to one sign satisfying
+$\sigma(s_j-s_{j_i})\ge0$, choosing either at equality. On the other
+vertical ray the reference is no larger than that row. Let
+$\mathcal I_{i,\sigma}$ contain the reference, all rows assigned to
+$\sigma$ and any further rows. Set
+\begin{equation}\label{eq:relax-axis}
+ N_\sigma=12\int_0^\infty t^2
+ \left(\sum_i\min_{j\in\mathcal I_{i,\sigma}}(H_j+d_jt)\right)_+dt .
+\end{equation}
+
+\begin{theorem}[Two-sided section test]\label{thm:coupling}
+For a polytope of volume centroid zero with $b_j\ne0$, use this
+simultaneous assignment. Take $m\ge M$, $0<b\le N$ with all rows,
+$0<n_\sigma\le N_\sigma$ and $0\le l_\sigma\le(L_1+L_2)_+$
+from any trial on side $\sigma$ in Section~\ref{sec:transport}. Then
+\begin{equation}\label{eq:score}
+ \boxed{\displaystyle\sum_{\sigma=\pm}
+ F(n_\sigma/m,l_\sigma/m)+G((b/m)^{1/3})\ge0,}
+\end{equation}
+where $F(u,v)=3+2u^{-1/3}-v^{2/3}$ and
+$G(a)=\tfrac3{16}(2-a)_+^2(1+3/a^2+2/a^3)^2$.
+\end{theorem}
+
+A contradiction requires a negative upper bound for every
+simultaneous assignment. First, $p_\sigma\le3+2(M/N_\sigma)^{1/3}$. The active pairs on the
+vertical ray can be chosen among the retained rows. Their support
+in \eqref{eq:row-support} is tight at $(0,\sigma Z_\sigma)$.
+Apply the same selection to $(-1,0)$ in the subsystem. For $x\ge0$
+on $K_\sigma$ this gives
+\[
+ u\le1+xM^{1/3}D(-1,0)/C^{4/3}\le1+x(M/N_\sigma)^{1/3},
+\]
+also for $N_\sigma=\infty$. Integrate against $6x$ on $[0,1]$.
+
+\subsection{Transporting the two ends}\label{sec:transport}
+Fix $\sigma$. For $t,z\ge0$ use \emph{all} rows to define
+\[
+ P_i(t,z)=\min_{j\in\mathcal I_i}(H_j+d_jt-\sigma s_jz),
+ \qquad \psi_i(z)=P_i(0,z).
+\]
+Let $B$ end the positive interval of $W(0,\sigma z)$ in the projection
+of $P$, so $\sum_i\psi_i(B)=0$. On $0<y<1$ put
+$h_i(y)=\psi_i(By)-By\psi_i'(By)$ almost everywhere. These are the
+active intercepts, nondecreasing since the envelopes are concave.
+Set $C_i=3\int_0^1y^2h_i(y)\,dy$. Integration by parts on this ray
+and \eqref{eq:conemoment} on the negative horizontal quadrant give
+\begin{equation}\label{eq:BCM}
+ B^3(C_1+C_2)=MZ_\sigma^3,\qquad
+ I:=24\int_{t,z\ge0}tW(-t,\sigma z)\,dt\,dz=MZ_\sigma q_\sigma .
+\end{equation}
+
+\paragraph{Trials.}
+On a common bounded domain $\Omega=\{0\le t\le T_0,\ 0\le\ell\le r(t)\}$
+with $0\le r\le1$ (extended by zero)
+use $d\mu=24t\ell\,dt\,d\ell$ of total mass $R>0$.
+At each end independently order a finite partition into cells of
+positive mass, initially in nondecreasing order along almost every
+fixed-$t$ fibre as $\ell$ increases. In a cell spanning cumulative
+mass $[R_0,R_1]$ put
+\[
+ y_i(t,\ell)=\frac1{R_1-R_0}\int_{R_0}^{R_1}\sqrt{p/R}\,dp .
+\]
+Complete each graph by its upward jumps, including a final jump to
+$1$ at $r(t)$. On the resulting path $\Gamma_i(t)$ the product
+$\ell y$ runs monotonically from zero to $r(t)$.
+
+Choose measurable integrable bounds
+$P_i(t,B\ell y)\ge f_i(t,\ell,y)+\ell\psi_i(By)$. One may use the
+minimum over all rows of $(1-\ell)H_j+d_jt$, by bounding $\psi_i$
+by row $j$. For an unassigned row the reference gives instead
+\begin{equation}\label{eq:unassigned}
+ (1-\ell)H_j+d_jt+\ell(H_j-H_i^*)+B|s_j-s_{j_i}|\ell y .
+\end{equation}
+The last term may be dropped. If this row is active on the opposite
+vertical ray within its projected length $B'$, then
+$B'|s_j-s_{j_i}|\ge H_j-H_i^*$ and $B/B'\ge1/3$ by $-P/3\subset P$.
+Only with this additional information can one infer the extra
+$\ell y(H_j-H_i^*)/3$ from activity. Define signed quantities
+\begin{equation}\label{eq:trial}
+ L_i=\frac{3\sqrt R}2\int_0^\infty24t
+         \int_{\Gamma_i(t)}f_i(t,\ell,y)\,d(\ell y)\,dt .
+\end{equation}
+
+\begin{lemma}\label{lem:transport}
+We have $q_\sigma\ge((L_1+L_2)_+/M)^{2/3}$.
+\end{lemma}
+\begin{proof}
+Restrict $I$ to $z\le Br(t)$ and bound $W$ below by the signed sum
+$P_1+P_2$. In each summand change variables along its own path by
+$z=B\ell y$. For the part involving $\psi_i$,
+\[
+ \int_{\Gamma_i(t)}\ell\psi_i(By)\,d(\ell y)
+ =\tfrac12r(t)^2\psi_i(B)
+   +\int_0^{r(t)}\ell\int_{y_i(t,\ell)}^1 h_i(v)\,dv\,d\ell .
+\]
+Indeed the differential is
+$\tfrac12d(\ell^2y\psi_i(By))+\tfrac12\ell^2h_i(y)\,dy$.
+Write $\ell^2/2=\int_0^\ell w\,dw$ and interchange the integrals
+along the monotone path. The terminal terms cancel because the
+two paths have the same $r(t)$. Concavity of
+$D_i(a)=\int_a^1h_i(v)\,dv$ gives by Jensen on each cell
+\[
+ \int_\Omega D_i(y_i)\,d\mu\ge
+ \int_0^R D_i(\sqrt{p/R})\,dp=RC_i/3 .
+\]
+Hence $I/B\ge2(L_1+L_2)/(3\sqrt R)+R(C_1+C_2)/3$.
+When the sum is positive the arithmetic--geometric mean bounds this
+below by $(L_1+L_2)^{2/3}(C_1+C_2)^{1/3}$. Use \eqref{eq:BCM}
+and otherwise $I\ge0$.
+\end{proof}
+
+For $f_i$ a minimum of affine functions of $t,\ell$ alone, integration
+by parts yields
+\begin{equation}\label{eq:trial-parts}
+ L_i=\frac{3\sqrt R}2\int_0^\infty24t\,r(t) f_i(t,r(t))\,dt
+ +\int_\Omega \frac{R_1^{3/2}-R_0^{3/2}}{R_1-R_0}
+                   (-\partial_\ell f_i)\,d\mu .
+\end{equation}
+The right side in any fixed cell order is an admissible lower
+estimate. Indeed spread each cell uniformly over its rank interval,
+with weight $3\sqrt p/2$. The derivative $-\partial_\ell f_i$
+takes finitely many values and is nondecreasing on fibres. Sorting
+by increasing value, grouping ties, maximizes the integral since
+each upper level set receives the rightmost ranks of its mass.
+This order is admissible and leaves the signed boundary term
+unchanged. For an arbitrary order one must bound the whole signed
+functional, whereas on a monotone path the measure in
+\eqref{eq:trial} is positive.
+
+\subsection{Eliminating the two heights}\label{sec:correction}
+
+\begin{lemma}\label{lem:heightcost}
+$S_++S_-\ge-G(A)$.
+\end{lemma}
+\begin{proof}
+We compare the corrected vertical moments $V-S^2$. Indeed
+\eqref{eq:twoequations} implies
+$Z_+^2(V_+-S_+^2)=Z_-^2(V_--S_-^2)$.
+Omit the sign on one side and put
+\[
+ P_*=3+2/A,\quad B_0=P_*^2+3+4A,\quad C_0=A^4+3+4A .
+\]
+We claim
+\begin{equation}\label{eq:VC}
+ V-S^2\ge C_0+2A^2S\quad(S\ge0),\qquad
+ V-S^2\le B_0\quad(S\le0).
+\end{equation}
+
+For nonnegative concave $f$ on $[0,1]$ with $f(0)=1$ and
+$d=6\int_0^1 tf(t)\,dt$ we have
+\begin{equation}\label{eq:d2}
+ 12\int_0^1 f(t)^2\,dt\ge d^2+3.
+\end{equation}
+Indeed $g=f-1-(d-3)t/2$ has $\int tg=0$ and $g(t)/t$ is
+nonincreasing. Thus $\int g\ge0$, by integrating $(a-t)g(t)$ at a
+sign change $a$ (the one-sign case is immediate). Expanding the
+square proves the inequality, with equality for the affine part.
+
+On $0\le x\le1$ the chord of $K_\sigma$ starts at zero, so
+\eqref{eq:d2} gives $V^{\rm R}\ge p^2+3$ for this contribution.
+Write $[-T,1]$ for the horizontal projection and $w(t)$ for the
+chord length at $x=-t$, $0\le t\le T$.
+Here $T\ge A$, $w(0)=1$, and $w$ is concave by convexity. The
+lower endpoint may be positive beyond $A$. Moving it down to zero
+with length fixed and applying \eqref{eq:d2} to $w(T\,\cdot)$ gives
+\[
+ V^{\rm L}\ge12\int_0^T w^2\ge q^2/T^3+3T\ge4\sqrt q .
+\]
+Since $w(t)\ge1-t/A$ on $[0,A]$, $q\ge A^2$. With $p=q+S$
+this proves the first inequality of \eqref{eq:VC}.
+
+For the other direction take a support at $(0,1)$ of the form
+$u\le1+(1/A-k)x$. The point $(-A,0)$ gives $k\ge0$.
+Thus $p\le P_*-2k$ and $V^{\rm R}\le(P_*-2k)^2+3$ by integrating
+the affine bound. On $[0,A]$ the chord starts at zero. Write
+$w=1-t/A+h$ with $0\le h\le kt$.
+Using $h\le kt$ in the cross term and $h^2\le kth$ gives
+\[
+ 12\int_0^A w^2\le4A+4kA^2+12k\int_0^A th(t)\,dt .
+\]
+For $t>A$ every point satisfies $u\le kt$, giving at most
+$24k\int_A^T tw(t)\,dt$ more. Since
+$q-A^2=6\int_0^A th+6\int_A^T tw$, we obtain
+\[
+ V\le B_0+4k(k-P_*+q)\le B_0+4k(-S-k)\le B_0+(-S)_+^2 .
+\]
+
+Unless both $S_\sigma$ vanish, write $S_h=t>0>S_l$.
+Equation \eqref{eq:VC} gives $Z_h^2(C_0+2A^2t)\le Z_l^2B_0$,
+whence
+\[
+ -S_l-t=t(Z_h/Z_l-1)
+ \le t\left(\sqrt{B_0/(C_0+2A^2t)}-1\right)
+ \le\frac{(B_0-C_0)^2}{16A^2C_0}.
+\]
+For a positive parenthesis use $\sqrt u-1\le(u-1)/2$, decrease
+the denominator to $2C_0$ and maximize the quadratic in $t$.
+Finally $B_0-C_0=(2-A)(A+1)^2(A^3+3A+2)/A^2$ and
+$3C_0-(A+1)^4=2(A-2)^2(A+1)^2$, giving the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coupling}]
+For the common assignment, the positive bound and
+Lemma~\ref{lem:transport} give $S_\sigma\le F(n_\sigma/m,l_\sigma/m)$.
+Sum and use Lemma~\ref{lem:heightcost} and
+$G((b/m)^{1/3})\ge G(A)$.
+\end{proof}
+
+\subsection{Continuous parameter boxes}\label{sec:interpolate}
+Call the left side of \eqref{eq:score} the score of a record
+$(m,b,n_+,n_-,l_+,l_-)$ with $m,b,n_\pm>0$, $l_\pm\ge0$.
+
+\begin{lemma}[Interpolation]\label{lem:records}
+Fix the assignment and trials. If a nonnegative combination of records
+supplies the bounds in Theorem~\ref{thm:coupling}, at least one
+record of positive weight has nonnegative score.
+\end{lemma}
+\begin{proof}
+The score is convex and nonincreasing in the five ratios to $m$.
+Indeed $-v^{2/3}$ is convex, products of nonnegative decreasing
+convex functions are convex by multiplying the chord bounds, and
+composition of $G$ with the concave cube root preserves convexity.
+For coefficients $\alpha_j$, all five combined ratios use the same
+convex weights $\alpha_jm_j/\sum_i\alpha_i m_i$. Apply Jensen.
+\end{proof}
+
+Pointwise lower bounds interpolate through minima by concavity,
+and through integration against positive measures. Interpolate the
+signed sum of the two trial contributions before taking its positive
+part. Clipping negative corner values first can raise the bound.
+A common trial on a box permits different orders at its two ends.
+
+Suppose $H_j\ge h$ and $H_j-H_i^*\ge\Delta$ by interpolation,
+with nonnegative corner values of $\Delta$. One positive value of
+positive weight excludes this row as reference. On its unassigned
+side one may omit it in \eqref{eq:relax-axis} at the positive
+corners, retaining it elsewhere to weaken the lower estimate.
+If all contributing differences are zero keep it on both sides.
+The mixed minimum still includes $(1-\ell)h+d_jt+\ell\Delta$ and
+$b$ still uses all rows. Sign interchange must be simultaneous at
+both ends.
+
+For $v=-d_j\ge v_0$ and $H_j\ge I_0+A_0(v-v_0)$ one may use
+$I_0-v_0t$ on the axis up to $t=A_0$. In the mixed minimum
+$(1-\ell)I_0-v_0t$ is valid up to $A_0(1-\ell)$, whereas the
+unassigned bound $I_0-\ell H-v_0t$ with $H\ge H_i^*$ is valid up to
+$A_0$. This follows by collecting the coefficient of $v-v_0$.
+
+\subsection{Parallel facets}\label{sec:parallel}
+Keep the physical $x$-vector $J$ fixed. Perturb the $y$-vector $K$
+to $K'$ with $q_j\cdot K'\ne0$ for every pole. For each original
+zero row $q_j\cdot K=0$ suppose
+\begin{equation}\label{eq:cutoff-zero}
+ 1+tq_j\cdot J\ge0\quad(0\le t\le T),\qquad
+ t\le T(1-\ell)\quad\text{on the mixed trial}.
+\end{equation}
+Allow different cutoffs for different estimates. With strict margin
+$\delta>0$, keep these rows on both sides. Their basic mixed rows
+are at least $\delta(1-\ell)/|q_j\cdot K'|$. Each end has an
+original nonzero row by boundedness, and its reference gives a basic
+mixed row at most a constant times $1-\ell$. Thus the new rows
+cannot lower the basic minima or become references for small
+perturbations. At $\ell=1$ all basic terms vanish. The axis case takes $\ell=0$.
+
+The full $M,N$ converge by bounded convergence on uniformly bounded
+sections, since the boundary has area zero. Keep all original
+constraints in bounding $M$. Along a subsequence take constant
+references and assignments. The remaining basic rows and intercept
+differences converge uniformly on bounded trials, independently of
+the supporting shear. A bonus from activity would require separate justification.
+For weak margins first contract $t$ in the lower estimates by
+$0<\rho<1$, obtaining margin $1-\rho$. Each cell mass scales by
+$\rho^2$, preserving normalized ranks. Pass first to $K'\to K$,
+then to $\rho\uparrow1$ by continuity of the finite-row integrals.

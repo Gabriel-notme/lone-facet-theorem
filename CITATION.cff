@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint if you use these results or verification programs."
+type: software
+title: "The Lone Facet Theorem: verification programs and mathematical documentation"
+authors:
+  - family-names: Jiang
+    given-names: Kexin
+preferred-citation:
+  type: unpublished
+  title: "The Lone Facet Theorem: The minimum number of facets of a strictly monostable homogeneous convex polyhedron"
+  authors:
+    - family-names: Jiang
+      given-names: Kexin
+  year: 2026
+  notes: "Preprint with computational supplement"

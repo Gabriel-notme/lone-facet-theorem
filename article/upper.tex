@@ -1,0 +1,62 @@
+\section{The fourteen facets and their projections}\label{app:upper}
+
+Each row of Reshetov's data \cite[Appendix A]{Reshetov} represents
+$n_i\cdot X\le |n_i|^2$ before translation. Here $d_i$ counts the
+vertices of the facet and $j_i$ attains the maximum in $m_i$.
+We compute the floors exactly to distinguish all strict signs.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}rrrrrrr@{\hspace{6mm}}rrrrrrr@{}}
+\toprule
+$i$ &\multicolumn{3}{c}{$n_i$}&$d_i$&$j_i$&$\lfloor10^8m_i\rfloor$&$i$ &\multicolumn{3}{c}{$n_i$}&$d_i$&$j_i$&$\lfloor10^8m_i\rfloor$\\
+\cmidrule(lr){2-4}\cmidrule(lr){9-11}
+1&19&70&$-410$&6&4&57260&8&0&$-73$&253&5&14&180692\\
+2&0&289&$-186$&3&12&214693&9&$-27$&$-85$&$-443$&6&1&34273\\
+3&$-26$&$-389$&$-2$&8&5&234926&10&0&107&201&4&11&45636\\
+4&$-6$&207&$-331$&4&2&127748&\textbf{11}&0&181&103&6&10&$\boldsymbol{-28632194}$\\
+5&13&$-329$&101&6&7&329572&12&0&287&$-27$&5&11&496417\\
+6&1&$-167$&233&3&8&70799&13&32&$-394$&$-134$&7&3&306096\\
+7&$-5$&$-263$&181&4&6&20735&14&0&18&244&5&10&359760\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The origin is strictly interior. The relation
+$870218n_1+3244239n_2+794695n_3+4127928n_6=0$ and
+$\det(n_1,n_2,n_3)\ne0$ imply boundedness, since every recession
+direction would be orthogonal to these three independent vectors.
+Of the 364 triples of planes, solve the 344 with independent
+normals and keep distinct feasible solutions. These are all
+24 vertices since the active normals at a vertex span $\R^3$.
+The facet pairs sharing two vertices give 36 edges.
+The rows are distinct after normalization and each supports a
+positive-area polygon.
+
+Let $o_i$ be the arithmetic mean of the vertices of $F_i$. For each
+edge $[a,b]$ of that face put $V_{iab}=|\det(o_i,a,b)|/6$.
+The triangles $[o_i,a,b]$ partition $F_i$ up to their boundaries.
+Coning them to zero gives the exact volume and centroid
+\begin{equation}\label{eq:uppercentroid}
+ V=\sum_{i,[a,b]}V_{iab},\qquad
+ g=\frac{\sum_{i,[a,b]}V_{iab}(o_i+a+b)}{4V}.
+\end{equation}
+For orientation, $V\simeq 2.6462515421\cdot10^9$ and
+$g\simeq(-104.101478,8.465022,-47.562448)$.
+Use the exact \eqref{eq:uppercentroid} to set
+$u_i=n_i\cdot n_i-n_i\cdot g$ and $q_i=n_i/u_i$. For $j\ne i$ the
+individual residual can be checked in either coordinate system:
+\[
+ \frac{q_j\cdot q_i}{|q_i|^2}-1
+ =\frac{n_j\cdot (g+u_i n_i/|n_i|^2)-|n_j|^2}{u_j}.
+\]
+Only facet 11 is stable. The least positive $m_i$ occurs at facet 7.
+The program \code{upper.py --json} gives the exact coordinates,
+volumes, centroid, feet and all 182 off-diagonal residuals.
+
+For $i\ne11$ the $j_i$ give the two paths in Figure~\ref{fig:example},
+written from the root as $(11,12,2,4,1,9)$ and
+$(11,10,14,8,6,7,5,3,13)$. The root has no parent.
+The unique mark is $q_{13}$, with $H\simeq .52560845$
+after normalizing the root.

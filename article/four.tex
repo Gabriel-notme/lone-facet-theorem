@@ -1,0 +1,372 @@
+\section{A complete family by hand: the fourth step}\label{sec:four}
+
+We give the obstruction for every maximum tree whose mark has depth
+four. The other branches, the number of poles, and even polyhedrality
+will play no role. This example illustrates why the volume centroid
+is more restrictive than a bound on the extent of the body in opposite
+directions.
+
+If turning were the only issue, a path could turn by $\pi/5$ at each
+comparison and once more in the final projection. It would reach the
+last value in \eqref{eq:fourvalue}, beyond the required $1/3$. But to
+reach so far, $P$ must extend almost three units in direction $-e$
+while lying behind the plane $e\cdot X=1$. A body balanced in that
+position has little room for further cuts near its broad end.
+The intermediate poles of the path specify three such cuts. We measure
+their combined effect twice, from opposite ends of the body.
+
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=\linewidth]{figures/turn.pdf}
+ \caption{Left, the planar equality configuration of the angular
+ bound alone. The dashed segment gives the projection onto $-e$.
+ Right, a schematic radial decomposition. The level surfaces of the
+ radial fraction from $B$ are homothetic copies of $P$. Different
+ affine lower bounds may be used on successive layers. The sketches
+ illustrate separate parts of the argument.}\label{fig:turn}
+\end{figure}
+
+\begin{theorem}[Endpoint separation]\label{thm:endpoint}
+Let $P$ be a three-dimensional convex body with volume centroid zero
+and $Q=P^\circ$. Choose $e,q_1,q_2,q_3,f\in Q$ with $|e|=1$ and
+$-e\cdot f=h_Q(-e)$. Set $q_0=e$ and $q_4=f$. Suppose
+\[
+ R_j=(q_{j-1}-q_j)\cdot q_j\ge0\qquad (1\le j\le4).
+\]
+Then
+\begin{equation}\label{eq:endgap}
+                h_Q(f)>\frac{31}{30}\,f\cdot q_3 .
+\end{equation}
+In particular the comparison from $f$ to $q_3$ cannot be maximum.
+\end{theorem}
+
+\subsection{Measuring the cuts from two points}\label{sec:cuts}
+
+\begin{proof}
+Write $b=-e\cdot f$ and $C=1733/5000$. By
+Lemmas~\ref{lem:radial} and~\ref{lem:cos} we have
+$1/3\le b<C$. Every vector in the chain is nonzero, with length at
+most one. Assume the reverse of \eqref{eq:endgap}. Then
+\[
+ M=\frac{31}{30}\,f\cdot q_3\ge\frac{31}{30}|f|^2\ge\frac{31}{270},
+ \qquad A=-e/b\in P,\qquad B=f/M\in P.
+\]
+The membership of $B$ is the place where support, rather than the
+single edge inequality, enters.
+
+Define $t_i=1/(b+e\cdot q_i)$ for $1\le i\le3$.
+All denominators are positive by \eqref{eq:fourvalue} and
+$e\cdot q_1>0$. Put
+\[
+ K_i(X)=1-e\cdot X-(1+b)t_i(1-q_i\cdot X),\qquad
+ \Psi(X)=\max\{0,K_1(X),K_2(X),K_3(X)\}.
+\]
+The coefficient $(1+b)t_i$ is chosen so that all the affine functions
+vanish at $A$. Consequently $\Psi((1-r)A+rZ)=r\Psi(Z)$. Throughout $P$,
+$\Psi(X)\le1-e\cdot X$. The radial decomposition from $A$ gives
+\begin{equation}\label{eq:psimax}
+ \E\Psi(X)\le \frac34(1-e\cdot\E Z)=\frac34-\frac1{4b}.
+\end{equation}
+If $b=1/3$ this upper bound is zero.
+
+Now decompose from $B$. At radial fraction $r$ the conditional mean
+of $X$ is $(1-4r/3)B$. Take
+\[
+ (\lambda_1,\lambda_2,\lambda_3,\lambda_4)=(49,29,13,0)/100 .
+\]
+On $[\lambda_{i+1},\lambda_i]$ bound $\Psi$ below by $K_i$, and
+on $[\lambda_1,1]$ use zero. Write
+\[
+ \ell_i=\lambda_i^3-\lambda_{i+1}^3,\qquad
+ w_i=\ell_i-\lambda_i^4+\lambda_{i+1}^4,\qquad
+ L=\sum_i\ell_i,\quad W=\sum_i w_i .
+\]
+Here $\ell_i$ is the mass of its layer and $w_i$ integrates $1-4r/3$
+against $3r^2\,dr$ on that layer. Thus the contribution from that
+layer is at least
+\[
+ \ell_i(1-(1+b)t_i)
+    +\frac{w_i}{M}\bigl(b+(1+b)t_i f\cdot q_i\bigr).
+\]
+Subtract \eqref{eq:psimax} from the sum and multiply by $M/(1+b)$.
+We have proved the necessary inequality
+\begin{align}
+ 0&\ge\Phi(b,M)+\sum_{i=1}^3 t_i(w_i f\cdot q_i-\ell_i M),
+         \label{eq:cutscore}\\
+ \Phi(b,M)&=\frac{Wb+(L-3/4+1/(4b))M}{1+b}.\notag
+\end{align}
+The lower estimate charges each layer only once. Adding three
+independently obtained estimates of the cut volume would count
+their overlaps several times.
+
+\subsubsection*{The four interpolation variables}
+Put $x=\sqrt{e\cdot q_1}$. Then $|q_1|\le x$ and
+$e\cdot q_1/|q_1|\ge x$. Apply \eqref{eq:cos} starting at $q_1$:
+\begin{equation}\label{eq:uturn}
+ b\le x\cos^4\left(\frac{\arccos(-x)}4\right)
+     =\frac{x}{4}\bigl(1+\sqrt{(1-x)/2}\bigr)^2 .
+\end{equation}
+For $x=\cos\theta$ the logarithm of the middle expression is
+$\log\cos\theta+4\log\cos((\pi-\theta)/4)$, strictly concave with
+maximum at $\pi/5$. At both $x=.68$ and $x=.92$ the last expression
+is less than $1/3$, as is seen by squaring. Hence $.68<x<.92$.
+Together with \eqref{eq:fourvalue} this puts $(t_1,t_2,t_3,b)$ in
+\begin{equation}\label{eq:tbox}
+ [.83,1.26]\times[.74,4.8]\times[.74,12]\times[1/3,C].
+\end{equation}
+All terminating decimals in inequalities and tables denote exact
+rational numbers unless a rounding operation is specified.
+
+To separate the fourth box variable $\beta$ from the scalar product
+$b=-e\cdot f$, put $\sigma=L-3/4+1/(2C)+1/(4C^2)$.
+We have $31\sigma/270>W$. Differentiating at fixed $M$ gives
+\[
+ \partial_b\Phi=
+ \frac{W-(L-3/4+1/(2b)+1/(4b^2))M}{(1+b)^2}
+ \le\frac{W-\sigma M}{(1+C)^2}<0 .
+\]
+Integrate from $b$ to $C$. The expression
+\begin{equation}\label{eq:D4}
+ \mathcal D(t,\beta)=\Phi(C,M)
+ +\frac{(C-\beta)(\sigma M-W)}{(1+C)^2}
+ +\sum_{i=1}^3t_i(w_i f\cdot q_i-\ell_i M)
+\end{equation}
+is therefore nonpositive at the true $(t,b)$. It is affine in the
+four box variables for fixed vectors.
+
+\subsubsection*{A small rational contradiction}
+At each of the sixteen corners of \eqref{eq:tbox}, the coefficients of
+Table~\ref{tab:first} give the inequality
+\begin{equation}\label{eq:corner4}
+ \mathcal D(t,\beta)
+ -\sum_{i=1}^3 s_i\bigl[t_i(b+e\cdot q_i)-1\bigr]
+ -s_4(b-\beta)-\sum_{j=1}^4 d_jR_j
+ \ \ge\ 10^{-6}.
+\end{equation}
+We give the arithmetic below. Here $b$ in the square brackets and
+in $b-\beta$ is always the scalar product $-e\cdot f$.
+
+Independently choose each box variable at one of its endpoints with
+mean equal to its true value. Keep the five vectors fixed. The key
+point is that $s_i$ depends on the other three endpoint choices only.
+It is therefore independent of the bracket it multiplies, and the
+expectation of that bracket is zero. The same applies to $s_4$.
+Every $d_j$ is nonnegative. Averaging \eqref{eq:corner4} now gives
+$\mathcal D(t,b)\ge10^{-6}$ at the true point, contradicting
+\eqref{eq:D4} and \eqref{eq:cutscore}.
+
+For completeness, the following entries specify the arithmetic in
+\eqref{eq:corner4} down to scalar determinants. Set
+\[
+ P_0=\frac{WC}{1+C}-\frac{W(C-\beta)}{(1+C)^2},\qquad
+ P_1=\frac{L-3/4+1/(4C)}{1+C}
+       +\frac{\sigma(C-\beta)}{(1+C)^2}-\sum_i t_i\ell_i .
+\]
+Move $10^{-6}$ to the left, and homogenize constants by $|e|^2$.
+In a single spatial coordinate take the variables in order
+$e,q_1,q_2,q_3,f$ with indices $0,\ldots,4$.
+Start a symmetric $5\times5$ matrix $G$ at zero. In the following
+list an entry $(a,b,c)$ adds $c$ to $G_{aa}$ if $a=b$ and $c/2$
+to each of $G_{ab},G_{ba}$ otherwise. Repeated entries add.
+\begin{align*}
+ &(0,0,P_0+s_1+s_2+s_3+\beta s_4-10^{-6}),
+       &&(0,4,s_4+\textstyle\sum_i t_i s_i),\\
+ &(0,i,-s_i t_i),\quad(i,4,w_i t_i)\quad(1\le i\le3),
+       &&(3,4,31P_1/30),\\
+ &(j,j,d_j),\quad(j-1,j,-d_j)\qquad(1\le j\le4).
+\end{align*}
+The sum of the three coordinate forms is precisely the required
+left side after subtraction. Let $\Delta_k$ be the leading principal
+minor of order $k$. For $k=1,\ldots,5$ the minima over the sixteen
+matrices satisfy
+\[
+ \left\lfloor10^{a_k}\min\Delta_k\right\rfloor
+     =(37875,22946,13885,27597,1737690)_k,\qquad
+ (a_k)=(6,7,8,13,20).
+\]
+These integers follow by the recursion
+$\det A=\sum_{j=1}^{k}(-1)^{j+1}A_{1j}\det A_{\widehat1,\widehat j}$
+starting with a one-entry matrix. In particular all the minors are
+positive. Sylvester's criterion proves \eqref{eq:corner4}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Endpoint separation. Divide all coefficients by $10^7$.
+A bit is 0 at the low endpoint and 1 at the high endpoint, in order
+$t_1,t_2,t_3,\beta$. The column for $s_i$ uses the three bits left
+after deleting bit $i$, with order preserved. Each row of the lower
+table uses all four bits.}\label{tab:first}
+\begingroup
+\footnotesize\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}crrrrrrrr@{}}
+\toprule
+ &000&001&010&011&100&101&110&111\\
+\midrule
+$s_1$&$-212907$&$-233946$&$-195484$&$-207318$&$-207317$&$-229918$&$-192693$&$-208520$\\
+$s_2$&$-52126$&$-52813$&$-53635$&$-51694$&$-60183$&$-55974$&$-58595$&$-48897$\\
+$s_3$&3433&$-908$&3318&$-2620$&1561&$-4744$&$-2085$&$-11847$\\
+$s_4$&3123458&2231194&3191608&2536601&2465175&1443711&3373888&2681363\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}crrrr@{\qquad}crrrr@{}}
+\toprule
+bits&$d_1$&$d_2$&$d_3$&$d_4$&bits&$d_1$&$d_2$&$d_3$&$d_4$\\
+\midrule
+0000&1555405&2595153&4066028&6214987&1000&1344737&2347202&3637435&5055378\\
+0001&1644012&2732456&4231114&6165243&1001&1431271&2488768&3799773&4987983\\
+0010&1110532&1881557&2957617&4570399&1010&833194&1528465&2386141&3157072\\
+0011&1199405&2026032&3165523&4489012&1011&920194&1679254&2607365&3041992\\
+0100&1780039&2976375&4910894&6466217&1100&2009609&3431166&5550133&6867099\\
+0101&1869749&3115312&5082567&6404880&1101&2102596&3559527&5707003&6800935\\
+0110&1456816&2459681&4101130&5259948&1110&1668410&2885133&4736944&5552152\\
+0111&1547669&2603757&4323363&5155561&1111&1764479&3018213&4971151&5422863\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\begin{corollary}\label{cor:maximum4}
+The mark has depth at least five in every maximum tree.
+\end{corollary}
+\begin{proof}
+Depths at most three contradict $H\ge1/3$. At depth four the last
+edge away from the root would give $h_Q(f)=f\cdot q_3>0$, contrary
+to Theorem~\ref{thm:endpoint}.
+\end{proof}
+
+There are $19\,385$ marked types at depth four for thirteen poles
+(Table~\ref{tab:depth}).
+This argument treats them all without any assumption on the branches
+off the marked path. In the computation many of these types are also
+excluded by tests that use ordinary comparisons alone. We count each
+type once.
+
+\subsection{A second obstruction, robust under a change of parent}
+\label{sec:second}
+
+A later argument shortens a path to four edges by changing a single
+comparison. Its first edge, counted from the mark, might then have lost
+maximality. The next result deals with precisely this situation.
+
+\begin{proposition}[Second comparison]\label{prop:second}
+Let $P$ be a three-dimensional convex body of volume centroid zero
+and $Q=P^\circ$. Choose $e,f\in Q$ with $|e|=1$ and
+$-e\cdot f=h_Q(-e)$. Take $y,z\in Q$, $x\in\R^3$. Suppose
+\[
+ f\cdot y\ge |f|^2,\qquad y\cdot x\ge |y|^2-g,\qquad
+ x\cdot z\ge |x|^2,\qquad z\cdot e\ge |z|^2 .
+\]
+For either $(\epsilon,g)=(.011,0)$ or $(.0011,.0011)$ we have
+\[
+                         h_Q(y)>y\cdot x+\epsilon.
+\]
+\end{proposition}
+
+\begin{proof}
+Use $b=-e\cdot f$ and $\rho=|y|\ge|f|\ge b\ge1/3$.
+Multiplying both $f$ and $y$ by $\alpha=1-g/\rho^2\ge1-9g$
+makes the chain $\alpha f\to\alpha y\to x\to z\to e$ satisfy all
+four weak comparisons. In particular
+$\alpha y\cdot x\ge\alpha^2|y|^2$. Thus $b'=\alpha b<.3466$,
+$b'\ge9901/30000$, and $b-b'\le3g$. Consequently
+$b< C'=7/20$. For $u=\sqrt{e\cdot z}$ and
+$s=\sqrt{(1-u)/2}$, \eqref{eq:uturn} gives
+\[
+ b'\le(1-2s^2)(1+s)^2/4 .
+\]
+The derivative has the sign of $1-2s-4s^2$ on the relevant interval.
+The values at $.19$ and $.41$ are below $9901/30000$, so
+$.6638<u<.9278$. As a result
+$t=(1+b)/(b+e\cdot z)\in[11/10,7/4]$, by monotonicity in $b$ and $u$.
+
+Suppose $h_Q(y)\le M=y\cdot x+\epsilon$. In the two radial
+decompositions take $A=-e/b$, $B=y/M$ and the single cut
+\[
+ \Psi(X)=\bigl(1-e\cdot X-t(1-z\cdot X)\bigr)_+ .
+\]
+We have $M\ge |y|^2>0$, so $B\in P$. The first decomposition gives
+\eqref{eq:psimax}. Use the affine lower bound on $0\le r\le13/25$
+and zero thereafter. With $\ell=(13/25)^3$ and $w=\ell(1-13/25)$ we get
+\[
+ \frac34-\frac1{4b}\ge
+   \ell(1-t)+\frac{w}{M}(t\,y\cdot z-e\cdot y).
+\]
+Here the last scalar product involves $y$, since the starting point
+is $y/M$. The tangent bound on $1/(4b)$ at $C'$ implies
+$D(t,b)\le0$, where
+\begin{align*}
+ a(t,\beta)&=\ell(1-t)-3/4+1/(4C')+(C'-\beta)/(4C'^2),\\
+ D(t,\beta)&=a(t,\beta) M + w(t\,y\cdot z-e\cdot y).
+\end{align*}
+
+In the order $(q_0,q_1,q_2,q_3,q_4)=(e,z,x,y,f)$ write
+$R_i=q_i\cdot(q_{i-1}-q_i)+g\,{\bf1}_{i=3}$.
+Subtract from $D(t,\beta)$ the expression
+\[
+ p\,[t(b+e\cdot z)-1-b]+v(b-\beta)+\sum_{i=1}^4 d_i R_i .
+\]
+With $a=a(t,\beta)$ and $F=a\epsilon+p+\beta v-d_3g$, the symmetric
+matrix of \emph{twice} the resulting homogeneous form is
+\[
+ \begin{pmatrix}
+ 2F&-pt-d_1&0&-w&v+p(t-1)\\
+ *&2d_1&-d_2&wt&0\\
+ *&*&2d_2&a-d_3&0\\
+ *&*&*&2d_3&-d_4\\
+ *&*&*&*&2d_4
+ \end{pmatrix}.
+\]
+Read the four corners in lexicographic order from
+$\{11/10,7/4\}\times\{1/3,7/20\}$. The following two blocks give
+$10^5(p,v,d_1,d_2,d_3,d_4)$ in the parameter order in the statement:
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$p$&$v$&$d_1$&$d_2$&$d_3$&$d_4$\\
+\midrule
+$-3398$&56223&24508&45239&67122&109198\\
+$-3266$&56223&26292&46832&64337&103869\\
+$-3398$&65791&31967&60051&77714&118668\\
+$-3266$&65791&33964&61753&74869&113559\\
+\midrule
+$-3407$&51319&21912&41346&61015&100008\\
+$-3120$&51319&23634&42681&57987&94351\\
+$-3407$&67160&32648&61205&79324&121196\\
+$-3120$&67160&34678&62638&76296&115980\\
+\bottomrule
+\end{tabular}
+\end{center}
+As a short check, $a$ equals $\ell(1-t)-1/588$ at the low endpoint
+of $\beta$ and $\ell(1-t)-1/28$ at the high one. Expanding determinants
+as before, the minima of the five leading minors over all eight rows,
+multiplied by $10^{14}$ and rounded down, are
+\[
+ (27260966141006,\ 8647427856734,\ 2490491464470,\ 2677843533,\ 698042).
+\]
+Thus the form is positive for our vectors since $|e|=1$. Now $p$
+depends only on $\beta$, and $v$ only on $t$. Independent endpoint
+averaging annihilates both equality terms, and gives $D(t,b)>0$.
+\end{proof}
+
+\begin{corollary}[One change]\label{cor:onechange}
+If the mark is reached in four weak comparisons, neither of the first
+two comparisons from the mark can be maximum. In particular no single
+change in a maximum tree can put the mark at depth four.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:endpoint} on the first comparison and
+Proposition~\ref{prop:second} with $g=0$ on the second.
+A change can affect at most one of these two edges.
+\end{proof}
+
+There is also a useful interpretation of the second parameter pair.
+Let $U$ be the union, over $z\in Q$ with $z\cdot e\ge|z|^2$, of the
+closed balls of diameter $[0,z]$. This union is compact. For $y\in Q$
+with $f\cdot y\ge|f|^2$, choose $x\in U$ maximizing $x\cdot y$.
+If $h_Q(y)\le h_U(y)+.0011$, then $x\cdot y\ge |y|^2-.0011$.
+Proposition~\ref{prop:second} yields a contradiction. Thus the whole
+two-step envelope is separated from the maximum by more than $.0011$,
+even though the maximizing $x$ of that envelope could be outside $Q$.

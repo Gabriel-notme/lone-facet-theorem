@@ -1,0 +1,1221 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[width=162mm,top=24mm,bottom=26mm,headheight=14pt,headsep=6mm]{geometry}
+\usepackage{microtype}
+\usepackage{mathtools,amssymb,amsthm,bm}
+\usepackage{booktabs,array,graphicx,xcolor,longtable}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[inline,shortlabels]{enumitem}
+\usepackage{fancyhdr}
+\definecolor{ink}{RGB}{24,59,79}
+\definecolor{sea}{RGB}{0,97,101}
+\usepackage[unicode,draft]{hyperref}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{3}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\Mtitle}{The Lone Facet Theorem}
+\newcommand{\pdfrunning}{The Lone Facet Theorem}
+\setlist{topsep=4pt,itemsep=2pt,parsep=1pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.3em}
+\setlength{\arraycolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\abovecaptionskip}{7pt}
+\setlength{\belowcaptionskip}{4pt}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.68}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{ink}\pdfrunning\enspace / \enspace Verification notes}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% References to statements in the other manuals. Local labels are set by LaTeX.
+\expandafter\def\csname r@eq:33\endcsname{{4.13}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:49\endcsname{{4.14}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:physical-chord\endcsname{{4.11}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:wedge\endcsname{{4.15}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@lem:chord\endcsname{{4.5}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@lem:eight\endcsname{{4.3}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@lem:generic\endcsname{{1.3}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@lem:offset\endcsname{{4.4}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@lem:radial\endcsname{{1.4}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@prop:second\endcsname{{2.3}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@thm:weights\endcsname{{3.1}{}{}{}{}} % principles.tex
+\begin{document}
+{\small\noindent\textbf{Kexin Jiang}\hfill\texttt{front.tex}\par\noindent Numbers refer to the verification notes. Sections 1--5 are in \code{principles}, 6--7 and Appendix E in \code{registers}. Appendices A--D are in \code{front}, \code{ordinary}, \code{marked} and \code{arms}, respectively.\par}
+\setcounter{section}{0}
+
+\appendix
+
+\setcounter{section}{0}
+
+\section{Ordinary comparisons through the 438-tree register}\label{app:front}
+
+\begingroup
+\newcommand{\frid}[1]{\textup{\##1}}
+\newcommand{\frfile}[1]{\texttt{#1}}
+\newcommand{\frang}{\mathcal C}
+\newcommand{\frmax}{\mathcal M}
+\newcommand{\frset}{\mathcal R}
+\newcommand{\frI}{\mathcal I}
+\newcommand{\frtr}{\operatorname{tr}}
+
+\begin{proposition}\label{fr:result}
+Suppose that the thirteen extreme points of \(Q=P^\circ\) admit an ordinary comparison tree rooted at the unit point \(e\), with the volume centroid of \(P\) at the origin. Choose any actual extreme point \(f\) with \(-e\cdot f=H=h_Q(-e)\).
+The rooted tree with this distinguished vertex belongs, up to rooted marked isomorphism, to table \(59\). The table has \(438\) underlying rooted types, \(1\,854\) mark orbits and \(1\,974\) possible marked positions.
+\end{proposition}
+
+Here ordinary means that each child \(q\) points to its parent \(p\) by \(q\cdot p>\|q\|^2\). Thus a change of one parent to another strict witness preserves the hypothesis. A change into the child's own subtree is impossible by strict increase of length. For any other change we transport the \emph{same} geometric point \(f\) to the new indexing. A forbidden change requires an already established ordinary exclusion of that marked type, or an exclusion of the entire new rooted type. These conventions apply also when the original tree was chosen by maximization.
+
+The finite parts of the proof below are specified by \frfile{replay/front.py}. The accompanying \frfile{front.md} gives execution groups. A number such as \frid{568} denotes a zero-based archive index in the ordered keys of \frfile{a115index.json}. A table number denotes a zero-based position in \frfile{h64sources.json}. Program names without a directory refer to the restored \frfile{tmp} directory, or to the stated archive when discussing an internal verifier. The arithmetic uses the extra checks and replacements of \frfile{front.py}. In particular it discards the old axial decisions of \frid{531} and uses the direct graph verification described below. The order of first deletion in a list may differ from the order in which its geometric lemmas are proved.
+
+\subsection{The initial objects and conventions}\label{fr:initial}
+
+Number the root \(0\) and write \(p(j)<j\) for the parent of position \(j\). Write \(d(j)\) for the number of edges to the root and \(h=\max_jd(j)\). Let \(L=(x_0=e,\ldots,x_m)\) be a path directed away from the root in the listing, so \(x_i\to x_{i-1}\). For any vertex \(v\) define \(a(v)\) by the last common vertex \(x_{a(v)}\) of \(L\) and the root path to \(v\). We use the side depths
+\[
+  b_i(L)=\max_{a(v)=i}\{d(v)-i\},\qquad 0\le i\le m.
+\]
+A component equal to zero is allowed. Depth always counts edges, even when a path is specified by listing its vertices.
+
+We use three consequences of the volume-centroid inequalities of Theorem~\ref{thm:weights} and Lemmas~\ref{lem:eight}, \ref{lem:radial}. First \(-Q/3\subset Q\), in particular \(H\ge 1/3\). Secondly, for any linear functional \(w\) on the polar space and \(s_i=w\cdot q_i\), the negative of any \(s_i\) is at most the sum of the three largest positive parts of the \(s_j\). The three slots count distinct actual points, with zero padding. Thirdly, on every two-dimensional linear section \(E\) of \(P\) and for every linear functional \(u\) on that section,
+\[
+ \frI_-(u)=\int_{E\cap P}(-u)_+^2\le8\int_{E\cap P}(u)_+^2
+   =8\frI_+(u).
+ \tag{F1}\label{fr:moment}
+\]
+We may use any linear coordinates on \(E\), since both sides acquire the same Jacobian. The centroid of the section itself plays no role.
+
+For \(N>0,\ |d|\le N\), put
+\[
+ \frang_j(N,d)=N\cos^j\!\left(\frac{\arccos(d/N)}{j}\right)
+ \quad(j\ge2),\qquad
+ \frmax_k=\cos^{k+1}\!\left(\frac{\pi}{k+1}\right).
+\]
+For paths of at most \(j-1\) steps from \(a\), projection on \(w\) is bounded by
+\(\frang_j(\|a\|\|w\|,a\cdot w)\).
+Use zero when either vector vanishes. A direct bound at \(a\) itself is \(a\cdot w\). The first bound includes the positive part by the angle-sum argument. In particular \(H\le\frmax_{d(f)}\), so \(d(f)\ge4\) because \(\frmax_3=1/4\). For two sites \(q_i,q_j\) whose last common ancestor is \(a\), at tree distance \(k\ge2\),
+\[
+             -q_i\cdot q_j\le \frmax_k\|a\|^2.
+\]
+Indeed, when their inner product is negative apply the angle-sum proof to the two chains from \(a\) and the final reverse projection. On an ancestor path of \(k\) steps from \(p\) to \(q\), the edge estimates
+\(\|y-x\|^2\le\|y\|^2-\|x\|^2\) for \(x\to y\) telescope. Cauchy's inequality gives
+\[
+      (k+1)\|q\|^2-2p\cdot q\le(k-1)\|p\|^2 .
+\]
+Weak comparisons suffice in these numerical relaxations.
+
+\paragraph{Census.}
+The signature of a vertex is the sorted multiset of its children's signatures, with a one-bit colour added at the distinguished vertex. Induction on subtree size proves equivalence to rooted coloured isomorphism. If identical child types have multiplicities \(m_i\), the automorphism number is the product of child automorphism numbers multiplied by \(\prod_i m_i!\). For the \(12\,486\) parent arrays of \frid{497}, \frfile{s53flow.py} checks pairwise distinct signatures and
+\[
+                 \sum_T\frac{12!}{|\operatorname{Aut}(T)|}=13^{11}.
+\]
+The right hand side counts all labelled trees with prescribed root, by the Prüfer code. Equality proves completeness. The check in \frfile{a186census.py} also uses the formal series \(R(x)=\sum_{n\ge1}r_nx^n\) for rooted types. The multiset construction and a distinguished path give, respectively,
+\[
+ R=x\prod_{j\ge1}(1-x^j)^{-r_j},
+ \qquad
+ \#\{\text{orbits of marks at depth }d\}=[x^{13}]R^{d+1}.
+\]
+For the second identity remove the distinguished path edges. This leaves an ordered sequence of rooted trees, and reinsertion is unique. The orbit size is the product, along that path, of the multiplicities of the selected child types. The counts for depths \(4,\ldots,12\) are as follows.
+\[
+\begin{array}{c|rrrrrrrrr}
+ d&4&5&6&7&8&9&10&11&12\\ \hline
+ \text{orbits}&19385&12522&6790&3072&1143&340&77&12&1\\
+ \text{positions}&25865&16814&9051&4017&1450&414&89&13&1
+\end{array}
+\]
+Thus there are \(43\,342\) eligible orbits comprising \(57\,714\) positions. The register retains the full set of positions in each orbit. Its representative is always the least position.
+
+\subsection{Two mechanisms for the continuous certificates}\label{fr:methods}
+
+\paragraph{Gram bounds.}
+A list of sites may contain a fixed core and several test paths. The core is held fixed while the other sites vary to include any chosen target. Missing suffixes may be replaced by zero under the weak edge and mark inequalities. A repeated actual point may also be used for a weak equality edge. For each additional constraint one must separately check that the padding is permitted. In particular, a repeated occurrence supplies no extra capacity in an estimate of the sum of three actual projections.
+
+Write \(G\) for the Gram matrix of the list of \(n\) vectors. It is positive semidefinite, \(G_{00}=1\) and \(\frtr G\le n\). Each required child-parent pair satisfies \(G_{ii}\le G_{ip}\) and \(G_{ii}\le G_{pp}\). The distinguished point gives \(G_{0f}\le G_{0i}\) and \(3G_{0f}\le-1\). All endpoints of parameter boxes impose weak inequalities. Denote the resulting linear forms, with constants homogenized by \(G_{00}\), by \(L_i(G)\le0\). If the matrix of
+\[
+      \sum_i b_iL_i-DV+s\frtr G+uG_{00},
+       \qquad b_i,s\ge0,\quad D>0
+\]
+is positive definite, then \(V(G)<(u+ns)/D\). This follows by contraction against \(G\ne0\). A positive definite sum of nonpositive forms alone excludes the whole box. The verifier reconstructs rows from the model, checks multiplier signs, and checks pivots over the integers. In the second arithmetic used by \frfile{a170dual.py}, diagonal coefficients are doubled and off-diagonal coefficients copied, so that the matrix represents twice the form. A positive pivot times the remaining Schur complement, divided by any positive common divisor, preserves the test. These computations use no choice of numerical eigenvalue tolerance.
+
+Two useful rows for a marked path \(x_0,\ldots,x_m=f\) follow from rescaling. For a point \(v\) at depth \(d\), put \(b=(x_i\cdot v)/\|x_i\|^2\), \(i\ge1\). When \(b>0\) one can continue the path to \(v\) by the weak step to \(b x_i\) and then the scaled suffix to \(bf\). Thus
+\[
+ x_i\cdot v\le 3\frmax_{d+1+m-i}\|x_i\|^2 .
+\]
+For \(b\le0\) this holds directly. Also put \(t_i=(x_i\cdot x_{i-1})/\|x_i\|^2\ge1\).
+Scaling \(x_i\) by \(\prod_{j\le i}t_j\) makes every step an equality step. Hence
+\[
+ H\prod_{j\le m}t_j\le\frmax_m,\qquad
+ \sum_{j\le m}(t_j-1)\le\frmax_m/H-1 .
+\]
+The resulting scalar bounds are weakened in the favourable direction for a possible realization when the radii and \(H\) vary in a box.
+
+\paragraph{Fans of rays.}
+In a chart with basis \(a,b\), the projection of site \(i\) at \(sa+tb\) is \(sG_{ai}+tG_{bi}\) for core columns \(a,b\). At any ray where all relevant sites have upper bounds, an upper bound \(U>0\) for the maximum gives the point on the ray at coefficient \(1/U\) in \(P\). These points and zero span inner triangles. Conversely, to bound a whole angular sector from outside we use a linear lower support on the sector. The two endpoint inequalities must hold for the same point of \(Q\), for example a specific retained site, its negative third, or a certified convex combination. If the two bounds are positive, reciprocal radii give an outer triangle. Linear interpolation in the ray coefficients proves both statements. In particular, two separate existential lower bounds on neighbouring rays need not yield an outer triangle.
+
+The piecewise-linear versions split at changes of the active line. A candidate dominates on an interval if it dominates at both ends. The check of each partition includes the two end rays, the consecutive determinants and a single winding. On the triangle \(0,A,B\), for nonnegative endpoint values \(x=u(A),y=u(B)\), the integral of \(u^2\) is
+\[
+              |\det(A,B)|(x^2+xy+y^2)/12 .
+\]
+This follows by integrating the three quadratic monomials on the reference triangle. If signs differ, split the edge at the exact zero of \(u\) and retain the required side. Thus strict violation of \eqref{fr:moment} can be certified by signed rational arithmetic. Subsequent subdivisions may use different charts provided that the test over each complete box uses a valid chart for every realization in that box.
+
+\paragraph{Finite subdivision.}
+A branch address fixes the successive children of the displayed initial domain. The verifier either obtains a strict contradiction on the full current domain or checks every child. Midpoints are included in both neighbours. Equivalently, for a list of binary prefixes, one checks a prefix-free family with total weight \(\sum 2^{-\text{length}}=1\) and reconstructs the splitting rule. Endpoint overlap never causes loss. In the integer tests, a lower bound is rounded towards \(-\infty\), an upper bound towards \(+\infty\), including after a sign change. All rational decimal constants below are exact. The test for exclusion uses the prescribed strict comparison, with an undecided terminal causing failure. Where a rational certificate specifies a ray, plane, or split, it suffices to verify that choice directly.
+
+
+\subsection{Whole-tree tests at heights four and five}\label{fr:low}
+
+Here is the first partition used for counting. In the last four rows \(L\) is a longest path. A row is used only if none of the earlier rows applies. Existence of a suitable path suffices. The enumeration uses the first longest path in array order except for the distance-two test, where all longest paths are tried.
+\[
+\begin{array}{cl r}
+h&\text{condition}&\text{trees}\\\hline
+\le4&\text{all}&3667\\
+5&\text{one root branch, all others of depth at most three}&3200\\
+5&\text{two branches as in Table~\ref{fr:twojobs}}&150\\
+\le7&\text{the first }h-3\text{ edges are unbranched}&223\\
+6& b_i(L)\le2\text{ for all }i&1837\\
+7&\text{off }L\text{ only depth }\le2,\ \text{children of }x_2
+                  \text{ or descendants of }x_5&225\\
+7&\text{all vertices off }L\text{ are children of }L&321\\
+8&\text{all vertices off }L\text{ are children of }L&330
+\end{array}
+\]
+The classification is in \frfile{a156simple.py}. More than one proof may apply to the same tree. Several of these results will also be used as prerequisites in tests on the remaining trees.
+
+\paragraph{A tilted query.}
+Temporarily let \(R\) be a unit pole, rescaling all poles together when necessary. For a transverse unit vector \(b\) put \(w=-R+\tau b\), \(n=\sqrt{1+\tau^2}\). Some pole has projection at least \(1/3\) on \(w\), since \(-R/3\in Q\). Write
+\[
+ J(N,d)=\frang_4(N,d)=(3N+d+2\sqrt{2N(N+d)})/8.
+\]
+Each \(\frang_j\) is nondecreasing in both \(N,d\). Indeed, writing \(\theta=\arccos(d/N)\), the derivative in \(N\) at fixed \(d\) is
+\[
+ \cos^{j-1}(\theta/j)\sin((1-1/j)\theta)/\sin\theta .
+\]
+Endpoint comparisons follow by continuity. With separate upper endpoints first enlarge \(N\), then \(d\), truncating at \(d=N\). For \(j=3,5\) one may bound \(\cos(\theta/j)\) above by any \(y\ge\cos(\pi/j)\) with \(T_j(y)\ge d/N\), where \(T_j\) denotes the Chebyshev polynomial. These are monotone branches.
+
+A pole \(u=l(xR+y\eta)\), \(\eta\) a transverse unit vector and \(y=\sqrt{1-x^2}>0\), cuts the section of transverse direction \(v\) by the inequality \(xz+y(\eta\cdot v)t\le1/l\) at \(zR+tv\). For two such poles take \(k=\|\eta_1-\eta_2\|/2>0\), \(v=(\eta_1-\eta_2)/(2k)\). Then
+\[
+ k\frI_+(z)\le W_1+W_2,\qquad
+ W_i=\frac1{y_i}\int_0^1 z^2(1/l_i-x_i z)_+\,dz .
+ \tag{F2}\label{fr:width}
+\]
+The pole \(R\) supplies \(z\le1\). Replacing each of the two intercepts by its positive part is valid even at an empty slice. If \(l_ix_i\le1\), then \(W_i=(1/(3l_i)-x_i/4)/y_i\).
+
+\begin{lemma}\label{fr:tilt}
+The following two properties cannot both hold for a unit pole \(R\).
+\begin{enumerate}[label=(\roman*)]
+\item Every pole obeys the four-step support bound \(\frang_5(\|w\|,R\cdot w)\) in every direction \(w\).
+\item For every transverse unit \(b\), some pole attaining at least \(1/3\) on \(-R+.13 b\) is reached from \(R\) in at most four weak comparisons through actual poles.
+\end{enumerate}
+Consequently a tree of height at most four is impossible. One may also allow extra poles of norm at most \(.33\) in that assertion.
+\end{lemma}
+\begin{proof}
+For the first point \(u\) on a qualifying path we have \(l\le x\) and
+\[
+            1/3\le lJ(n,-x+\tau y\,b\cdot\eta).
+\]
+At \(\tau=.13\) this implies \(y>0,\ b\cdot\eta>-4/7\) and \(W<.54\). Here and below zero-length steps in a walk may be omitted. To specify the scalar verification, put \(x=(1-t^2)/(1+t^2),\ y=2t/(1+t^2)\), \(0\le t\le1\), split into \(4096\) equal intervals, and bound \(J\) above by \(J_B\) with \(b\cdot\eta=B\) at the favourable endpoints. The tests in \frfile{a159tilt.py} are
+\[
+       3x_+J_{-4/7}<1,\qquad
+       3x_+J_1<1\quad\text{or}\quad J_1-x_-/4<.54y_- .
+\]
+A plus or minus subscript here indicates the upper or lower endpoint. In particular no axial first point qualifies. The directions of qualifying first points cannot lie in any closed arc of length \(2\arccos(4/7)\), since the query opposite its midpoint would fail. In a semicircle take the two extreme directions. Otherwise their convex hull contains the origin and at most three of them already suffice. In the latter case two have angular separation at least \(2\pi/3\), by the gaps on the circle. In either case \eqref{fr:width} gives
+\(\frI_+<1.08/\sqrt{1-(4/7)^2}<33/25\).
+
+For \(v=0,1/4,\ldots,11/4,23/8\), respectively, take disk radii \(r(v)\) given in thousandths by
+\[
+ 1285,\ 1346,\ 1371,\ 1364,\ 1327,\ 1262,\ 1167,\ 1042,\ 884,\ 692,\ 458,\ 176,\ 14 .
+\]
+The disks centred at \(-vR\), perpendicular to \(R\), belong to \(P\) by (i) and the checks
+\(\frang_5(\sqrt{v^2+r(v)^2},-v)<1\).
+Interpolate the radii linearly. In every such section
+\[
+              \frI_-/8\ge\tfrac14\int v^2r(v)\,dv
+              =16380769/12288000>33/25,
+\]
+contrary to \eqref{fr:moment}. The last assertion uses \(.33<\frmax_4\) and \(.33\sqrt{1+.13^2}<1/3\).
+\end{proof}
+
+\paragraph{One long root branch (\frid{568}).}
+Let \(p\) be its first point. Normalize \(\|p\|=1\) and write the rescaled root as \(r=ap+h_0e_0\), \(\|e_0\|=1,\ e_0\perp p,\ a>1,\ h_0>0\). Distinct extreme points cannot lie on the same positive ray. Set \(s=\|r\|\). In direction \(-r/s\) the other branches supply at most \(s/4\), so the subtree at \(p\) must supply \(s/3\). Thus \(s\le3\), and \(s\le S\) implies \(s\le3\frang_5(1,-1/S)\). Two iterations give \(s<2\).
+
+For clarity we give the alternative arithmetic in \frfile{a168clip.py}, using the \(671\) terminal rectangles of the one-branch partition in \([1,2]\times[0,2]\). Its upper support bounds in direction \(w\) are
+\[
+       \frang_5(\|w\|,p\cdot w),\qquad J(s\|w\|,r\cdot w)
+\]
+for the subtree and the exterior, respectively. To test \(J(N,d)<T\), if \(T\le N\) require \(4T>N\), \(N+8T-d>0\), \((N+8T-d)^2>64NT\), by the double half-angle identity. The disk list at \(p\) gives an inner polygon in each meridian with transverse unit vector \(v\). At each axial coordinate \(-z\) on the list take heights \(jr(z)/64\), \(-64\le j\le64\), retaining the extreme heights passing the exterior test \(T=1\). The dot product bound uses \(-az+(r\cdot v)jr(z)/64\) with both signs accounted for. Between consecutive nonempty levels use the inner trapezoid, skipping edges incident to an empty level. Integrate its width against \(z^2/8\). Write \(M\) for the resulting lower bound on \(\frI_-/8\).
+
+The following are the terminal alternatives, with multiplicities in parentheses.
+\begin{enumerate}[leftmargin=*,label=(\alph*)]
+\item The lower bound for \(s\) reaches \(2\) (6). Alternatively, at \(w=-p-\tau e_0\) both supports are strictly below \(T=(a_-+\tau h_{0,-})/3\), contrary to \(-r/3\in Q\) (397).
+\item At \(w=-p+\tau b\), use the first children of \(p\) as in Lemma~\ref{fr:tilt}. The verified triples \((\tau,c,W_*)\) are
+\[
+             (.11,.61,.521),\quad (.12,.59,.53),\quad (.13,4/7,.54).
+\]
+A qualifying child has \(b\cdot\eta>-c\) and \(W<W_*\). The exterior either never qualifies or cannot qualify for \(e_0\cdot b\le-c\) and has the actual root constraint of integrated width
+\(W_0=1/(12h_0a^3)\le W_*\).
+In the latter case include \(e_0\) in the list of directions. The arc argument gives \(\frI_+\le2W_*/\sqrt{1-c^2}<33/25<M\), using all possible \(r\cdot v\in[-h_{0,+},h_{0,+}]\) (51 and 6).
+\item At the query of (a) only the exterior fails. The child of \(p\) supplying \(T\) has \(k=\|e_0-\eta\|/2\) and \(-e_0\cdot\eta=2k^2-1\). Using \(r\cdot v=h_0k\), separate the intervals of \(k\) on which the child cannot supply \(T\). On the rest, \(W\le(J/(3T)-x/4)/y\) and \(W+W_0<k M\). The interval containing zero must fail by the first test (27 rectangles with 128 subintervals in total).
+\item Use \(v=e_0,\ u=(1-\beta)p+\beta r,\ 0<\beta<1\), identifying vectors with functionals. In the nonnegative coordinates \(1-p\cdot X,1-r\cdot X\), the whole positive triangle gives \(\frI_+(u)\le1/(12h_0\beta(1-\beta))\). For \(\frI_-(u)\) use affine interpolation of lower bounds on \(-u\cdot X\) on the two triangles of each trapezoid. For values \(A\le B\le C\) at their vertices, multiply the absolute determinant of edge vectors by \(1/12\) and by
+\[
+ \begin{cases}
+ 0&C\le0,\\
+ C^4/((C-A)(C-B))& B\le0<C,\\
+ S-A^4/((B-A)(C-A))& A<0<B,\\
+ S&0\le A,\ C>0,
+ \end{cases}
+ \quad S=A^2+B^2+C^2+AB+AC+BC.
+\]
+This follows by cutting off the single opposite-sign vertex. The bounds violate \eqref{fr:moment} (184).
+\end{enumerate}
+
+\paragraph{Two long branches (\frid{568}).}
+Let \(p,u\) be the first and second points through which all depth-five terminals pass. A second branch through \(v\), a child of the root, accounts for all depth-four terminals outside \(p\). Call \(u,v\) the two heads. In the subtree of each there are at most \(n_u,n_v\) terminals at distance three and at least one such terminal. All other points below \(p\) outside \(u\) are within \(d_p\) of \(p\), and all outside \(p,v\) within \(d_r\) of the root. Table~\ref{fr:twojobs} gives upper bounds used simultaneously. The conditions are verified on the actual parent arrays by \frfile{a158arrows.py}.
+\begin{table}[ht]
+\centering
+\begin{tabular}{crrrrrrr}
+\toprule
+\((n_u,n_v,d_p,d_r)\)&Trees&0&2&4&7&100&Visited boxes\\
+\midrule
+\((1,1,3,3)\)&86&404&0&0&0&0&21\,516\,586\\
+\((2,1,2,2)\)&32&388&7&4&10&4&37\,654\,654\\
+\((1,2,2,2)\)&32&252&5&8&3&154&23\,764\,282\\
+\bottomrule
+\end{tabular}
+\caption{Signed requests by mode in the two-head proof. Counts of visited boxes include multiplicities of requests.}\label{fr:twojobs}
+\end{table}
+
+The change \(u\to r\) would reduce the height to four. The change \(v\to p\) would give the one-branch case, as would \(u\to v\) when \(d_p\le2\). Each forbidden comparison \(q\to z\) therefore gives \(q\cdot z\le\|q\|^2\) under its stated conditions. These are ordinary exclusions.
+
+Use \(\|p\|=1,\ r=(a,h_0,0)\) as above. For the query \(-r/s-.13\eta_v\) with the transverse direction of \(v\) about \(r/s\), the four-step calculation excludes the \(v\)-subtree from supplying \(s/3\). The exterior within three steps has \(3J(n,-1)<1\). Thus \(s\le3n<61/20\), and \(s\le S\) gives \(s\le3\frang_5(n,.13-1/S)\), yielding successively \(s<11/5,21/10\). By reflection take \(u_3\ge0\). We have \(u_2\le0\) since \(u\cdot r\le\|u\|^2<u\cdot p\). Include both signs of \(v_3\). In units \(1/1024\) take rectangles with lower corners \((1024+64i,128j)\), \(i,j\ge0\), side lengths \(64,128\), whose lower corner lies in the closed disk of radius \(21\cdot1024/10\). This gives \(404\) signed requests per model. Two individual rectangles, one in each of the last two rows of Table~\ref{fr:twojobs}, are replaced by 10 and 19 rectangles. Unit-cell counts check multiplicity one. All box endpoints remain included.
+
+\paragraph{Simultaneous requirements on the two terminal sets.}
+For a query \(w\), let \(T\) be a lower bound for \(\max_i(-w\cdot q_i)\). Let \(h_*\ge0\) bound every shallow score, including both head subtrees up to distance two. These bounds are available from the path estimates starting at \(r,p,u,v\). If the two terminal score bounds are \(M,M'\) of capacities \(n_1,n_2\), the second group and the shallow entries together give at most
+\[
+               B_l=lh_*+\min(l,n_2)(M'-h_*)_+
+\]
+in \(l\) slots. For \(T>B_3\), some first-group score must reach
+\[
+     E=\min_{1\le j\le\min(3,n_1)}(T-B_{3-j})/j .
+\]
+This follows by counting the slots supplied by that group among the three largest positive scores. For a single terminal this implies an upper bound \(-E\) on its opposite score. For several terminals it gives a bound only on the maximum in the forward direction. If \(N\) bounds the head length times \(\|w\|\) and \(4E\ge N\), then \(E>N\) excludes the box, and otherwise
+\[
+                 J(N,d)\ge E\ \Longrightarrow\
+                 d\ge N+8E-8\sqrt{NE}.
+\]
+Thus a required terminal projection gives a linear inequality on the same head. Bounding all other terms above tightens each coordinate with the correct denominator sign. Monotonicity also gives length bounds by testing proposed upper lengths. A dot product upper bound below \(-N\) already contradicts such a trial length.
+
+For group \(g\) let \(H_{g,j}(w)\) be the largest sum of exactly \(j\) terminal projections, retaining signs, and \(D_g\) its size. The sizes in this application equal the capacities. For any successful allocation of \(j,k\) slots,
+\[
+       H_{1,j}(w)+H_{2,k}(w)+(3-j-k)h_*\ge T.
+\]
+Discard allocations violating this condition even with upper endpoints. On the rest use
+\[
+    H_{g,j}(w)=H_{g,D_g}(w)+H_{g,D_g-j}(-w)
+\]
+and take the weakest implied lower bound on \(H_{g,D_g}(w)\). This sum is linear in \(w\). Thus one can transport it to a signed upper bound in the opposite direction, then again use the identity, subadditivity of each \(H_{g,j}\) and monotonicity of \(H_{g,j}/j\) in \(j\). The average of all terminals in a group is in \(Q\), so a lower bound for its projection at both ends of a sector uses one common point.
+
+In Cartesian coordinates the initial heads belong to balls with diameters \(0p\) and \(0r\). The programs alternate the preceding implications with interval tests of the comparisons and \eqref{fr:moment}. Mode \(0\) uses \(u\not\to r\) and single-terminal opposite bounds. Mode \(2\) adds group sums and further trial planes. Modes \(4,7\) use the two additional forbidden comparisons and the near-root exclusion below. Mode \(7\) can bound a varying third coordinate of a head by taking the worse endpoint. Indeed the optimal relaxed descendant score is convex in the initial vector. Fixing the first step direction gives a positive part of a linear form times the nonnegative remaining optimum. Taking the supremum gives precisely the cap formula, by equal turns in the plane through the endpoints. This argument includes degenerate limits. The inner archive of \frid{568} for the first model uses only mode \(0\).
+
+For the sectional tests, two independent trial basis vectors need not be orthogonal. The coordinates for the extra bases are multiples of \(1/512\), with a nonzero minor required. In addition to the fans with \(16\) or \(32\) directions, one uses two actual constraints as coordinates \(\xi,\zeta\le1\) of absolute Jacobian \(\Delta>0\). For the functional \(A\xi+B\zeta\), \(A,B>0,\ A+B=1\), the positive triangle gives the upper bound \(1/(12AB\Delta)\). A third inequality cuts this triangle. At its three vertices take upper bounds on the slack, then clip by their affine interpolant. The result contains the allowed part of the triangle. If only one vertex remains, the area ratio is the product of the two cut-edge ratios, and the triangular integral uses the new endpoint values. For one removed vertex subtract the lower bound on the removed piece. A zero slack is retained. This justifies the fractional version of the moment formula as well as its direct use. Missing outer support in a required sector makes the corresponding test inconclusive.
+
+\paragraph{Near-root rectangles.}
+For \(d_p,d_r\le2\) the following \((A,B_0)\) exclude \(a\ge A,\ 0\le h_0\le B_0\). They suffice for all the shortcuts of this kind.
+\[
+ \begin{aligned}
+ 1000(A,B_0)\in\{&(1000,65),(1030,100),(1060,135),(1090,175),\\
+                 &(1120,225),(1160,275),(1200,345)\}.
+ \end{aligned}
+\]
+Normalize the root to \(R=r/s\) and rescale all poles by \(1/s\). Put
+\(B=B_0/A,\ c=A/\sqrt{A^2+B_0^2},\ \tau=.16\).
+The scaled \(p\) has length at most \(1/A\), direction cosine at least \(c\) and transverse sine at most \(B\). The checks
+\[
+  3\frang_3(n,-1)<1,\qquad 3\frang_3(n,-c+\tau B)<A,\qquad 3nB<A
+\]
+force a response from a head with \(x>0\). The respective length bounds for \(v,u\) in the notation of \eqref{fr:width} are \(x_v,\ \min(1/A,(x_u^++By_u)/A)\), with \(x^+=\max(0,x)\). Neither alone can answer every query. For each head compute a cutoff \(g_i\) such that \(b\cdot\eta_i\le g_i\) prevents its response. This is a scalar \(3lJ(n,-x+\tau y g_i)<1\) check on the same half-angle mesh, now with \(2048\) intervals. In particular axial heads are excluded.
+
+For their azimuthal angle \(\delta\), force head \(i\) by taking \(b\cdot\eta_j\le g_j\). The smallest possible \(b\cdot\eta_i\) is \(-1\) when \(\cos\delta\ge-g_j\), and otherwise \(g_j\cos\delta-\sqrt{1-g_j^2}\sin\delta\), by intersection with a half-plane on the circle. On \(192\) intervals of \(k=\sin(\delta/2)\) bound \(\cos\delta=1-2k^2\) at both ends and \(\sin\delta=2k\sqrt{1-k^2}\) from below at the worse end. Across the change of formula the second expression still gives an upper bound. Remove the half-angle cells unable to answer, then take the maximum width \(W_i\) on the rest using \(1/(3l_i)\le J\).
+
+To lower-bound \(\frI_-/8\), divide each edge of the disk list in four, retaining at most the interpolated radius. On the side transverse to which \(p\) has nonpositive component use \(B'=0\), on the other \(B'=B\). Shorten each radius to \(r'\) such that
+\[
+     \frang_5(\sqrt{z^2+(r')^2},-zc+r'B')\le A.
+\]
+This imposes the entire \(p\)-subtree. The original disks already handled the exterior. Stop a side before a failed axis check. The two widths give a lower bound \(M\) by integration. In \frfile{a160sixteen.py}, for each gap interval either at least one head cannot answer or \(k M>W_1+W_2\), contrary to \eqref{fr:width}. The interval containing \(0\) fails by the first test.
+
+\paragraph{Rotated coordinates, mode \(100\).}
+Still in unit-root scale, let the axial and transverse coordinates of \(p\) be
+\((\alpha,\beta)=(a,h_0)/(a^2+h_0^2)\).
+To bound either ratio \(q/(q^2+t^2)\) for \(q,t\ge0\), use endpoints and the possible maximum at \(q=t\). The head directions after rotation and possible reflection are
+\[
+             (x,yk,yc_0),\qquad (x',-y'k,y'c_0),
+   \qquad y=\sqrt{1-x^2},\quad y'=\sqrt{1-(x')^2},\quad c_0=\sqrt{1-k^2}.
+\]
+Use \(x\in[-1,1],\ x',k\in[0,1]\), with arbitrary azimuth at a zero transverse component. If the transverse direction of \(p\) has scalar products \(b_u,b_v\) with the two azimuths, the ordinary and forbidden comparisons imply
+\[
+\begin{split}
+ x &\le l_u\le\min(\|p\|,\alpha x+\beta y b_u),\\
+ \alpha x'+\beta y'b_v&\le l_v\le x',\\
+ l_v(xx'+yy'(1-2k^2))&\le l_u .
+\end{split}
+\]
+Also \(b_u\le b_v+2k\le(1-\alpha)x'/(\beta y')+2k\) if the denominator is positive. To infer a length lower bound, allocate \(j\) slots to a head subtree, using up to its terminal capacity at the larger of the unit-head terminal and shallow bounds, and the rest shallow. Multiply by the head length and add the exterior bound for the other \(3-j\) slots. Test all \(j\) and retain the weakest bound. Combine \eqref{fr:width} with a \(32\)-ray lower bound for \(12\frI_-\), now with comparison factor \(96\). A possibly zero divisor is never used to exclude a configuration.
+
+The fixed-point grid is \(2^{-18}\) in the C tests. Signed quotients round outwards, and square-root estimates are corrected by integer squares. On unit directions an additional cosine bound comes from \(\|\widehat v+\widehat w\|^2/2-1\), with the actual sign of \(w\). The normalized queries and root rectangles have a component of modulus at least one before normalization. Opposite scores use negated lower bounds. The two Chebyshev inversions check the last branch. All required subdivisions close in the respective modes of Table~\ref{fr:twojobs}. The combined counts include the parent nodes of the two special subdivisions. No three-dimensional volume subdivision is needed for this part.
+
+\subsection{Short side paths and four-step marks}\label{fr:profiles}
+
+\paragraph{Chart domains.}
+For a genuine marked path of length \(m\ge4\) use the chart \(e,x_4\). We have \(1/9\le G_{44}\le1\), \(-.347\le G_{04}\le1\), by \(\|x_4\|\ge\|f\|\ge1/3\) and the angle bound. If \(x_4\) were antiparallel to \(e\), four turns would give \(\|x_4\|\le\cos^4(\pi/4)=1/4\). Positive collinearity contradicts extremality. Thus the chart is nonsingular. For \(m=4\) also \(G_{04}\le-1/3\). These bounds give the initial rectangles for the Gram and section tests, with outward enlargements where specified. A first-child row used on its descendants is
+\[
+           |x_1\cdot v|\le\|x_1\|^2\le e\cdot x_1.
+\]
+
+\paragraph{A common initial path (\frid{154}).}
+\begin{lemma}\label{fr:stem}
+For \(5\le h\le7\), an ordinary tree of height \(h\) cannot have the first \(h-3\) edges unbranched.
+\end{lemma}
+\begin{proof}
+The rows of \frfile{terminal\_group.py} require only the weak comparisons, the length order, the mark, and the chart rectangle
+\([-.5,1]\times[1/9,1]\) for \((G_{04},G_{44})\).
+The four identifiers \(4,25,26,27\), all with pivot \(4\), cover a common path of length four followed by a subtree of height at most three. For a mark at the pivot use the remaining path for an arbitrary target. For marks in positions \(5,6,7\) keep that mark on its own path from the pivot and use the separate three-step path from the pivot for the target. Each missing suffix may be filled by zero. Since the marked path is fixed, the prescribed mixed lower supports can use a fixed tuple. A height-seven tree with its initial four edges unbranched fits this description directly.
+
+For height six only the first three edges need be unbranched. Insert the third point a second time immediately after itself as position \(4\). The new edge has equality and all other path inequalities are unchanged. The genuine mark now has position \(5,6\) or \(7\). The pivot \(x_3\) is an actual extreme point of norm at least \(1/3\), has \(e\cdot x_3\ge-1/4\) and cannot point opposite the root by the three-turn length bound. It gives a valid chart. Thus the repeated point is admissible under every row, even though the resulting Gram matrix is singular. Height five with an unbranched initial segment already follows from the one-branch case.
+\end{proof}
+
+\paragraph{Independent paths in a common section (\frid{564}, \frid{612}).}
+Suppose \(h=6\) and \(\max_i b_i(L)\le2\). At every depth \(d=3,\ldots,6\) all vertices have a common ancestor at depth \(d-2\), namely \(x_{d-2}\) of \(L\). Conversely these conditions imply the side-depth bound on any full path. For \(m=6\) use the marked path as \(L\). For \(m=4,5\), keep the actual path to the mark, together with the rest of the trunk from their guaranteed common position \(m-2\). Coincidences after this position are allowed. For each support target add its actual side path to the appropriate attachment. This is the model of \frid{564}. In the special case of \frid{612}, a path \(y_0=e,\ldots,y_4\) is supplemented by points within two steps from either \(e\) or \(y_4\). The mark must be at \(y_4\) or below it. Keep its terminal path and allow another independent two-step path from each end. Only the subtree through the first child receives the first-child row.
+
+We give details of two refinements of the fan method used in these and subsequent packets.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item In the projected polar \(V\) with coordinates \(e\cdot q,x_4\cdot q\), enclose every site in a polygon \(C_i\) by the upper support bounds on the coordinate square. Since \(-V/3\subset V\), each may be intersected with \(-3\operatorname{conv}\bigcup_i C_i\). Split at \(h_V(d)=t\). On the low branch intersect each polygon with \(-3t\le d\cdot z\le t\). On the high branch a fixed actual witness belongs to
+\[
+       W=\bigcup_i (C_i\cap\{z:d\cdot z\ge t\}).
+\]
+An empty \(W\) excludes that branch. Otherwise
+\(\min_{z\in W}v\cdot z\) and \(-\max_{z\in W}v\cdot z/3\) bound two common witnesses from below on neighbouring rays, even after later polygon restrictions. When only one genuine site can supply a lower support, its own polygon can be restricted. An empty site polygon is a contradiction when that site belongs to a required fixed tuple.
+\item One may also move a lower witness from \(p_0\) to \(p_1\) in \(Q\) along a sector with endpoint rays \(u,v\). By convexity the support on \((1-t)u+tv\) dominates
+\[
+  (1-t)^2u\cdot p_0+t(1-t)(u\cdot p_1+v\cdot p_0)+t^2v\cdot p_1 .
+\]
+A joint Gram lower bound for the cross term and the two diagonal bounds give a quadratic minorant. Take its chord in the concave case. In the convex case take tangents at \(j/4\) for \(0\le j\le4\). Switches of the resulting affine functions are rational.
+\end{enumerate}
+
+\paragraph{Seven steps with a two-level terminal subtree (\frid{617}, \frid{623}).}
+Here all exterior points are within two steps of \(e\), children of \(x_2\), or within two steps of \(x_5\). Choose as \(x_3\) a child of \(x_2\) maximizing the dot product with \(x_4\) among these children. This preserves the class. A comparison \(x_2\to e\) would give the case of \frid{612} with pivot \(x_5\). A comparison \(x_5\to e\) would give height at most four. Thus both are forbidden. For marks of depth four or five the last two slots below \(x_5\) may vary with the target. For \(m=6\) keep the marked child of \(x_5\) fixed and allow a separate two-step path there. Use a short root slot, a child of \(x_2\) or an available child of \(x_5\) whenever the target admits that placement. Only if these fail is a proper grandchild \(z\) required. Offer it a parent maximizing \(z\cdot q\) over children of \(x_5\), including its original parent. The selected parent cannot point to the root, as that would place \(z\) within two steps of the root. Likewise the excluded easier placements forbid \(z\) from pointing to \(e,x_1,x_2,x_5\) or the chosen root child. These arguments apply to the joint rows in the shallow-mark refinements.
+
+It remains to take \(m=7\). Choose as \(x_6\) a child of \(x_5\) maximizing \(f\cdot x_6\) among those children. Besides the common path \(0,\ldots,7\), slots \(8,9\) give a root path of length two, \(10,11\) one from \(x_5\), and \(12\) a child of \(x_2\). For an individual target use one additional path and fill the other slots by zero. The two local maximizations hold since their right sides are positive. For ordinary forbidden comparisons, the check \frfile{a171crown.py} examines \(484\) deep marked paths on all \(239\) eligible trees before overlaps, with the \(59\) required prohibitions. An attempted change is either impossible by length or gives a preceding exclusion, including the shallow-mark result and the four-step profiles below. No depth-seven conclusion of this class is used to justify itself.
+
+\paragraph{Four-step profiles (\frid{156}, \frid{155}).}
+Let \(L\) now be the actual path to \(f\) of length four. The following are componentwise upper bounds on the side depths. The second row counts first matches among the orbits after all the whole-tree deletions.
+\[
+\begin{array}{c|rrrrrrr}
+\text{profile}&3348&0088&41114&25224&33684&35113&11711\\ \hline
+\text{orbits}&3544&189&84&311&136&1&2
+\end{array}
+\]
+Each digit is one component starting with \(b_0\). For the first two profiles only sites of norm larger than \(\|f\|\) require a branch slot. None can be below \(f\). Use a separate site \(z\) with \(G_{zz}\le G_{44}\) to cover any short site. For a longer site at attachment \(i\) retain its branch of length at most the specified digit and repeat the endpoint to fill the terminal slot. A zero digit forbids such a branch. For five digits all sites are covered by the indicated attachments, including \(i=4\). Use zero optional sites in the common lower tuple. This explains the omission of \(b_4\) in exactly two tests. The Gram proofs cover the full marked rectangle for the pivot \(f\) and use the moving witnesses above.
+
+\paragraph{Seven steps with direct leaves (\frid{619}).}
+Consider the marked positions \(m=4,\ldots,7\). For a general side bound \(c_i\), a branch at \(i\) ending at depth \(d\) can also be represented by the trunk from an earlier \(x_j\) to \(x_i\), then that branch, if \(j+c_j\ge d\). Thus one can remove dominated attachments. Keep the path to the mark through the earliest possible divergence, the remaining marked path, and the necessary part of the original trunk. For direct leaves the path and the trunk agree through \(m-1\). The recorded projection slots use capacity one on the distinct marked path and up to three on the other positions. This suffices since the projection-sum test uses at most three actual sites.
+
+In more detail, if a fixed site has projection at most \(-L<0\), set aside the two largest positive-part bounds \(B_1,B_2\) among the other fixed sites. Some site outside those two and the source must supply at least
+\[
+              \min_{0\le j\le2}\frac{L-\sum_{i=1}^j B_i}{3-j}
+\]
+whenever this expression is positive. This is obtained by counting the number of set-aside sites used. If the three largest fixed bounds together are below \(L\), a witness outside the fixed sites is required. In this last application set aside the actual fixed contributors, at most two, using the displayed bounds for their sums. Impose the resulting witness by clipping the relevant polygons as above. The counts and the bounds are applied to physical sites, independently of how many optional sites occur in the Gram representation.
+
+\paragraph{Eight steps with direct leaves (\frid{508}).}
+There are \(\binom{11}4=330\) assignments of four extra leaves among positions \(0,\ldots,7\), allowing siblings of the terminal. We describe the additional estimates for this family because the choice of the last leaf matters. The auxiliary marked-path computation in \frfile{a174eight.py}, with \(\alpha=.9999\), proves that for \(p_0=e,\ldots,p_d=f,\ 4\le d\le8\), there is a genuine point \(z\) with
+\[
+          \|z\|>1/6,\qquad z\cdot p_i<\alpha\|z\|^2
+                  \quad(0\le i\le\min(d,7)).
+          \tag{F3}\label{fr:escape}
+\]
+Indeed, under failure of this assertion pad the marked path to eight by stays at \(f\). Every other point \(q\) of norm exceeding \(1/6\) gives \(\alpha q\in Q\) with a weak comparison to one of the first eight sites. Use the corresponding optional slot with upper score \(U\) relaxed to \(\max(U,U/\alpha)\) for the original point. For smaller points use the chart ray norm divided by six, bounding the squared norm at the rectangle endpoints. Assign a distinct fixed slot to each different path point and capacity three to each optional class. Dropping a source fixed slot leaves room for all other physical points, even with repetitions. Dropping two fixed slots affects at most two points, so the preceding minimum over \(0,1,2\) applies. This is the cover used for the diameter-ball computation. Its six last small intervals use a direction where the upper bound, including the relaxation, is below the projection of \(-p_4/3\). The other cells use the Gram and moment tests.
+
+The separate shallow computation eliminates \(d=4,5\). If \(f=x_8\) or \(x_7\), every site is covered by a ball of the marked path, contradicting \eqref{fr:escape}. Terminal siblings may exchange roles. If \(f\) is a depth-seven side leaf, only a child of \(x_7\) can supply \(z\). The same holds for \(f=x_6\), using a stay at \(f\) in the seven-step model. This model requires only \(\|z\|\ge1/12\). Keep the actual \(x_7\) and its terminal child separate from the repeated mark.
+
+Finally \(f\) may be a child of \(x_5\) distinct from \(x_6\). Some terminal child \(t\) of \(x_7\) cannot point to any of \(x_0,\ldots,x_6\). Otherwise move all terminal children to such earlier parents to obtain the seven-step direct-leaf case. Put \(x_8=t\). The point \(z\) of \eqref{fr:escape} must be a child of \(x_6\) or \(x_7\). In both models use the ten distinct fixed points \(x_0,\ldots,x_5,f,x_6,x_7,t\) and a separate slot for \(z\), permitting \(z=t\). The mark cannot move to any of \(x_0,\ldots,x_7\) except \(x_5\), by the other marked depths. The six additional prohibitions are \(x_3\to x_0\), \(x_4\to x_i\) for \(i\le1\), \(x_5\to x_i\) for \(i\le2\). Each such change puts \(f\) either at depth at most three or at depth four with profile dominated by \(33684\). Thus the depth-six subdivisions, which use models \(1,2,3\), need no extra uniqueness assumption. The independent Gram and moment calculation for these reductions uses \frfile{a170dual.py}.
+
+\paragraph{First totals and the third-position change.}
+The union of the whole-tree cases has \(9\,953\) trees. The historical \(9\,629\) of \frid{497} overlap the \(330\) just considered in six trees. After the profile matches, \(2\,533\) trees, \(10\,882\) orbits, \(12\,545\) positions remain. Exactly \(288\) of these orbits have \(m=4\).
+
+For such a mark, put \(y=x_3\), choose \(w\) maximizing \(y\cdot w\) among all actual sites, and use Proposition~\ref{prop:second}, with unit root. The exact forms used here are
+\[
+  y\cdot w>y\cdot x_2+.01,\qquad
+  y\cdot w>\max_{z\in Q,\ z\cdot e\ge\|z\|^2}
+             \tfrac12(y\cdot z+\|y\|\|z\|)+.001.
+\]
+For the first inequality take the actual \(x_2,x_1\) in the case \((.011,0)\). For the second take a maximizing \(z\) and the maximizing point \(x\) of the diameter ball. If \(y\cdot x<\|y\|^2-.0011\), the claim follows from \(h_Q(y)\ge\|y\|^2\). Otherwise use \((.0011,.0011)\), which allows \(x\notin Q\). The additional replay for the weaker constants of \frid{386} uses \frfile{a163four.py} and \frfile{a164direct.py}. The maximum in the second formula includes the support of the ball with diameter \(0z\) for every possible first child. Hence the strict change \(y\to w\) leaves the transported mark at depth greater than four. Discard impossible choices by length and earlier ordinary exclusions. Eight orbits admit no choice (\frid{635}). For another \(98\) orbits, \frid{584} treats all \(235\) choices, retaining both the old comparisons and the true maximizing property at \(y\).
+
+Here are details of the extra rows in that last computation. A unique remaining parent must maximize. For an assigned maximizer at \(i\) with projection \(D\), every \(G_{ik}\) lies in \([-3D,D]\) by \(-Q/3\subset Q\). The root-height lower bounds \(.337\) or \(269/800\) are both implied by \(H>.337105\) from the text. Given \(-G_{ij}\le cG_{ll}\) and \(G_{ij}\le G_{ll}\le1\), one has
+\[
+  (-G_{ij}-t)_+\le\frac{(c-t)_+}{1+c}(G_{ll}-G_{ij}),\quad t\ge0,
+\]
+by the chord of the positive part. Adding \(3t\) to the sum over \(j\ne v\) bounds \(G_{iv}\) above by the three-score argument. Write \(b=H,\ U=(b+G_{0j})/(1+b),\ D=y\cdot w\), \(A=4-3t,\ C=64(3-1/b)/(27t^3)\) for \(t=.1,\ldots,.9\). At \(y/D\in P\) the apex inequality of the text gives
+\[
+    A G_{j3}-4D+UA(D-G_{03})+U(3t-C)D\le0.
+\]
+In using this row enlarge \(C\) and take the lower endpoint of \(U\) in the nonnegative term \(UA(D-G_{03})\), with the other endpoint chosen according to the sign of the coefficient. The second chart \(e,y\) is valid by extremality and \(\|y\|>\|f\|\). All forbidden changes here use the preceding exclusions and \frid{635}. The section ratios in \frid{584} are bounded below by \(8010527/10^6>8\). The resulting input of \frid{528} has \(10\,776\) orbits on \(12\,401\) positions.
+
+\subsection{The first marked tables}\label{fr:early}
+
+Write \(p_0=e,\ldots,p_m=f\) for the marked path. We give an equivalent union of tests to simplify the description of the historical tables. The symbol \(i{:}d\) covers the points within \(d\) downward edges of \(p_i\). The symbol \(w_i{:}d\) uses a fixed depth-\(i\) pole, possibly \(p_i\), for all directions. Each point off the path must be covered by at least one entry. Thus the presence of one entry does not preclude another from covering the same site.
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\(m\)&Cover&Archive\\
+\midrule
+\(5,6\) with \(h=6\)&\(0{:}3,\ 3{:}3\)&\frid{44}\\
+\(5\)&\(0{:}3,\ 2{:}1,\ 3{:}1,\ 4{:}1,\ w_3{:}1\)&\frid{557}\\
+\(4\)&\(0{:}3,\ 3{:}2,\ w_3{:}3\)&\frid{529}\\
+\(5,6\)&\(0{:}2,\ 1{:}2,\ 2{:}2,\ m{:}(7-m)\)&\frid{44}\\
+\(7\)&\(0{:}2,\ 1{:}2,\ 2{:}1,\ 5{:}1,\ 6{:}1\)&\frid{44}\\
+\(7\)&\(0{:}2,\ 1{:}1,\ 3{:}1,\ 5{:}1,\ 6{:}1\)&\frid{44}\\
+\(7\)&\(0{:}1,\ 1{:}1,\ 2{:}2,\ 5{:}1,\ 6{:}1\)&\frid{44}\\
+\(5,\ldots,8\)&\(0{:}2,\ 1{:}2,\ m{:}(8-m)\)&\frid{91}\\
+\(4\)&\(0{:}2,\ 2{:}2,\ w_3{:}2\)&\frid{536}\\
+\(5\)&\(0{:}2,\ 3{:}2,\ w_2{:}2\)&\frid{522}\\
+\(5,\ldots,9\)&\(0{:}1,\ 1{:}1,\ m{:}(9-m)\)&\frid{282}\\
+\(5,6\)&\(0{:}2,\ w_2{:}2,\ m{:}(6-m)\)&\frid{142}, \frid{438}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Finally include the two root-side conditions proved below, and the full chain with \(m=5,12\). The incidence check \frfile{s49map.py} reconstructs the old deletions first and compares their union with these conditions on the incoming marked set. This is useful e.g.\ for \frid{90}, \frid{89}, whose short branches are covered by the row for \frid{91}.
+\[
+\begin{array}{c|rrrrrrrrrr}
+\text{table}&0&1&2&3&4&5&6&7&8&12\\\hline
+\text{archive}&528&529&90&89&536&91&522&535&539&541\\
+\text{removed}&1021&628&116&100&6&26&7&163&917&270
+\end{array}
+\]
+The result is \(9\,147\) positions on \(1\,804\) trees.
+
+\paragraph{Meridian tests.}
+We detail the common interval method, used again below. Set
+\[
+  \Phi_j(r)=\cos\big(\min\{\pi,j\arccos(r^{1/j})\}\big),\quad 0\le r\le1 .
+\]
+A path of \(j\) steps with endpoint-to-start length ratio \(r\) has direction cosine at least \(\Phi_j(r)\). Choose a main pole \(p_k=R(ce+sn)\), \(n\perp e\) unit and \(s=\sqrt{1-c^2}\). For \(k\le m\) and \(H\in[L,U]\), necessary conditions are
+\[
+       L\le R\le1,\qquad \Phi_k(R)\le c\le-\Phi_{m+1-k}(L/R).
+\]
+For the upper cosine bound append the final projection. When \(k=m\) use also \(Rc=-H\). For later chain points only the forward bound and \(Rc\ge-U\) remain, together with angular restrictions from earlier points. For an auxiliary depth-two centre of radius \(r\) the axial projection \(z\) satisfies \(z\ge2r^2-r\ge-1/8\). At depth three \(z\ge-1/4\), and for \(r\ge3/8\) one has \(z\ge4r^2-3r^{4/3}\), increasing in that range. These give upper radii throughout a projected rectangle. For its descendants use the separate radius and projection upper bounds in \(\frang_{d+1}\).
+
+For any other path point \(p_j\), split its radius into shells and enclose its projected unit direction \((z,x)\) on \(e,n\) by
+\[
+          z^2+x^2\le1,\qquad cz+sx\ge\Phi_{|j-k|}(\lambda).
+\]
+Here \(\lambda\) is a lower bound on the later radius divided by the earlier one. Intersect with the axial intervals of the same point, accounting for its remaining path to the true mark. One implementation encloses the unit disk by tangent lines and uses midpoints for \(c,s\), relaxing the half-plane by the sum of the two half-widths. Another splits the \(z\) interval and bounds \(cz\) by its four corner products. In a lower constraint \(sx\ge a\), divide a positive \(a\) by the upper bound of \(s\), a negative \(a\) by a positive lower bound, relaxing to \(-1\) if needed. For upper constraints reverse the signs. Enlarge when a zero denominator is possible. Multiply signed projection intervals by both radial endpoints. The positive-part angular formula applies only where a positive upper score suffices.
+
+A trial inverse-cosine bound with \(T_d(y)\) may be restricted to the correct monotone branch by checking the second-kind polynomials \(U_i(y)\ge0\), \(0\le i<d\), for \(0\le y\le1\). Indeed if \(\theta=\arccos y\) and \(d\theta>\pi\), the first multiple above \(\pi\) is at most \(3\pi/2\), contradicting a sine sign. To lower-bound \(\Phi_d\), start with a lower \(d\)-th root, returning \(-1\) beyond the branch. To propagate supports to a positive combination of two directions, use lower multiplier endpoints on negative upper scores. Parameter contraction between different meridians transports only the axial cosines and radii. Two specified cells can coexist only if the later radius and the least possible angular separation satisfy the path bound. The latter separation is bounded below by the gap between the two polar-angle intervals. Retain all intersecting cells, including common endpoints. Every geometric realization therefore retains one cell on each required level in every pass. Emptying a level is conclusive.
+
+The tests end with a support contradiction, a projection-sum contradiction, or \eqref{fr:moment}. In the coarser moment test one may discard mixed-sign triangles for a negative-moment lower bound and integrate the square with absolute endpoint values for the positive upper bound. Other tests split at the sign change. Among the reverse-height partitions, the last row for \(m=6\) uses
+\[
+             1/3,\ 7/20,\ 3/8,\ 2/5,\ 9/20,\ 1/2 .
+\]
+The bound \(\frmax_6<1/2\) suffices. The third interval is checked by \frid{438}, the other four and the \(m=5\) case by \frid{142}. All four slabs at each depth are required in each of \frid{91} and \frid{282}.
+
+\paragraph{Root-side conditions (\frid{539}, \frid{541}).}
+Take \(p\) on the marked path. A deep point is a descendant at distance at least four from \(p\). The following are impossible if there are at most two deep points.
+\begin{enumerate}[label=(\roman*)]
+\item \(p\) is a root child, and outside its subtree only the root and root children occur.
+\item The root has a single child \(a\), and \(p\) is a child of \(a\), with exterior depth at most two.
+\end{enumerate}
+Here is the separate scalar proof in \frfile{s49side.py}. Put \(\rho=\|p\|\), \(u=p/\rho\), \(\eta=127/500\). On \(-u\) shallow descendants supply at most \(\rho/4\) each and one deep point at most \(27\rho/64\). Two deep points either have relative depths \(4,4\), or are consecutive at \(4,5\). In the latter case with both scores positive use \(y=\cos^2(\angle(p,q_4)/4)\), where \(q_4\) is the relative fourth point. By the diameter ball of \(q_4\) their sum is at most
+\(\rho y^2(-12y^2+12y-1)\).
+The maximum on \([1/2,1]\) occurs at \((9+\sqrt{57})/24\). Both alternatives give less than \((1-\eta)\rho\). A single deep contribution and two shallow ones also give less than \(\rho\), even replacing \(1/4\) by \(\eta\).
+
+In (i) put \(\cos\alpha=e\cdot u\ge\rho\). For \(\cos\alpha\ge2/3\) the exterior supplies at most \((1-\cos\alpha)/2\le\cos\alpha/4\). The three largest scores fall short of \(\cos\alpha\). Otherwise tilt \(-e\) away from the transverse direction of \(u\) by \(t=\arccos(4/5)\). The angle to \(u\) is \(\gamma=\pi-\alpha+t\). For \(j=4,5,6\), \(\cos\alpha\cos^j(\gamma/j)\) decreases for \(\alpha\ge\arccos(2/3)\), by the logarithmic derivative \(-\tan\alpha+\tan(\gamma/j)\). At the initial angle \(\cos\gamma=-(8+3\sqrt5)/15<-.98\). The three bounds \((2/3)\frang_j(1,-.98)\) sum to less than \(4/5\), and the smallest absorbs the exterior \(1/10\). They cover one shallow, one depth-four and one possible depth-five contribution, or any shallower triple.
+
+In (ii) put \(x=-e\cdot u,\ A=\|a\|,\ \beta=\angle(a,p)\). If \(x\le\eta\rho\), repeat (i) about \(a/A\), using \(\rho\le A\cos\beta\). When \(\cos\beta\ge2/3\) the root contributes at most \(\eta A\cos\beta\). Otherwise \(1/3\le \rho\frang_6(1,x)<.9\rho\) since only the \(p\)-subtree can supply \(H\). Hence \(A>5/9\), and the root contribution to the tilted test is at most \(-4A/5+(3/5)\sqrt{1-A^2}<A/10\).
+
+For \(x>\eta\rho\), use \(\rho\le\min(x/\eta,(1-x)/2)\), tilt from \(-e\) with \(\tan(t/2)=.193\) as in (i), and write \(C=\cos t,\ \alpha=\arccos(-x)\). Bound every individual score and the joint consecutive-pair score
+\[
+        \rho\max_{0\le\tau\le\gamma}
+        \cos^4(\tau/4)(1+3\cos(\gamma-\tau))_+/2
+\]
+at the intersection \(x_*=127/1127,\ \rho_*=500/1127\). The formula follows by the last diameter ball when both scores are positive. A turn beyond \(\gamma\) can be reduced to \(\gamma\). Left of the intersection the radius bound increases and the angle decreases. To the right compare with \(\tau+\alpha-\alpha_*\) at the intersection, preserving \(\gamma-\tau\). The loss in \(\cos^2(\alpha/2)\) dominates the gain in the angular factor because \(\tan(\alpha/2)>1>\tan((\tau+\alpha-\alpha_*)/4)\). The same comparison holds for individual scores.
+
+Now \(-.265173\le g=\cos\gamma_*\le-.265172\), \(\sin\gamma_*\le u_*=.964202\). The common bound on exterior and shallow projections is \(L=40308/140875\). The cases with zero, one or two independent deep entries satisfy
+\[
+ \max\{3L,\rho_*\frang_6(1,g)+2L,\ 2\rho_*\frang_5(1,g)+L\}<C .
+\]
+For the consecutive pair put \(z=\tan(\tau/4)\). The remaining inequality is
+\[
+\begin{split}
+  2(C-L)(1+z^2)^4>\rho_*\big(& (1+z^2)^2+
+         3g(1-6z^2+z^4)\\
+         &+12u_*z(1-z^2)\big).
+\end{split}
+\]
+For each endpoint of \(g\), bisect \(0\le z\le1\) recursively, stopping on an interval \([a,b]\) when all nine coefficients below are positive. This gives six final intervals. In the difference substitute \(z=(a+bX)/(1+X)\) and multiply by \((1+X)^8\). All nine coefficients are positive in every case. This proves the strict contradiction to the three-score bound.
+
+\paragraph{A single chain.}
+We include a short verification of the end-radius assumption of \frid{541}. In a chain of thirteen poles write \(r_j=\|q_j\|\) and suppose \(r_{12}\ge s_*=129/250\). Set \(T_i=\sum_{j\le i,\ j>0}\arccos(r_j/r_{j-1})\). Spherical interpolation at these times gives a \(1\)-Lipschitz curve through the unit directions, extended constantly at its ends. A time difference across \(d\) steps with radius ratio \(z\) is at most \(F_d(z)=d\arccos(z^{1/d})\). Take its direction at \(T_5+t,\ |t|\le1\). The fifth pole projects there to at least \(r_5\cos t\). On the opposite direction the three largest positive scores must sum to at least this quantity.
+
+Write \(E(v)=(-\cos(\min(\pi,v)))_+\) for \(v\ge-1\). On \(l\le r_5\le h_*\), the individual bounds at positions \(5-d\) and \(5+d\) are respectively
+\[
+ P_d=E(F_d(l)+t),\qquad
+ Q_d=h_*\max_{0\le y\le v_d}\cos^d y\,E(dy-t),\quad
+ v_d=\arccos((s_*/h_*)^{1/d}).
+\]
+Indeed the distance bounds are the maxima of \(|t|\) and the arguments of \(E\). For the second bound use \(r_{5+d}=r_5\cos^d y\). Both lists are increasing in \(d\), the second by substituting \(z=\cos^d y\). On \(\pi/2<dy-t<\pi\) the derivative of the angular product is \(d\cos^{d-1}y\sin((d+1)y-t)\). Consequently for \((d+1)v_d\le\pi+t\) use \(Q_d=s_* E(dv_d-t)\), and otherwise bound it by \(h_*\cos^{d+1}((\pi+t)/(d+1))\).
+
+In \frfile{s49path.py}, \(83\) closed intervals cover \([s_*,1]\) and carry trials \(t=2\arctan(k/10^6)\). All rotations are rational. Round each single-step angle up on the same grid by testing the cosine power. Angle comparisons with \(\pi\) use sine and cosine signs in \((-1,9/2)\). In the unconstrained maximum use a lower bound for \((\pi+t)/(d+1)\). The largest three of \(P_3,P_4,P_5,Q_5,Q_6,Q_7\) sum to at most \(199891397/200000000\) times \(l\cos t\), a contradiction. Thus \(r_{12}<.516<13/25\).
+
+For \(m=5\) in \frid{300}, the forbidden changes \((i,j)\) are all \(2\le i\le5,\ 0\le j\le i-2\) and \((9,5),(10,5),(10,6)\). Testing all \(66\) earlier nonparent choices against table \(7\) gives these restrictions. The terminal-mark case \(m=12\) in \frid{301} uses none. The former uses all thirteen individual labels in the mixed-weight test, the latter uses the three-score test. Both have six height slabs, with two of the end-mark slabs each split three ways in terminal radius, giving ten requests there.
+
+The forbidden comparisons impose upper direction cosines \(r_i/r_j\). A zero transverse main component calls for care. Positive collinearity with the root is impossible. For an antiparallel main pole the projected cosine lower requirement from another nonroot path point is strict by the strict comparisons, and that other direction is distinct from both axial rays. Thus the lower requirement on \(sx\) is strictly negative at \(s=0\). For the upper requirement in \frid{300}, the main cosine box containing this pole has upper endpoint greater than \(-1\). Before position five the norm bound precludes antiparallelism. At position five one can choose a closed slab whose lower endpoint \(L\) is strictly below \(H\), using \(H>1/3\). Later the propagated upper cosine is at least \(-L>-1\), and bisections keep a nontrivial interval. If a forbidden comparison has equality, the other axial cosine is negative. The minimum corner product using the main upper endpoint is then strictly smaller than the actual product. The computed upper requirement on \(sx\) is positive, so the rule with zero lower denominator simply retains \(x\le1\).
+
+\subsection{Six tests using the first three positions}\label{fr:prefix}
+
+Let \(j_i=b_i(L)\) on the path \(L\) to the mark, and \(D\) bound the total tree height. The following upper bounds, with \(m\) exact, are impossible. An asterisk imposes no additional condition.
+\[
+\begin{array}{c|ccccc|rr}
+ &m&D&j_0&j_1&j_2&\text{terminal boxes}&\text{positions}\\\hline
+0&4&7&2&*&*&103&80\\
+1&5&7&1&1&5&12616&1076\\
+2&5&8&0&1&3&8971&341\\
+3&5&9&0&1&2&54421&195\\
+4&6&8&0&1&1&61501&501\\
+5&6&6&0&1&2&4996&3
+\end{array}
+\]
+
+We use \eqref{eq:33} from the chord estimate. Let \(a,a'\in Q,\ x,y\in P,\ 0<c<1,\ t=(1-c)a+ca'\). Suppose \(X=-t\cdot x,\ Y=-t\cdot y\) are positive and put \(L=\min(X,Y)\). With
+\[
+ V=c(1-c)|(a\cdot x)(a'\cdot y)-(a\cdot y)(a'\cdot x)|,
+\]
+one has
+\[
+       33V(X^2+XY+Y^2)+L^3(27-6L+2V)\le264 .
+       \tag{F4}\label{fr:strongchord}
+\]
+
+The left side is nondecreasing in the three nonnegative variables for \(X,Y\le3\). Define \(R_i=\|p_i\|,\ u_i=p_i/R_i,\ B_i=h_Q(-u_i)/R_i\) and \(A_j(z)=\frang_j(1,-z)\) for \(j\ge2\), \(A_1(z)=(-z)_+\). In row \(0\), with \(z=e\cdot u_1,\ r=R_1\),
+\[
+   1/3\le r\le z\le1,\quad
+   H\le\min(A_5(1),rA_4(z)),\quad
+   B_1\le\max(A_D(1),A_{j_0+1}(z)/r).
+\]
+The latter maximum covers the subtree and its exterior.
+
+In the other five rows write \(R=R_2,\ t=R_3/R_2,\ K=R_1,\ \lambda=R/K,\ d=e\cdot u_2,\ c=e\cdot u_3,\ y=e\cdot u_1\), and \(F(a,b)=ab+\sqrt{1-a^2}\sqrt{1-b^2}\). The path implies
+\[
+\begin{split}
+ &R,t\in[1/3,1],\quad2R\le1+d,\quad t\le F(d,c),\\
+ &1/3\le H\le\min(A_{m+1}(1),RA_{m-1}(d),RtA_{m-2}(c)).
+\end{split}
+\]
+Let \(E=2R-d\). The vector \(2p_1-e\) has norm at most one and projection at least \(E\) on \(u_2\). Thus \(K\le M_1=1\), improved to \(\sqrt{(1+F(E,d))/2}\) for \(E\ge0,\ E>d\) using \(K^2\le e\cdot p_1\). Also \(p_1\cdot u_3\ge a=(c-1)/2\). When \(E\ge0\), projecting onto \(u_2^\perp\) gives the stronger choice
+\(a=(c+Et-\sqrt{1-E^2}\sqrt{1-t^2})/2\).
+Finally \(K\le y\le1\), with \(y\le F(d,\lambda)\) when \(d<\lambda\).
+
+Ignoring other direct children of \(e\) for a moment, we obtain
+\[
+\begin{aligned}
+ B_1&\le\lambda A_{D-1}(\lambda),\\
+ B_2&\le\max\{-d/R,(M_1-R)/(2R),A_{j_2+1}(1),t A_{D-2}(t)\},\\
+ B_3&\le\max\{-c/(Rt),\min((M_1-Rt)/(Rt),(M_1-a)/(2Rt)),\\
+    &\hspace{35mm}A_{j_2+1}(t)/t,A_{D-2}(1)\}.
+\end{aligned}
+\]
+For \(B_1\) only descendants through \(p_2\) can contribute. For \(B_2,B_3\) the four terms come respectively from the root, the ball of diameter \(0p_1\), side paths from \(p_2\), and the subtree at \(p_3\). Use also \(p_1\cdot u_3\ge2Rt-K\) from \(\|2p_2-p_1\|\le K\). If \(j_0=1\) include \((1-e\cdot u_i)/(2R_i)\) in each maximum.
+
+Apply \eqref{fr:strongchord} with \(a=e,\ a'=p_i\), weight \(w\) on the latter, and \(x=-e/H,\ y=-u_i/(B_iR_i)\). With \(z=e\cdot u_i,\ r=R_i\), the inputs are
+\[
+ X=(1-w+wrz)/H,\quad Y=(w+(1-w)z/r)/B_i,\quad
+ V=w(1-w)(1-z^2)/(HB_i).
+\]
+For \(i=1,2\) one may instead use \(y=-u_{i+1}/(B_{i+1}R_{i+1})\). With \(z'=e\cdot u_{i+1}\), \(\rho=R_{i+1}/R_i\), the comparison gives
+\[
+ Y\ge\frac{(1-w)z'/r+w\rho}{B_{i+1}\rho},\qquad
+ V\ge\frac{w(1-w)(\rho-zz')_+}{HB_{i+1}\rho}.
+\]
+Use upper support bounds only after checking both numerators in \(X,Y\) are positive. In \frfile{a188prefix.py} the four-variable boxes also use \(24\) closed intervals in \(K\). The maximum of \(F\) uses the nearest polar angles, taking one for overlapping intervals. The improvements of \(M_1,a\) are applied only when their conditions hold throughout the interval. The grid lower surrogate for \(1/3\) is \(.333333\), and the final test multiplies \eqref{fr:strongchord} by the fourth power of the grid denominator. An independent subdivision and comparison is in \frfile{s49prefix.py}.
+
+The five differences of labelled sets at \(12\to11,\ 11\to10,\ 14\to15,\ 18\to16,\ 21\to22\) have \(373,150,57,637,979\) positions respectively. They are disjoint. Their \(2\,007\) mark orbits give the \(2\,196\) positions in the table above, assigned to the first applicable row. This replaces the dedicated geometry of \frid{145}, \frid{411}, \frid{396}, \frid{429}, \frid{162} for precisely these deletions.
+
+\subsection{Matched side paths and actual vertex graphs}\label{fr:meridians}
+
+\paragraph{Which sets are intersected.}
+Write \(\frset_j\) for the set of pairs (tree number, actual marked position) in table \(j\). Table \(9\) starts from \(7\), and has \(67\) positions already removed by \(8\). The identities checked by \frfile{s53flow.py} include
+\[
+\begin{aligned}
+ \frset_{12}&=(\frset_8\cap\frset_9)\setminus\{(12485,12)\},\\
+ \frset_{14}&=\frset_{13}\cap\frset_{10},&
+ \frset_{18}&=\frset_{17}\cap\frset_{15},\\
+ \frset_{20}&=\frset_{19}\cap\frset_{16},&
+ \frset_{26}&=\frset_{23}\cap\frset_{25}.
+\end{aligned}
+\]
+In particular the use of table \(7\) above precedes both single-chain deletions. Apart from the five differences in Section~\ref{fr:prefix}, the meridian and fork computations between \(12\) and \(50\) use the following correspondence.
+\[
+ \begin{array}{c|l}
+  \text{archive}&\text{output table}\\\hline
+ 130&13\\
+ 327,\ 328,\ 329,\ 330&17,\ 19,\ 21,\ 24\\
+ 48,\ 83&23,\ 25\\
+ 331,\ldots,352&27,\ldots,48\text{ in order}\\
+ 353&50
+ \end{array}
+\]
+Tables \(36,41\) supply redundant conditions at the intersections. The ordinary slot test in \frid{48} and the two marked orbits in \frid{83} are distinct. For the latter, \frid{82} gives conditional information used below. The \(52\) actual-graph tests use table \(50\) throughout and imply all the intermediate graph ledgers \(49,51,\ldots,54\). Their joint result is table \(55\).
+
+\paragraph{Slot assignments.}
+Give each marked-path position one slot. An off-path point attached at \(j\) with distance \(d\) can occupy a slot \((i,D)\) if \(i\le j,\ j+d\le i+D\), by following the path from \(i\), then the side path, and padding by stays. Match the whole multiset to distinct slots. In order of increasing actual left endpoint \(j\), choose the least sufficient right endpoint among eligible slots. If a feasible assignment uses a larger one, interchange them. A later actual interval has left endpoint at least \(j\), so it still fits the larger slot. This proves the greedy check in \frfile{a119slots.py}. Independent checks use reachable sets of occupied slots and augmenting paths. All directions and meridians keep the same assignment. The same slot signature may occur more than once. Every list still has thirteen physical labels.
+
+For the \(52\) actual graphs in \frid{320}--\frid{325}, use the marked tree itself. For every candidate parent, rule out a cycle by length or make the single reassignment, compute the resulting coloured signature with the same mark, and require its presence in \(\frset_{50}\). This input has \(4\,726\) positions. Of the \(2\,098\) retained possibilities, \(539\) lead into this same batch and remain allowed. For every excluded choice \(q_i\to q_j\) one has \(q_i\cdot q_j\le\|q_i\|^2\). These are implications of previous ordinary exclusions. In particular a retained possibility is not thereby known to be a maximizing parent.
+
+\begin{lemma}\label{fr:rootbound}
+Suppose the actual tree has height at most \(D-1,\ D\ge5\), and \(B\ge1/3\). If
+\[
+             27B(2B)^3\ge64(3B-1)(1-1/D+2B)^3 ,
+\]
+then \(H>B\).
+\end{lemma}
+\begin{proof}
+Otherwise \(A=-e/B\in P\). Put \(u=2B/(1-1/D+2B)\) and \(s=(1+1/D)u/2\). Let \(p\) have largest norm in the slice \(e\cdot p=s\) of \(Q\). If \(y=p-ue\in Q\), start at \(y\), move to an extreme point attaining support on \(y\), then follow parents toward \(e\). Stop at first height \(s\), shortening the last step as needed. Every increment has nonnegative dot product with its starting point. The stopping point has norm at most \(\|p\|\). For \(j\le D\) increments \(d_i\) we obtain
+\[
+  2su-u^2=\|p\|^2-\|y\|^2\ge\sum_i\|d_i\|^2\ge u^2/j\ge u^2/D.
+\]
+Equality throughout forces each increment to be \((u/j)e\), incompatible with the initial height \(s-u<0\). Hence \(h_P(y)>1\).
+
+Set \(K(X)=u(1-e\cdot X)-(1-p\cdot X)\). Then \(K(A)=0\), since \(u=(B+s)/(1+B)\). Integrating radially from \(A\), the radial fraction has density \(3\xi^2\). At the other endpoint \(Z\) the positive part satisfies \(K(Z)_+\le u(1-e\cdot Z)\). Therefore
+\(\mathbb E K(X)_+\le u(3-1/B)/4\).
+On the other hand \(\max_P K=h_P(y)+u-1>u\). The copy of \(P\) scaled by \(3u/4\) about a maximizing point has mean \(K\) greater than \(u/4\), using \(\mathbb E K=u-1\). Thus \(\mathbb E K_+>27u^4/256\), contradicting the stated condition.
+\end{proof}
+The tests in \frfile{h66stem.py} cover \(D=5,\ldots,13\). The tree-specific bound uses the actual height on a graph. In the other tests \(B=1/3\) or \(.33689\) suffices, the latter also following from the bound in the text.
+
+\paragraph{Angular restrictions.}
+Use the shells and cosine bounds of Section~\ref{fr:early}. Initially \(B\le H\le\frmax_m\) and all main path boxes have \(R_i\in[B,1]\), \(z_i=e\cdot u_i\in[-1,1]\). For an earlier nonparent \(j\le i-2\), the strict shortcut \(p_i\to p_j\) would require \(B\le\frmax_{m+1-i+j}\). Failure gives another forbidden comparison. When \(j=0\), this implies \(z_i\le R_i\). With main site \(k\), radius in \([r,R]\), take a shell \([a,A]\) for \(j\ne k\), \(j>0\). Intersect
+\[
+  \max\{\Phi_j(a),-H_{\rm up}/a\}\le z_j\le-\Phi_{m+1-j}(B/A)
+\]
+with the surviving axial intervals. Use
+\(H_{\rm up}\le R\frang_{m+1-k}(1,-z_{k,-})\) when \(k<m\), and the corner bound for \(-R_k z_k\) when \(k=m\). The pairwise cosine has lower bound \(\Phi_{k-j}(r/A)\) for \(j<k\) or \(\Phi_{j-k}(a/R)\) for \(j>k\). A forbidden comparison gives an upper bound \(R/a\) or \(A/r\) according to its orientation. The actual-graph refinement also uses these upper bounds on side points. For them the lower radius may be zero, and division by it is replaced by the trivial upper cosine one. In a meridian \(u_k=z_k e+s_k n,\ s_i=\sqrt{1-z_i^2}\), so the pair constraint bounds \(s_k(n\cdot u_j)\) after subtracting the product \(z_kz_j\). The signed endpoint rules of Section~\ref{fr:early} apply. For a zero upper sine the admissible interval for that product with \(s_k\) must contain zero.
+
+For \frid{320}--\frid{325}, Lemma~\ref{lem:generic}(i) ensures \(s_k>0\) in the final application. We also check the axial case directly, since Proposition~\ref{fr:result} allows any ordinary tree. If \(s_k=0\), extremality forces \(u_k=-e\), and no other nonroot direction is axial. The lower bound for \(s_k(n\cdot u_j)\) from another path point is then strictly negative. Indeed the radius comparison along their path is strict, and even the trivial lower cosine \(-1\) is strictly below \(u_k\cdot u_j\).
+
+For the upper bound, the main cosine interval containing \(-1\) retains a right endpoint strictly greater than \(-1\). It starts at \(1\). In the marked-path contraction, \(R\ge R_k\ge H>B\) by Lemma~\ref{fr:rootbound}, so \(-\Phi_{m+1-k}(B/R)>-1\). The additional axial mesh has right endpoints at least \(-1+1/2048\), the root comparison caps the endpoint at a positive radius, and bisection preserves the strict inequality. If a forbidden comparison is tight, its positive radius ratio gives \(u_k\cdot u_j=-z_j>0\). The product of the right endpoint with \(z_j<0\) is strictly smaller than \(-z_j\). Thus the minimum corner product subtracted from the ratio leaves a strictly positive upper bound on \(s_k(n\cdot u_j)\), also in this equality case. The signed division rules therefore leave the transverse coordinate unrestricted by these comparisons at a vanishing sine. Any meridian through the axis is available.
+
+For a further angular bound let the total turn through the marked path to the final direction \(-e\) be \(L\), with \(N=m+1\) angles. We have \(B\le\cos^N(L/N)\). Taking \(\pi_0=3.14159265<\pi,\ v=(\pi_0+\delta)/N\), the tests \(0\le v<\pi/2,\ (1-v^2/2+v^4/24)^N\le B\) give \(L\le\pi+\delta\). For two sites with polar angles \(\theta_i=\arccos z_i\) and mutual angle \(\alpha\), putting \(\Delta=|\theta_j-\theta_k|\) gives
+\[
+ \Delta\le\alpha\le\Delta+\delta,\qquad
+ s_k(s_j-n\cdot u_j)=\cos\Delta-\cos\alpha
+      \le\min\{\delta,\delta\sin\Delta+\delta^2/2\}.
+\]
+Indeed use the endpoint distances as lower bounds on the two omitted portions of the path. Monotonicity of the polar angles along the path is unnecessary.
+
+Another implementation bounds longitude differences. With arbitrary longitude at a pole,
+\[
+ s_i s_{i+1}\cos(\phi_i-\phi_{i+1})
+       \ge R_{i+1}/R_i-z_i z_{i+1}.
+\]
+Use the opposite inequality for forbidden shortcuts with the corresponding ratio. If the sine-product interval includes zero, retain the full angle range unless the constraint itself is impossible. Successive lower cosine bounds \(a,b\) give \(-1\) if \(a+b\le0\), otherwise \(ab-\sqrt{1-a^2}\sqrt{1-b^2}\). An upper bound \(a\) followed by a lower bound \(b\) gives upper bound one if \(a\ge b\), otherwise \(F(a,b)\). These follow from the triangle and reverse triangle inequalities on a circle. Combine different feasible paths by the weakest bounds. Failure to find a compatible shell of a required actual site excludes the current box. A deletion by incompatibility never uses the proposed conclusion on that box as a premise.
+
+In the implementations with angular grid \(G=2^{20}\), the two direction components are rounded down with absolute error below \(1/G\) each. The additive allowance \(3/G\) covers both errors for projected coordinates bounded by \(1+1/G\). For signed path projections multiply negative upper bounds by lower radii. For a side slot apply the nonnegative cap and optionally intersect with the unrestricted cap from the root. The fixed-length longitude products use \(G^3=2^{60}\), with absolute numerators after scaling below \(5G^3\) even on unused entries and products involving the sentinel at most \(2G^3\). Comparisons with a lower radius use a positive denominator or the trivial bound. Square-root brackets are checked by integer squares.
+
+\paragraph{Scores and common lower support.}
+Let \(U_1\ge\cdots\ge U_{13}\) be upper bounds on the actual scores after sorting. The volume-weight bounds of the text are used in the following form. The coefficients for zero barycentre have total \(1\) and cap \(1/4\). Those representing \(-q_i/3\) have total \(1\), cap \(2/5\), and zero coefficient at \(i\). Those representing \(-(q_i+q_j)/2\) have total in \([2/3,3]\), cap \(1\), and vanish at \(i,j\). Thus
+\[
+ \begin{split}
+  -U_{13}&\le\sum_{j=1}^3(U_j)_+,\qquad
+     \sum_{j=1}^4 U_j\ge0,\qquad -5U_{13}\le6U_1+6U_2+3U_3,\\
+  -3(U_{13}+U_1)&\le
+  \begin{cases}4U_2& U_2<0,\\6\sum_{j=2}^4(U_j)_+&U_2\ge0.\end{cases}
+ \end{split}
+\]
+In the negative case the lower bound on total mass is essential. For a fixed set of \(k=1,2\) exceptional labels put \(T=\max U_j\) outside it and \(S=h_Q(w)\). Using the original label order for \(U_i\) and sorting the remainder gives
+\[
+\begin{aligned}
+ kS&\ge-U_i-(3-k)T_+,&
+ 6kS&\ge-5U_i-(15-6k)T,\\
+ kS&\ge-\sum_{j=1}^{4-k} U^{\rm rest}_j .
+\end{aligned}
+\]
+Indeed one may first replace the remaining upper scores by \(\min(T,S)\), fill the exceptional capacity, then relax to \(T\). For the four-score inequality fill any missing exceptional places by \(S\). With a single exception \(j\ne i\) the mixed row also gives \(S\ge-U_i-\max(6T,4T/3)\). These right sides are concave in the individual bounds, so their endpoint chords are valid throughout a sector for the \emph{same} exception set, source and formula.
+
+For the moving-axis test divide projections on \(-u_k\) by \(R_k\), so the main point has score \(-1\). A slot at \(j\ge k\) of side depth \(d\), excluding the main point, is bounded by \(\frmax_{j-k+d}\). For \(j<k\), take \(T\ge R_j/R_k,\ a=\Phi_{k-j}(1/T)\). The corresponding side bound is \(T\frang_{d+1}(1,-a)\), and the main-path bound is \(-aT\) for \(a<0\), \(-a\) otherwise. Apply the positive and weighted three-score bounds to the other twelve sites, with right targets \(1,5\), respectively. For the four-score test include the main point. At \(k=2,\ z_2\ge0\) one may use
+\(-u_1\cdot u_2\le\min(-z_1z_2+s_1s_2,-R_2/R_1)\).
+More generally, a lower bound \(L>0\) on support from \(e,p_k\) along \(w\) gives targets \(L,5L\) in the opposite direction. Tightening the bounds on a group of side slots may force the same ancestor choice for each. One must still take the union of all admissible choices.
+
+\paragraph{Additional sectional tests.}
+For a pair \(au,bv\in Q\) of nonnegative lengths on unit directions with \(c=u\cdot v\ge0\), inequality~\eqref{eq:wedge} reads
+\[
+ 128h_Q(-u)^2h_Q(-v)^2\ge3(1-c^2)(a^2+abc)(b^2+abc).
+\]
+On a meridian with pole \(p=\rho(ce+sn)\), a unit ray \(xe+yn\) has coefficients \(\alpha=x-yc/s,\ \beta=y/(\rho s)\) on \(e,p\) for \(s>0\). A radial lower bound in \(Q\) is \(1/(\omega(\alpha)+\omega(\beta))\), where \(\omega(t)=\max(t,-3t)\), by convexity using \(e,p,-e/3,-p/3\). Only an axial bound is used without positive lower sine. Take radial lower bounds in multiples of \(1/1024\), insert a support upper bound on the first opposite ray and obtain a support lower bound on the second by the displayed inequality. A supporting pole at one ray gives a lower bound at another by subtracting their Euclidean distance, since \(\|q\|\le1\). This produces a pair of lower bounds for the same pole.
+
+For the moving section, use two orthogonal grid rays \(v,w\). The projection of \(q\) on \(-u_k\) equals the sum of products of the two coordinates on these rays. Bound each product by its four endpoint products, with projection intervals from the same site in the positive and negative directions. Minimize over orthogonal pairs, then maximize over feasible boxes and sites. Use the upper bound on \(B_k=h_Q(-u_k)/R_k\) so obtained to fix the point \(-u_k/(B_k R_k)\) with the enlarged denominator, and similarly \(-e/H\). These are actual points of \(P\). Use each fixed denominator on both sides of the interval test. In the notation of \eqref{fr:strongchord}, with \(M=\max(X,Y)\), the archived form \eqref{eq:49} is
+\[
+  V(X^2+XY+Y^2)+L^3(40-9L+9V/M)/49\le8 .
+\]
+The correction is increasing in \(L,V\) and decreasing in \(M\) on the needed domain. The independent calculations of \frfile{s52audit.py} handle \(723\) path, \(393\) moving-axis and \(13\) moving-section terminal tests.
+
+A variant for the \(70\) chords of \frid{48} uses projected constraints \(u,v\) in a meridian. Take \(d=|\det(u,v)|>0\), unit functional \(z=au+bv\) with \(a,b>0\), and \(H_0=a+b\). In an inner polygon let the width at \(z\cdot X=-\tau<0\) be \(w>0\) and the integral of \((z\cdot X)^2\) beyond that level on the negative side be \(J\). Then
+\[
+          abd(132J+35\tau^3w)+9H_0\tau^3-2\tau^4\le88H_0^4 .
+\]
+Indeed, use \eqref{eq:physical-chord} at \(L=\tau/H_0\) with normalized width \(abd\,w/H_0=w_0\). The lower bound for twelve times the normalized negative-side moment is
+\(12abd\,J/H_0^4+L^3(A+3w_0)\).
+Here \(A\) is the width at zero in the normalized coordinates of Lemma~\ref{lem:chord}.
+
+For the translated chord tests use Lemma~\ref{lem:offset}. With a nonzero linear coordinate \(t\), a positive interior level \(a\), and \(w_{\rm in}(a)\) the density of inner area pushed forward by \(t\), put
+\[
+ U=24\int_{\rm out}(a-t)_+^2,\quad
+ V=3\int_{\rm in}(t-a)_+^2,\qquad W=16a^3w_{\rm in}(a).
+\]
+Then \(U^{1/3}\ge V^{1/3}+W^{1/3}\), so \(U-V-W\ge0\) and
+\((U-V-W)^3\ge27UVW\). Normalizing \(t\) is unnecessary when the density is scaled with it. The inner polygon uses reciprocal upper supports on the grid and on rays dividing each angular interval in thirds by linear combination, adding negative thirds of the points and taking a convex hull. The level is a proper fraction of the positive extreme. The outer fan uses positive affine minorants, splitting at exact intersections of their upper envelope. On a triangle the affine values at all three vertices, including the offset at the origin, give the four-case integral used in Section~\ref{fr:low}. This covers \(651\) translations on the ordinary templates and \(446\) in the actual graphs, with recalculation on the weakened graphs as explained below.
+
+\paragraph{The two marked orbits of tree \(12198\).}
+The parent array is
+\[
+             (-,0,1,2,3,4,5,6,3,8,9,10,10).
+\]
+For marks \(7,11\) (with \(12\) equivalent to \(11\)), the four restricted meridian tests in \frid{82} exclude \(R_3\le4/5\) and \(z_3\le9/10\). The ordinary conclusion requires the further computation of \frid{83}. Rescale \(q_3=z\) to unit length. Each of its three ancestors has length in \([1,5/4]\) and positive axial projection, since an angle of \(\pi/2\) in at most three steps would force a ratio at most \(\cos^3(\pi/6)<4/5\). On \(-z\) the only scores possibly above \(1/4\) are the three terminals \(7,11,12\), each at most \(\frmax_4\). Since \(2\frmax_4+1/4<1\), all three must contribute. Write \(A,B\) for the best scores in the balls of diameter \(0q_{10},0q_6\), respectively. They equal \((\|p\|-p\cdot z)/2\) for the corresponding \(p\). Both are at most \(\frmax_4\). Necessarily \(2A+B\ge1\), with score at least \(1-2A\) for \(7\) and \(1-A-B\) for each of \(11,12\).
+
+For either terminal parent \(y\), an intermediate point \(x\) at distance \(j=1,2\) from \(z\) satisfies
+\[
+ \left\|x-\frac{(3-j)z+jy}{3}\right\|^2
+       \le\frac49(1-2\|y\|^2+z\cdot y)
+\]
+by the squared increments bound on each partial path. Write \(x=hv,\ y=tn\) in unit directions. For \(j=1\), \(v\cdot z\ge h,\ v\cdot n\ge2t/h-1\), and for \(j=2\), \(v\cdot z\ge2h-1,\ v\cdot n\ge t/h\). On ten radius intervals the tests use these lower bounds on nonnegative combinations of \(z,n\). Let \(U,V\) be the two parent azimuths. Trial meridians use \(U,-V,U\pm V,U\pm2V,2U\pm V\), taking a common transverse perpendicular for a vanishing combination. A zero transverse component permits arbitrary azimuth. All eight transverse sign choices for the three ancestors are allowed whenever these signs are used. The recalculation \frfile{a190fork.py} checks \(259\) direct decisions and \(1\,780\) moment decisions on \(330\,192\) sectors. This closes the ordinary fork without a maximum-parent hypothesis.
+
+\paragraph{Replacement checks on the \(52\) graphs.}
+The direct implementation \frfile{z53direct.py} uses the \frid{325} coordinate scheme for all six archives, indexed by graph, level, main-path point and binary address. Every layer is checked against its full family of requested deletions. The current live rectangles determine the bounds before any optional strengthening. There are \(15\,718\) distinct addresses. We give the short arithmetic rules because they avoid a dependence on the historical refinements involving maximum-parent supports and ranks of subtrees. In particular, neither the four-step reverse-gap filter nor the mixed global-minimum-pair filter from the older graph computations is needed here.
+
+Use \(D_0=16384\) and unit rays in the first quadrant
+\[
+ v_j=\frac{(m_0^2-j^2,\,2m_0j)}{m_0^2+j^2},\quad
+               0\le j<m_0,
+\]
+with quarter-turn extensions. Write \(U_{ij}\ge D_0v_j\cdot q_i\). Let \(L_i,H_i\) enclose \(D_0^2\|q_i\|^2\) from the radius boxes, using lower bound zero on the side points. Apply the following tests, stopping at a strict contradiction.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+\item Apply the three-positive-score test on a raw column. Propagate radius upper bounds downwards, lower bounds upwards, checking consistency. Improve \(L_i\) using
+\((-U_{ij})_+^2+(-U_{i,j+m_0})_+^2\) and propagate again.
+\item If \(a\) is the last common ancestor of \(i,b\) at mutual distance \(d\), then
+\[
+ (-U_{ij}-U_{b,j+2m_0})_+^2
+      \le D_0^2\|q_i-q_b\|^2\le d(2H_a-L_i-L_b).
+\]
+The second bound follows by summing squared increments. A direct child also has the column upper bound \((U_{p(i),j}+\sqrt{H_{p(i)}})/2\), so repeat the three-score test.
+\item For two successive children \(a,b\) of the unit root path, \(a\to e,\ b\to a\), and unit \(v\), put \(c=e\cdot v\). Then
+\[
+          v\cdot(a+b)\le(3c+1+\sqrt{10+6c})/4+1/8 .
+\]
+Indeed the left side is at most \(3v\cdot a/2+\|a\|/2\). Since \((\|a\|-1/2)^2\ge0\) and \(\|a\|^2\le e\cdot a\), this is at most \((3v+e)\cdot a/2+1/8\). Maximize on the ball of diameter \(0e\). If both entries contribute, add the largest remaining positive part. Also test both possibilities of omitting one of them, taking the largest of the three bounds.
+\end{enumerate}
+The \(2\,758\) replacements comprise \(1\,816\) raw, \(934\) radius, \(3\) frame, \(1\) path, \(2\) ball and \(2\) pair decisions. For the remaining later tests one may intersect the raw table with the independently derived forbidden-comparison bounds. At \(408\) addresses the weaker input requires a separate check, comprising \(232\) unsplit moments, \(80\) sector calculations and \(96\) translated chords. The other \(135+12\,007+410\) addresses undergo their ordinary geometric checks, including the \(135\) early decisions. Thus all addresses have a justification on the unstrengthened input with the permitted graph constraints. The branch addresses of the next level are then legitimate by induction. In particular the historical options \frfile{fourbacks} and \frfile{mixpair} only entered the omitted strengthening step in these graph tests. Neither the auxiliary near-minimum estimate nor the split-pair exclusion is a hypothesis here. This removes \(81\) positions, leaving \(1\,161\) trees with \(4\,146\) orbits on \(4\,645\) positions.
+
+\subsection{Whole-tree dependencies after table 55}\label{fr:late}
+
+The remaining preliminary reductions remove entire ordinary trees. The following table counts only the first use of each sufficient condition on the indicated difference of sets. Each archive number is followed in parentheses by its tree count.
+\begin{center}
+\small
+\begin{tabular}{rrrrl}
+\toprule
+Table&Trees&Orbits&Positions&Tests\\\midrule
+55&1161&4146&4645&Input\\
+56&959&3604&3988&\frid{124} (152), \frid{195} (21), \frid{531} (1), \frid{690} (28)\\
+57&563&2318&2476&\frid{124} (191), \frid{185} (21), \frid{195} (66),\\
+&&&&\frid{202} (81), \frid{203} (35), \frid{204} (2)\\
+58&451&1948&2078&\frid{124} (87), \frid{201} (1), \frid{207} (24)\\
+59&438&1854&1974&\frid{684} (13)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The assignments in \frfile{s50map.py} use the table \(55\) parent arrays, then compare the classified trees and resulting mark positions with \frid{534}, \frid{546}, \frid{545} and \frid{684}. For use of a forbidden comparison in this part, we require that the resulting \emph{unmarked} rooted tree has already been excluded. Assign level \(-1\) to trees absent from table \(55\). The geometric tests use the following order, independently of the table where a deletion is counted.
+\[
+\begin{array}{c|l}
+ 0&\frid{690},\ \frid{531}\text{ (corrected)},\ \frid{124},\ \frid{195},\ \frid{185}\\
+ 1&\frid{202}\\
+ 2&\frid{203},\ \text{tree }6472\text{ in }\frid{204}\\
+ 3&\text{tree }7021\text{ in }\frid{204}\\
+ 4&\frid{207},\ \frid{201}\\
+ 5&\frid{684}
+\end{array}
+\]
+All \(356\) necessary reassignments go to strictly lower levels. In particular a change on \(7021\) leads to \(6472\). The order puts every occurrence of \frid{124} before these changes.
+
+For this part define \(M_j(v,w)=\frang_{j+1}(\|v\|\|w\|,v\cdot w)\) for \(j\ge1\), extended by zero at a zero vector. Put
+\[
+      u(\theta)=\frac{\tan(\theta/2)}{1+\tan(\theta/2)},\quad
+      u(\pi)=1,\qquad
+      C(c,k)=\begin{cases}
+             1&c\ge k,\\
+             ck+\sqrt{1-c^2}\sqrt{1-k^2}&c< k.
+             \end{cases}
+\]
+The function \(C\) bounds projection in unit direction \(w\) of any point of the unit ball with projection at least \(k\) on a unit vector \(g\), where \(c=g\cdot w\). This follows by maximizing on the cutting disk if \(w\) itself is inadmissible. It increases in \(c\) and decreases in \(k\). For a lower bound, negate the upper bound in the \emph{opposite} direction. The coordinate \(u\) gives \(\cos\theta=((1-u)^2-u^2)/((1-u)^2+u^2)\). All relative azimuths used below include the collinear limits.
+
+\paragraph{Two depth-two anchors (\frid{690}).}
+\begin{lemma}\label{fr:anchors}
+Let \(r\) be the unit root and \(s_i\) two actual poles reached from \(r\) by two weak comparisons through poles \(p_i\). It is impossible that every unit direction \(w\) satisfies
+\[
+ h_Q(w)\le\min\{M_5(r,w),
+    \max(M_2(r,w),M_3(s_1,w),M_3(s_2,w))\}.
+ \tag{F5}\label{fr:twoanchors}
+\]
+The two paths can coincide and a step may stay at the same pole. In particular this excludes the \(28\) height-five trees in which all points at depth at least three have at most two distinct depth-two ancestors.
+\end{lemma}
+\begin{proof}
+Write \(s_i=\rho_i g_i\) and \(\cos\theta_i=c_i=g_i\cdot r\), with \(g_i\) unit. The two-step bound \(\rho_i\le(1+c_i)/2\) gives a complete unit five-cube in \(u(\theta_i), v_i=\sqrt{1-2\rho_i/(1+c_i)}\) and \(u(\phi)\), where \(\phi\) is the angle between the two transverse directions. If \(c_i=-1\) then \(\rho_i=0\) in the closure for every \(v_i\). The parent \(p_i=(r+y_i)/2\) satisfies \(\|y_i\|\le1,\ y_i\cdot g_i\ge2\rho_i-c_i\). Hence use \(C\) to bound the five actual projections of \(r,s_1,s_2,p_1,p_2\) and their negative thirds. The tests compare these lower supports with \eqref{fr:twoanchors} or apply the moment tests.
+
+In addition to meridians one can rotate the axial basis vector while fixing its transverse partner, using cosine and sine \(((a^2-1)/(a^2+1),2a/(a^2+1))\). Each plane remains central. The spatial test uses the eight faces of an octahedron subdivided by a barycentric mesh. Cone each small triangle to the origin, rotating the entire grid and the axial functional by the same orthogonal reflection. This functional has constant sign on each cone. Upper supports give inner tetrahedra and one common lower label on all three rays gives an outer tetrahedron. For a linear functional \(\ell\) its integral over \(0XYZ\) equals
+\[
+      |\det(X,Y,Z)|\,\ell(X+Y+Z)/24 .
+\]
+A strict imbalance of the inner moment on one side and the outer moment on the other violates the volume centroid. The \frid{690} partition, joining the five continuation files to the initial tree, gives \(18\,382\) reverse, \(71\,038\) directional, \(1\,023\,843\) sectional and \(81\,999\) spatial exclusions, totaling \(1\,195\,262\). All tests use only the five points, their two weak paths and \eqref{fr:twoanchors}. No distinctness of the two anchors is needed.
+\end{proof}
+
+\paragraph{The third depth-two ancestor (\frid{531}, corrected).}
+The remaining height-five tree, number \(7486\), has parent array
+\[
+                (-,0,1,2,3,4,0,6,7,6,9,10,11).
+\]
+Use \(s_A=q_2,\ s_B=q_9\) in the same five-cube. The additional points \(q_7,q_8\) require separate bounds. The historical axial test evaluated a cap for the projection of a parent on \(-r\) with cosine \(c_i\), where the correct sign is \(-c_i\). We replace \emph{all} decisions of types \(1,2\) in that partition. No acceptance depends on the old value.
+
+On \(-r\), the two first children have zero positive parts. The additional points have bounds \(1/8,1/4\). For each branch \(i=A,B\), its point at depth \(n+1,\ n=1,2,3,4\), has positive-part score at most
+\[
+   (1-v_i^2)G_n(\theta_i),\qquad
+   G_n(\theta)=\cos^2(\theta/2)
+      \big(\cos((\pi-\theta)/n)\big)_+^{\,n}.
+\]
+This retains the dependence of radius and angle on the same parameter. Where positive, the logarithmic derivative is
+\(-\tan(\theta/2)+\tan((\pi-\theta)/n)\).
+The maximum on an interval is at an endpoint or at \(2\pi/(n+2)\) if included. Thus one tests the three largest of ten upper bounds. The original sixteen prefixes give \(4\,743+83\,854=88\,597\) axial boxes. In \frfile{a200peak.py} every sum is below \(.987365<1\), violating the volume three-score bound.
+
+An independent enclosure in \frfile{s50axis.py} uses the upper radius
+\(R=(1-v_{i,-}^2)(1+c_{i,+})/2\) and the separate upper cosine \(x=-c_{i,-}\). Only \(591\) boxes require subdivision, producing \(91\,261\) terminal boxes in all. To check the two- and three-edge contributions put \(d=Rx\). The integer tests of \frfile{s50check.py} for an upper bound \(k\) are respectively
+\[
+\begin{aligned}
+ &8k\ge R,\quad4k\ge d,\quad(4k-d)^3\ge27kR^2,\\
+ &8k\ge3R+d,\quad(8k-3R-d)^2\ge8R(R+d).
+\end{aligned}
+\]
+The first follows since \(4k-3k^{1/3}R^{2/3}\) increases for \(k\ge R/8\). The second is the half-angle identity. The substitution in \frfile{s50fix.py} checks the source change, the complete prefix partition and exhaustion of the refinements. The nonaxial tests \(4,5,7\) retain the directional, sectional and spatial calculations, including both extra points. Their parent norm bound correctly uses the forward direction since \(\|p_i\|^2\le(1+r\cdot y_i)/2\).
+
+For the joint directional bound, divide the nonroot points into the two four-point chains starting at \(s_A,s_B\), the three-point chain \(q_6,q_7,q_8\) and the singleton \(q_1\). The root has negative projection on the trials using this bound. Distribute at most three selected entries over the four groups. To bound scores of a fixed selection pattern on a chain, replace transverse components relative to the trial direction by their lengths. This preserves the scores and increases adjacent scalar products, reducing to a plane. If the suffix score is the support function of \(K\), and \(\delta=0,1\) indicates selection of the initial point \(x\), the score function is
+\[
+       \delta x_1+\tfrac12\max_{v\in K}(v\cdot x+\|v\|\|x\|).
+\]
+This is a support function, by the diameter ball of the child. At fixed length the optimum cannot decrease when turning the start toward the trial direction, since one can decrease each following polar angle to at most its predecessor's new angle whenever necessary without increasing the required turns. More explicitly, replace later angles successively by the minimum of their old value and the new preceding angle. The new adjacent angle differences are no larger than before. At fixed projection an increase in the modulus of the transverse component cannot decrease the support, by reflection symmetry and convexity.
+
+The check \frfile{a201rank.py} bounds these functions on \(192\) rational directions. The intersection of two adjacent upper support lines gives an upper bound throughout their cone by nonnegative linear combination. Hence the convex hull of these intersections contains \(K\), and the displayed convex maximum can be bounded on its vertices. The resulting \(8\) tables with \(16\,385\) entries each are checked by integer sign and square comparisons. The planar moment calculation uses support scale \(10^6\), radius scale \(E=10^5\). After the support checks a used radius is below \(13E\), so the absolute moment accumulation is bounded by \(8\cdot152\cdot3\cdot13^4E^2<2^{63}\). In space the corresponding radius is below \(25E\), with at most \(800\) terms of magnitude at most \(6\cdot25^4E\) and intermediate products bounded by \(6\cdot25^4E^2\). Integer corrections certify the root brackets.
+
+\paragraph{A five-step walk with short side branches (\frid{124}).}
+\begin{lemma}\label{fr:fifth}
+Take a walk \(r,p,t,b,a,s\) from the unit root, where a step goes to a child or stays at the same pole. Suppose every other point is a direct child of one of \(r,p,t,b\), a grandchild of \(t\), or a descendant within four steps of \(s\). This is impossible. The exclusion still holds if additional poles anywhere of norm at most \(.33\|s\|\) are allowed. In particular, on a genuine five-step path with only leaf children at the root outside the path and the subtree at \(s\), some descendant at distance at least five from \(s\) has norm greater than \(.33\|s\|\).
+\end{lemma}
+\begin{proof}
+Write \(\rho=\|s\|,\ \lambda=\|t\|,\ \alpha=\angle(r,t),\ \beta=\angle(r,s)\). If \(\rho\le10/31\), the \(s\)-subtree and all small extra poles obey the four-step envelope at the root and cannot qualify on the tilted queries of Lemma~\ref{fr:tilt}. All other points are reached within four steps, a contradiction. Thus \(\lambda\ge\rho>10/31\), with \(\cos\alpha\ge2\lambda-1>-1/2\). The initial box in units \(1/50000\), in order \((\rho,\lambda,u(\beta),u(\alpha))\), is
+\[
+      [16000,50000]^2\times[0,50000]\times[0,33333].
+\]
+
+Use the meridians of \(r\) with each of \(t,s\), oriented so the chosen unit anchor \(g\) has nonnegative transverse component. For the other unit anchor \(o\), its axial cosine and possible transverse interval satisfy \(g\cdot o\ge\Phi_3(\rho/\lambda)\). In a shell of radius \(L\) for path position \(j=1,3,4\), its unit vector \(v\) satisfies
+\[
+ v\cdot r\ge\Phi_j(L),\quad
+ v\cdot\widehat s\ge\Phi_{5-j}(\rho/L),\quad
+ v\cdot\widehat t\ge
+ \begin{cases}
+ \Phi_1(\lambda/L)&j=1,\\
+ \Phi_{j-2}(L/\lambda)&j=3,4.
+ \end{cases}
+\]
+The guide condition is a planar half-plane. The other condition \(v\cdot o\ge k\) gives \(-C(-r\cdot o,k)\le v\cdot r\le C(r\cdot o,k)\). Clip a circumscribed unit disk polygon accordingly. These bounds allow any relative azimuth.
+
+Besides these six labelled poles retain a child of \(b\), using \(a\) if none is needed. It has the one-step bound from \(b\), the two-step bound from \(t\), and the four-step bound from \(r\). For upper support use the seven labels, \(M_4(s,w)\), \(M_1(r,w)\), the smaller of \(M_1(p,w),M_2(r,w)\) and the smaller of \(M_2(t,w),M_4(r,w)\), taking the maximum over groups. These are simultaneous enclosures for all allowed points. Stays add zero turns. The auxiliary child need not exhaust its category, as every other such child is covered within two steps of \(t\).
+
+On \(-r\) the exterior has at most one special score from \(a\), bounded by \(A\), and the other possible fourth-level scores are bounded by \(B\) from the \(t\) group. Cap both at \(.347\), including any extra child of \(b\) in the second bound. Thus the largest exterior scores are bounded by \(L,M,M\), where \(M=\max(1/4,B),\ L=\max(M,A)\). If \(L+2M<1\), the \(s\)-group must reach at least \(\min\{1/3,(1-L)/2,1-L-M\}\). Repeated path labels do not increase the number of actual exceptional sites.
+
+For the local section tests normalize the chosen centre \(z\in\{r,t,s\}\) to unit length. At \(s\) the exterior is covered by the two-step groups from \(r,t\). The first may also be covered by the one-step groups from \(r,p\). At \(t\) use the two-step group from \(r\) and four-step group from \(s\), and at \(r\) the four-step group from \(s\). The sites left for the central group have genuine paths within four steps, after pauses are omitted. For a possible exterior axis with unit direction \(v\) satisfying \(z\cdot v\ge c\), use
+\[
+ v\cdot(-xz+yu)\le nC(-x/n,c),\qquad
+ n=\sqrt{x^2+y^2},\quad u\perp z,\quad \|u\|=1,
+\]
+and apply its group cap at the upper radius. Here one useful estimate is
+\(\widehat s\cdot\widehat t\ge\max\{\Phi_3(\rho/\lambda),\cos(\min(\pi,\alpha+\beta))\}\).
+As in Lemma~\ref{fr:tilt}, trim the disk radii until these groups obey all inequalities. The positive-side tests use the triples \((\tau,c_*,W_*)\)
+\[
+ (.11,.611,.521),\quad (.12,.585,.529),\quad (.13,.565,.535)
+\]
+checked on \(16\,384\) half-angle intervals. The resulting upper bounds \(2W_*/\sqrt{1-c_*^2}\) are below \(1.32,1.31,1.30\), respectively. One may orient the transverse axis to give \(t\) nonpositive transverse projection on one side and on that side omit its positive transverse allowance at every knot.
+
+An exterior group may qualify only with its own valid width constraint. For a two-step group at relative length at most \(1.08\) and axis cosine at least \(.853\) about \(s\), take its genuine intermediate pole of length \(l\), cosine \(x\), transverse sine \(y\), inserting a stay if needed. Then \(l\le1.08\,C(x,.853)_+\). Use the one-step score bound \(l(n-x+.13By)/2\), \(B\) the transverse cosine with the query. On \(4096\) half-angle intervals the scalar test excludes \(B\le-.565\) and for possible responders verifies \(W<.535\). The case \(lx\ge1\) cannot qualify, since the score is at most \((1.08(n+.13)-1)/2<1/3\). Alternatively test the actual group axis of relative length \(l\) itself, using its two-step score on \(32\) subintervals of the cosine range. For the integrated intercept in \eqref{fr:width} take lower endpoints \(l_0,x_0\). When \(l_0x_0>1\) the integral before division by \(y\) is
+\(1/(12l_0^4x_0^3)\le x_0/12\), otherwise use \(1/(3l_0)-x_0/4\). The tests demand the same angular and width inequalities or inability to respond. Thus clipping an empty slice causes no sign issue.
+
+The extra small poles obey \(M_4(s,w)\) in every direction because \(\frmax_4>.33\). Include them in that group even for the score test. They cannot qualify about \(s\) since \(.33\sqrt{1+.13^2}<1/3\), and do not cut any normalized disk knot of norm less than three. At the other centres they remain in the exterior group from \(s\). This proves applicability to the quantitative version. The four binary prefixes have \(257\,003,\ 922,\ 180\,841,\ 7\,704\) terminal boxes, using the full checker without the optional short-tail predicate. Enumerating the true forward moves in the five positions of the walk gives the \(430\) assigned trees.
+\end{proof}
+
+\paragraph{Three steps with a four-step terminal subtree (\frid{195}).}
+\begin{lemma}\label{fr:quarter}
+A three-step path \(r,p,v,s\) cannot cover all points by three steps from \(r\) or four from \(s\), even allowing at most two exterior depth-four points within two steps from \(v\) and arbitrary additional points of norm at most \(\|r\|/4\). The last step may be a stay when there are no depth-four exceptions.
+\end{lemma}
+\begin{proof}
+This covers the assigned height-seven trees, and the height-six case with \(v=s\) and no exceptional points.
+
+Set \(\|s\|=1,\ r=As+H_0 e_0,\ R=\|r\|\) with \(e_0\) transverse unit and \(H_0\ge0\). In direction \(-r/R\) the two exceptions have scores at most \(.347R\), and every other exterior score is at most \(R/4\). Thus \(M_4(s,-r/R)\ge.306R\) and \(1\le R<3.268\). The three-step path gives \((4-A)^3\le27R^2\). Use
+\[
+   Z=v\cdot s\ge1,\quad Y=v\cdot e_0,\quad
+   |A|,H_0,Z,|Y|\le3.268 .
+\]
+The projected ancestor polygons use the two diameter balls and
+\[
+       r\cdot p+2t(p\cdot s)\ge4t-t^2,\qquad
+       2\|v\|^2\le R\|v\|+r\cdot v .
+\]
+The first follows from \(p\cdot s+\|p\|\ge2\) and \(r\cdot p\ge\|p\|^2\), with \(t=i/8,\ 1\le i\le24\). The second is the two-step norm bound. Take \(V\) bounding \(\|v\|\) by solving the quadratic and intersecting with the upper norm of \(p\). Use the maximum of \(M_4(s,w),M_3(r,w),M_2(v,w)\) and the four actual labels and their negative thirds for the respective upper and lower tests. The four-dimensional partition has \(60\,131\) leaves.
+
+Of these, \(221\) require transverse sections with \(254\) orientation intervals. For an upper transverse length \(T\) of \(v\), check
+\(\frang_3(V\sqrt{1+.13^2},-1+.13T)<1/3\).
+This excludes the two exceptional responders. A qualifying child \(l(xs+y\eta)\), \(y=\sqrt{1-x^2}\), then comes from \(s\) with at most three remaining steps or \(r\) with at most two. Its length is bounded respectively by \(x\) or \(Ax+H_0 y(e_0\cdot\eta)\). At slope \(.13\) the angular tests use \(36\,000\) rational half-angle intervals. As in Lemma~\ref{fr:tilt} they give a pair of qualifying directions
+\(\eta_\pm=\pm c u_0+d,\ d\perp u_0,\ \|d\|\le b_0,\ c\ge c_0=\sqrt{1-b_0^2}\)
+for a verified cutoff \(b_0\ge1/2\). Orient \(u_0\) so \(\beta=H_0e_0\cdot u_0\ge0\). On \(\beta\in[l_0,h_0]\) the two upper bounds on \(H_0e_0\cdot\eta_\pm\) are
+\[
+ \min\{H_0,h_0+b_0\sqrt{H_0^2-l_0^2}\},\qquad
+ \max\{0,-c_0 l_0+b_0\sqrt{H_0^2-l_0^2}\}.
+\]
+For \(j\) remaining steps put \(J_j=\frang_{j+1}(\sqrt{1+.13^2},-x+.13y)\). On possible responders the tests require \(x\ge0,\ J_j-x/4\le L_\pm y,\ 1/l-x\ge\delta y\) for the recorded constants. Thus the integrated two-intercept bound is \((L_++L_-)/c_0\), and both intercepts are at least \(\delta\) on \(0\le z\le1\). The root removes from the bounding interval a width at least
+\[
+ \min\{2\delta,(\delta+(Az-1)/\beta)_+\}
+\]
+when \(\beta>0\), and \(2\delta\) if \(\beta=0,\ Az>1\). Integrate with the appropriate endpoint of the \(\beta\)-interval on either side of \(Az=1\). On the negative side every point \(-zs+tu_0\) used in the polygon satisfies all three upper support checks, with \(v\cdot(-zs+tu_0)\le-z+T|t|\).
+
+The points of norm at most \(R/4\) obey the entire three-step root envelope. On every transverse box \(R\le1.088\), checked by \frfile{s50map.py}, so \((R/4)\sqrt{1+.13^2}<1/3\). Hence those extra points need no qualifying child. The optional pause \(v=s\) preserves the ancestor inequalities and adds no exceptional point.
+\end{proof}
+
+\paragraph{A fourth step with one extra grandchild (\frid{185}).}
+In the assigned cases \(r,p,v,b,s\) has a subtree of height four at \(s\) and outside the path and subtree only direct children of \(r,p\) plus one extra grandchild \(c\) of \(r\). Use the preceding \(s\)-normalization. All exterior points are at depth at most three, so some point in the subtree supplies \(R/3\) on \(-r/R\). Hence \(R\le3\). On \((A,H_0)\in[-3,3]\times[0,3]\) bound each intermediate pole \(q\) with length \(L\) and axial coordinate \(X=q\cdot s\). In order of depth \(1,2,3\) the lower bounds on \(r\cdot q\) are
+\[
+                   L^2,\qquad 2L^2-RL,\qquad
+                   4L^2-3R^{2/3}L^{4/3}.
+\]
+They follow from \(\Phi_j(L/R)\), and are convex in \(L\) on \(1\le L\le R\le3\). Positive-slope tangents give affine upper bounds on \(L\). The outgoing paths give \(L\ge2-X\) at depth two and \(X\ge4-3L^{2/3}\) at depth one. The last bound gives \(L\ge u(4-u^2-X)/2\) by tangency at \(u^3\). Together with projected norm lower bounds these yield polygon cuts by eliminating \(L\). Propagate the diameter balls from each clipped ancestor. Keep a path of four steps to the compulsory reverse point, padded by stays. Each intermediate \(q\) at step \(j=1,2,3\) satisfies \(\frang_{5-j}(1,-q\cdot r/R)\ge R/3\), by enlarging the starting radius to one. These are true lower-support labels.
+
+Enclose \(c\) by the two-step support half-planes from \(r\). In the transverse tests use both these bounds and the axial and norm bounds from its polygon. Shrink disk radii and exclude exterior tilted responders as before. For a fixed meridian functional \(z\), on an unresolved polygon move from the actual projected \(c\) along \(-z\) to its last point \(c'\). Some active edge there has outer normal \(n\) with \(n\cdot z<0\). On negative rays the replacement increases the upper score and on positive rays decreases the available lower score. The bound on \(-c/3\) still uses the actual enclosing polygon. Thus testing those edges suffices, by endpoint extrema on each subsegment. Closed subdivisions of the polygon may use different \(z\). Of \(2\,294\) initial terminal rectangles, \(1\,344\) use the moving point directly and \(382\) require additional polygon splits. The others close by the path, polygon, support, disk or direct moment tests.
+
+\subsection{The remaining height-six tests}\label{fr:height6}
+
+Take a longest path starting \(r,p,s\). Call points in the subtree of \(s\) primary, and the rest exterior. We describe the conditions actually assigned at levels \(1\) through \(4\). All three-score calculations use positive parts and count each actual exceptional point at most once. A group with unrestricted size can be replaced by three copies of a common nonnegative cap.
+
+\paragraph{The same first parent (\frid{202}).}
+All exterior points of depth greater than two lie below \(p\) and have depth at most four. In case (i) there are at most two exterior points of depth four. In case (ii) the root has only one child and there is only one depth-six point. These tests together cover \(81\) assigned types.
+
+As before take \(\|s\|=1,\ r=As+H_0e_0,\ R=\|r\|\), and let \(l=\|p\|\). The change \(s\to r\) would give height at most five, so \(A\le1\). Also \(A+R\ge2\) by the two-step bound. In (i), \(R>4\) would bound all primary scores on \(-r/R\) by \(R/4\), the exterior scores by \(R/4\) except for two bounded by \(.347R\), and thus their top three by less than \(R\). In (ii), on \(-p/l\) all exterior points score at most \(l/4\), as \(r\) has negative score. The primary group supplies at most \(\frang_5(1,0)<4/5\) since \(p\cdot s\ge1\). Hence \(l\le12/5\). If \(R>4\), then \(u=l/R<3/5\), and the normalized exterior scores on \(-r/R\) below \(p\) are at most
+\[
+       u\frang_4(1,-u)=u(3-u+2\sqrt{2(1-u)})/8<1/3.
+\]
+The expression increases up to \(3/5\), since the derivative has the sign of \((3-2u)\sqrt{2(1-u)}+4-6u>0\). This contradicts the required support \(R/3\). In either case the initial closed box is
+\[
+              (A,H_0,l)\in[-2,1]\times[0,4]\times[1,4].
+\]
+Write \(p=(r+Rw)/2\). Then \(\|w\|\le1\) and \(w\cdot s\ge(2-A)/R\). Use this cap, \(p\cdot s\ge1,\ p\cdot r\ge l^2\), and the projected disk of radius \(l\) in the meridian of \(r,s\). In particular \(l\le R\sqrt{(1+C(A/R,(2-A)/R))/2}\). Use also the caps on \(\widehat p\) towards \(s,\widehat r\) at levels \(1/l,l/R\). For each unit ray \(d\) set
+\[
+ \begin{split}
+  D&=\max\{M_3(s,d),\min(M_2(p,d),M_3(r,d)),D_0\},\\
+  Z&=M_4(s,d),\qquad E=\min(M_3(p,d),M_4(r,d)).
+ \end{split}
+\]
+Here \(D_0=M_2(r,d)\) in (i) and \(D_0=(r\cdot d)_+\) in (ii). Test three copies of \(D\) and respectively \((3,2)\) or \((1,3)\) copies of \((Z,E)\) against the requirements from \(r,p,s\). The same regular and exceptional bounds supply the upper supports in the moment test.
+
+\paragraph{Separate first parents (\frid{203}).}
+All exterior points of depth greater than two now descend from a root child \(b\ne p\). Their depth is at most four and there are one or two at depth four. The preceding proof of \(R\le4\) in case (i) applies. Set \(v=\|b\|,\ X=b\cdot s\). If \(v\le R/4\) use the extra small points allowed by \frid{195}. The changes \(s\to r,\ s\to b,\ b\to s\) lead to previous exclusions, giving
+\[
+   (A,H_0,v,X)\in[-2,1]\times[0,4]\times[1/4,4]\times[-4,1],
+   \quad v\ge R/4,\quad X\le v^2 .
+\]
+Take the bounds \(D,Z,E\) in case (i) above with \(p\) replaced by \(b\). The regular part still contains the two-step group from \(r\). Use three copies of \(D,Z\) each and two of \(E\). The actual \(p\) retains its own cap. In the \(s,r\) meridian the projection of \(b\) is in its radius disk with coordinate \(X\) and satisfies \(r\cdot b\ge v^2\). In the \(s,b\) meridian write \(b=Xs+Ye'\), \(Y=\sqrt{v^2-X^2}\). The root projection \(As+\eta e'\) satisfies \(|\eta|\le H_0,\ AX+Y\eta\ge v^2\). If \(Y=0\), any transverse axis is valid. The full dot product constraint on \(p,r\) is imposed directly in a projected polygon only in a plane containing \(r\).
+
+To exploit a nonempty exceptional group, cut its polygon initially by all its score bounds. If removing one copy leaves a top-three sum below the required value \(T\), every actual member of that group must contribute. Each has score at least \(T\) minus the two largest remaining bounds. This condition is valid even with a capacity larger than the true size, since omitting one actual member would leave at most the reduced capacity. Apply the cut in every direction to the same polygon, and repeat. A fixed member and its negative third then give lower supports for the fan. The \frid{203} certificate on the four-variable domain has \(247\,685\) terminal boxes.
+
+\paragraph{Local widths in the two cases.}
+Use the query at \(s\) with slope \(.13\) and cutoff \(\gamma=.567\). Check the individual source poles first. A remaining provider is a descendant of a child of \(s\) with three remaining steps, a child of \(p\) in \frid{202} or \(b\) in \frid{203} with two, or a root child with at most two. In \frid{203} one may also treat \(b\) itself as the known child with three steps remaining. For a child \(l_c(xs+y\eta)\), put \(n=\sqrt{1+.13^2}\),
+\(J_j(x,B)=\frang_{j+1}(n,-x+.13By)\) for the allowed remaining depth \(j\).
+Using the parent axial and transverse upper bounds \(D_0,D_1\), the comparison gives \(l_c\le D_0 x_++D_1y\) when the parent has nonnegative axial projection. Check this sign before using the expression. For the known child use \(l_c=v,\ x=X/v\). The tests on half-angle intervals are
+\[
+     3l_c J_j(x,-\gamma)<1,\qquad
+     3l_c J_j(x,1)<1\quad\text{or}\quad J_j(x,1)-x/4<L y .
+\]
+The positive-side bound is \(2L/\sqrt{1-\gamma^2}\) as long as \(l_c x\le1\) for every qualifier. This is checked directly in \frid{203}. For the \(17+1\) local boxes of \frid{202}, \(R<1.035<21/20\). An exterior child with \(l_c x>1\) would have \(x>20/21,\ y<1/2\). Its best possible query cosine is below \(-22/27\), so its score is below \((21/20)(101/100)(2/3)^3<1/3\), by the triple-angle formula. This also justifies the width estimate at empty levels.
+
+Orient the transverse line in the selected section so the root has nonnegative transverse projection. Let \(T\) bound the transverse magnitude of the other source \(p\) or \(b\). If its projection is nonnegative use the transverse upper pairs \((H_0,T),(0,0)\) on the two sides. Otherwise use \((H_0,0),(0,T')\). In \frid{202} one can take
+\[
+       T'=\min\{T,\ \tfrac12\sqrt{R^2-(2-A)_+^2},\ \sqrt{R^2-l^2}\}
+\]
+from the diameter ball and \(\|p-r\|^2\le R^2-l^2\). In \frid{203} use
+\[
+ T'=\min\{\sqrt{v^2-X^2},\sqrt{R^2-v^2},\sqrt{v^2-X^2-y_0^2}\},
+ \qquad y_0=(v^2-AX)_+/H_0 .
+\]
+Indeed \(b\cdot r\ge v^2\) and, when \(y_0>0\), its component along \(e_0\) is at least \(y_0\). Only the perpendicular part can increase its projection against the chosen root orientation. Drop the last improvement for \(H_0=0\). At each negative level test the axis and both selected endpoints against \(M_4(s,d),M_3(p,d)\) or \(M_3(b,d)\), and \(M_2(r,d)\). Convex interpolation gives the negative lower moment, which must contradict the positive bound for both possible signs.
+
+\paragraph{One additional depth-three point (\frid{204}).}
+The two parent lists, omitting the root entry, are
+\[
+\begin{array}{c|rrrrrrrrrrrr}
+6472&0&1&2&0&4&5&6&4&8&9&10&11\\
+7021&0&1&2&3&0&5&6&5&8&9&10&11 .
+\end{array}
+\]
+Both have \(s=q_8\). Take \(b=q_4=p\) in the first, \(b=q_1\ne p\) in the second. Keep the \frid{203} definitions of \(D,Z,E\). In the first \(v\ge1,\ 1\le X\le v\), and only the change \(s\to r\) is used. After completing it, the second can also forbid \(s\to b\), which gives the first tree, and \(b\to s\) by the earlier exclusions. The extra point is \(q_3\) in the first, \(q_7\) in the second. Give it a separate cap \(C_0=M_3(r,d)\) in the first, \(C_0=\min(M_3(r,d),M_2(p,d))\) in the second. Retain \(D,D,D,Z,E,C_0\) in the score tests, the cuts on both true terminals and the sectional support. The preceding local angular shortcut is disabled in this computation.
+
+\paragraph{Sibling subtrees (\frid{207}, \frid{201}).}
+Use a unit root again. Let \(s=\rho_s e_s,t=\rho_t e_t\) be children of \(p\), with \(e_i\) unit. There is a unique depth-six terminal \(q\) below \(s\). Two exterior points \(y,z\) at depths four and five below \(t\) are consecutive. All other exterior points beyond depth two are children of \(t\) in \frid{207}, with at most one depth-two point outside the subtree at \(p\). In \frid{201} the tree is \(9708\),
+\[
+               (-,0,1,2,1,4,5,6,1,8,9,10,11).
+\]
+Here \(p=q_1,\ s=q_8,\ t=q_4\). An extra depth-three point is \(q_3\).
+
+The changes \(s\to r,\ t\to r,\ t\to s\) are forbidden by the lower proof levels. The case \(\rho_t\le1/4\) is covered by the extension of \frid{195}. On \(-r\) when \(y,z\) both have positive scores their sum is bounded by
+\[
+    (1+c)^2(2-3c^2)/4\le(143+19\sqrt{57})/384<373/500,
+    \qquad c=\cos(\angle(r,y)/2),
+\]
+by the four-step length bound and the final diameter ball. The scalar maximum follows by differentiation. A single score is at most \(27/64\), and every remaining exterior score at most \(1/4\). Thus some primary score exceeds \(127/500\), since otherwise even the pair and the largest remaining score would sum to less than one. Put \(b_s=127/500,\ b_t=1/4,\ c_i=r\cdot e_i\). For the five parameters use
+\[
+\begin{split}
+ c_i&\in[2b_i-1,1],\quad g\in[-1,1],\quad\lambda_i\in[0,1],\\
+ \rho_i&=(1-\lambda_i)\max(b_i,c_i)+\lambda_i(1+c_i)/2.
+\end{split}
+\]
+The transverse cosine \(g\) determines
+\(G=e_s\cdot e_t=c_sc_t+g\sqrt{1-c_s^2}\sqrt{1-c_t^2}\).
+The third prohibition requires \(\rho_s G\le\rho_t\).
+
+The common \(p=(r+w)/2\) satisfies \(\|w\|\le1,\ w\cdot e_i\ge k_i=2\rho_i-c_i\). Thus \(G\ge-C(-k_s,k_t)\) by testing the cap at \(-e_s\). Use also the caps from \(a e_s+b e_t\), \((a,b)=(1,1),(1,2),(2,1)\), dividing their bounds \(ak_s+bk_t\) by the corresponding norms when nonzero. For \(l=\|p\|\) impose
+\[
+       l\ge\rho_i,\quad l\|a e_s+b e_t\|\ge a\rho_s+b\rho_t,
+       \qquad 4l^2=1+2r\cdot w+\|w\|^2\le4r\cdot p.
+\]
+The last inequality also implies \(r\cdot w\ge2l^2-1\). These restrictions apply to the same parent in every direction.
+
+For \frid{207} the regular group cap is
+\[
+ D=\max\{M_3(s,d),M_1(t,d),\min(M_2(r,d),\max(M_1(r,d),M_1(p,d)))\}.
+\]
+For \(q,z,y\) use \(Z=M_4(s,d), E=M_3(t,d), Y=M_2(t,d)\), respectively. Include \(C_0=M_2(r,d)\) for the extra depth-two point. The three largest entries of \(D,D,D,Z,E,Y,C_0\) bound every triple. For \frid{201} replace the last term inside the maximum defining \(D\) by \(\max(r\cdot d,M_1(p,d))\), and set \(C_0=\min(M_3(r,d),M_2(p,d))\). On \(-\widehat p\), \(r,p,q_2\) have nonpositive scores, and the extra point has cap \(l/8\) there.
+
+For a joint \(y,z\) contribution put \(\mu=\angle(y,d)\le\pi/2,\ \theta=\angle(v,d)\) for either \((v,j)=(r,4)\) or \((t,2)\). Then
+\[
+          d\cdot(y+z)\le\tfrac12\|v\|(1+3\cos\mu)
+                         \cos^j((\theta-\mu)_+/j).
+\]
+On each of \(400\) intervals \([a,b]\) in \(\cos\mu\), use \(b\) in the first factor and \(C(\cos\theta,a)\) to bound the cosine of the angle difference above. Take the better ancestor estimate, and include both possibilities of omitting a point. The meridian azimuths are \(0,\phi,\phi/2,\phi/2+\pi/2,\pi/2\), where \(\phi=\arccos g\). Use the polygon cuts on the true terminals \(q,z\) as above. The two archives apply the cap, three-score and sectional contradictions throughout these domains. They remove the \(24\) assigned sibling trees and the one additional tree, respectively.
+
+\subsection{The last thirteen ordinary deletions}\label{fr:sixth}
+
+Table \(58\) contains exactly thirteen height-ten trees in which the first six edges are unbranched and all other points belong to the subtree at \(s=a_6\). Their numbers are
+\[
+\begin{gathered}
+ 12446,\ 12452,\ 12455,\ 12456,\ 12462,\ 12469,\ 12472,\\
+ 12473,\ 12476,\ 12478,\ 12479,\ 12481,\ 12482 .
+\end{gathered}
+\]
+The continuous check \frid{684} allows extra root leaves on all but one specified panel. We give the precise conditional statement to delimit its use on other trees.
+
+Take the unit-root path \(a_0=r,a_1,a_2,t=a_3,a_4,a_5,s=a_6\). Allow other poles to be root leaves or descendants within four steps of \(s\). Then \(\|a_5\|>.33\) by Lemma~\ref{fr:tilt}, since otherwise all points from depth five on have norm at most \(.33\). The quantitative five-step result in Lemma~\ref{fr:fifth} applied to \(a_5\) requires a descendant at distance at least five with norm greater than \(.33\|a_5\|\). Thus
+\[
+           R=\|s\|>.33\|a_5\|>.1089,\qquad T=\|t\|>.33 .
+\]
+For the continuous computation impose the seven failed comparisons
+\[
+ \begin{gathered}
+      r\cdot a_j\le\|a_j\|^2\quad(2\le j\le6),\\
+      a_1\cdot t\le T^2,\qquad t\cdot a_5\le\|a_5\|^2 .
+ \end{gathered}
+\]
+For the thirteen assigned trees, the \(91\) reassignments lead to \frid{124} in \(39\) cases, \frid{185}, \frid{195}, \frid{203} in \(13\) each, \frid{690} in \(12\), and corrected \frid{531} in one. The same check can be done by simply comparing with all rooted signatures in table \(58\). No statement about a different tree follows from these incidence counts alone.
+
+Let \(\beta=\angle(r,s),\ \alpha=\angle(r,t)\). The root box for \((R,T,u(\beta),u(\alpha))\) in units of \(1/S,\ S=50000\), is
+\[
+  [5445,50000]\times[16500,50000]\times[0,50000]^2.
+\]
+Use \(R\le T,\ \Phi_3(T)\le\cos\alpha\le T,\ \Phi_6(R)\le\cos\beta\le R\), and \(\widehat s\cdot\widehat t\ge\Phi_3(R/T)\). If the polar angle intervals are disjoint, with nearest coordinates \(v,w\) in grid units, their largest possible mutual cosine is
+\[
+       1-\frac{2S^2(w-v)^2}
+       {((S-v)^2+v^2)((S-w)^2+w^2)}.
+\]
+For overlapping intervals use one. Endpoint intervals may be removed only after proving a necessary condition impossible throughout each removed interval.
+
+As in \frid{124} choose either unit anchor as guide \(g\), and call the other \(o\). In each meridian allow the whole transverse interval of \(o\) subject to \(g\cdot o\ge\Phi_3(R/T)\). Subdivide lengths of \(a_1,a_2\) in \([T,1]\), those of \(a_4,a_5\) in \([\max(R,.33),T]\), with \(\|a_5\|\le100R/33\). For length \(L\) at position \(j\) the unit vector \(v\) satisfies
+\[
+ \begin{split}
+  v\cdot r&\ge\Phi_j(L),\qquad v\cdot\widehat s\ge\Phi_{6-j}(R/L),\\
+  v\cdot\widehat t&\ge
+   \begin{cases}
+    \Phi_{3-j}(T/L)&j<3,\\
+    \Phi_{j-3}(L/T)&j>3 .
+   \end{cases}
+ \end{split}
+\]
+The seven failed comparisons give additional upper cosines, including those toward \(\widehat t\) at positions one and five. Use the guide half-plane and the axial strip from the other cap. For \(v\cdot g\ge k,\ v\cdot o\ge l\), a stronger check on each unit ray \(d\) is
+\[
+  d\cdot v\le C(d\cdot o,l),\qquad
+  2d\cdot v\le\|2d+ag+bo\|-ak-bl,\qquad a,b\ge0 .
+\]
+The second inequality is Cauchy's inequality, tested for
+\((a,b)=(1,1),(2,2),(2,4),(4,2)\). All terms involving pairwise inner products in the squared norm have nonnegative coefficients. This supplies simultaneous bounds with no coplanarity assumption. The seven path rows, \(M_4(s,d)\), and \(M_1(r,d)\) for extra root leaves bound support from above. Use the genuine labels and their negative thirds for the outer triangles. The grid has \(4,6,10,16,22\) or \(30\) rays per quadrant, and the chosen moment coordinate does not change sign in an open sector. At scale \(S\) the lower cap output for \(M_4(s,d)\) exceeds \(1800\), giving inner radius below \(28S\) in grid units. Outer intercepts require the two lower scores to be at least \(S/50\), giving outer radius at most \(50S\).
+
+For the special near-axis test rescale to \(\|s\|=1\) when the rescaled root has length at most \(1.1\), axial component at least \(.95\) on \(s\) and transverse length at most \(.35\). For \(b=(6-j)/6\),
+\[
+    \|a_j-br-(1-b)s\|\le
+          \sqrt{j(6-j)(\|r\|^2-1)/6}.
+\]
+Indeed write the left vector in terms of successive increments. The sum of squared coefficients is \(j(6-j)/6\) and the squared increments telescope in the upper bound. This gives an upper projection at \(-zs+hu\), \(u\perp s\) unit, of
+\[
+       -(.95 b+1-b)z+.35 b h+
+       \sqrt{j(6-j)(1.1^2-1)(z^2+h^2)/6}
+\]
+for \(z,h\ge0\). Check the tilted ray \((1,.13)\) and every knot of Lemma~\ref{fr:tilt}, including the respective centre points. For an extra root leaf use the ball of diameter \([0,r]\), since this is a single comparison. Its projection is at most
+\[
+ \frac{1.1\sqrt{z^2+h^2}-.95z+.35h}{2}.
+\]
+This is at most \(.931625\) at the disk knots and less than \(.103\) on the tilted query. Each comparison follows by isolating the radical and squaring a nonnegative right side. The same check for the path bound above gives strict upper bounds \(1\) and \(1/3\), respectively, for every \(0\le j\le6\). See \frfile{near\_axis.py} in the standalone supplement. Convexity in \(h\) fills each radius and convexity of \(P\) fills the intervening heights. Thus the qualifying directions still come from actual children of \(s\), and the original disk argument applies.
+
+The prefixes of the full partition are
+\[
+\begin{gathered}
+ 000,\ 001,\ 010,\ 011,\ 100,\ 110,\ 111,\ 10100,\ 1010100,\ 1010101,\\
+ 10101100,\ 1010111,\ 1011,\quad
+ 10101101\,b_1b_2\quad(b_1,b_2\in\{0,1\}).
+\end{gathered}
+\]
+The ordinary entry for \frid{684} retains the extra root-leaf bound on sixteen of these panels. On \(1010110110\) the check of \(2\,238\) leaves omits just \(M_1(r,d)\) for extra leaves. The actual \(a_1\) row remains present. The thirteen assigned trees have no extra root leaves, so that check suffices. Use with extra root leaves requires a separate argument on this last panel.
+
+\begin{proof}[Conclusion of Proposition~\ref{fr:result}]
+The first partition, marked profiles and changes at the third position give the input of table \(0\). The slot and actual-graph arguments, with the listed intersections, give table \(55\) for an arbitrary fixed genuine mark. The subsequent unmarked exclusions decrease proof level at every forbidden change. They carry the register through tables \(56,57,58,59\), the last step removing \(94\) orbits on \(104\) positions. The surviving \(438\) types with \(1\,854\) orbits and \(1\,974\) positions are necessary possibilities. No realizability of any of them is asserted.
+\end{proof}
+
+\endgroup
+
+\end{document}

@@ -1,0 +1,182 @@
+\section{Measuring a central section}\label{sec:bounds}
+
+\subsection{Passage from volume to area}\label{sec:ball}
+A central section need not have centroid zero. In linear coordinates
+$(x,y,z)$ let $W(x,z)$ denote the chord length along $y$ in coordinate
+units, zero on empty chords. It is concave on its convex support and
+\begin{equation}\label{eq:project}
+                 \int_{\R^2}(x,z)W(x,z)\,dx\,dz=0 .
+\end{equation}
+Use a radial integral body as in Ball \cite{Ball}. We include the
+support formula, needed for the two-sided test.
+For an interior point $A$ of the projection, set
+$F(Y)=W(A+Y)/W(A)$ for $Y\in\R^2$. For $v\ne0$ and $k=2,3$ put
+\[
+ R_k(v)^k=k\int_0^\infty t^{k-1}F(tv)\,dt,\qquad
+ L_k=\{tv:|v|=1,\ 0\le t\le R_k(v)\}.
+\]
+Thus $R_k(v)$ is the radial parameter in direction $v$, also for
+nonunit $v$. Suppose first that no facet plane is parallel to the
+chord direction. Upper and lower bounds on $y$ express $F$ as
+the positive part of a minimum of affine functions, one for each
+choice of the two bounding planes. All their intercepts are positive.
+
+\begin{lemma}\label{lem:ball}
+The body $L_3$ is convex, with
+\[
+ |L_2|=\int_{\R^2} F,\qquad \int_{L_3}Y\,dY=-A|L_2|,\qquad
+ \frac{|L_2|}{|L_3|}\ge \frac{4^{2/3}}3 .
+\]
+\end{lemma}
+\begin{proof}
+On a ray write $h_i-t d_i(v)$ for one of the upper bounds on $F(tv)$
+within its support, with $d_i$ linear. Take any partition of $[0,1]$
+and choose one row on each interval, using the interval index $i$.
+Write $\Delta_i r^k$ for the increase of $r^k$ on the interval and put
+\[
+ C=\sum_i h_i\Delta_i r^3,\qquad D(v)=\sum_i d_i(v)\Delta_i r^4 .
+\]
+If $T$ is the end of the support along the ray, integrate the chosen
+bounds on the corresponding intervals of $t=Tr$. Whenever $D(v)>0$,
+\begin{equation}\label{eq:ball-gauge}
+ R_3(v)^3\le CT^3-\tfrac34 D(v)T^4\le\frac{C^4}{4D(v)^3}.
+\end{equation}
+Take the actual partition into affine pieces and their active rows.
+At every internal node the two adjacent affine functions coincide,
+and the last is zero at $T$. Summing their endpoint values multiplied
+by $r^3$ telescopes to $C-TD(v)=0$. Both inequalities in
+\eqref{eq:ball-gauge} are then equalities. Therefore $1/R_3(v)$ is
+the supremum of the linear functionals $4^{1/3}D(v)/C^{4/3}$
+over all these trials. Terms with $D(v)\le0$ do not affect the result.
+This proves convexity, since $L_3$ is the unit sublevel set of that gauge.
+
+The first two identities follow from polar integration and
+\eqref{eq:project}. To compare areas, in each unit direction write
+$k(t)=F(tv)$ and $h=\sqrt3 R_2(v)$. The linear tent
+$k_0(t)=(1-t/h)_+$ has $\int tk_0=\int tk$. The support of $k$
+cannot extend beyond $h$, since the chord from $(0,1)$ to a more
+distant endpoint would already give a larger integral. The ratio
+$(k(t)-1)/t$ decreases on the positive interval, so $k-k_0$ can
+only change sign from positive to negative. Weighting by another
+factor $t$ gives $R_3(v)^3\le h^3/4$. Square the corresponding
+radial inequality and integrate in angle.
+\end{proof}
+
+Parallel rows are allowed by taking limits of generic coordinate
+systems. Chords at interior projected points converge by inner and
+outer approximation. A ray from $A$ meets the boundary at only its
+last point in the support, so the radial integrals converge by
+domination. Convexity passes to the limit.
+
+\begin{lemma}[Central moment ratio]\label{lem:eight}
+For any plane $E$ through zero and any nonzero linear functional
+$t$ on $E$,
+\begin{equation}\label{eq:eight}
+             \int_{E\cap P}(-t)_+^2\le8\int_{E\cap P}t_+^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $z=0$ on $E$ and $x=t$ there. Apply Lemma~\ref{lem:ball} with
+$A=0$. The area centroid of $L_3$ is zero. For a planar convex body
+$L$ with centroid $G$, $G+(G-X)/2\in L$ for every $X\in L$.
+Indeed the two-dimensional radial decomposition from $X$ gives this
+point as the mean of the boundary endpoints, since the radial parameter
+has mean $2/3$. Applying the inclusion at the negative horizontal
+endpoint gives $R_3(-1,0)\le2R_3(1,0)$. Cube and cancel the common
+factors, including the constant area Jacobian in $E$.
+\end{proof}
+
+\begin{lemma}[Translated cut]\label{lem:offset}
+With the same $E,t$, take $a>0$ interior to the range of $t$
+on $E\cap P$. Define $w(a)$ to be the density at $a$ of area
+pushed forward by $t$ and
+$I_\pm=\int_{E\cap P}(\pm(t-a))_+^2$. Then
+\begin{equation}\label{eq:offset}
+       (24I_-)^{1/3}\ge (3I_+)^{1/3}+(16a^3w(a))^{1/3}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+In the same coordinates take $A=(a,0)$. The horizontal endpoints
+of $L_3$ are $-R_-,R_+$ with $R_\pm^3=3I_\pm/w(a)$.
+Its centroid is $(-a|L_2|/|L_3|,0)$. Apply the planar inclusion
+in the previous proof to the positive endpoint. It gives
+\[
+ 2R_--R_+\ge3a|L_2|/|L_3|\ge4^{2/3}a .
+\]
+This is \eqref{eq:offset}. Both moments and the density acquire the
+same area factor on returning to the original coordinates. A
+nonunit functional requires the area density, which is chord
+length divided by the norm of its gradient.
+\end{proof}
+
+Thus if $U$ bounds $24I_-$ above and $V_0,W_0$ bound $3I_+$
+and $16a^3w(a)$ below by nonnegative numbers, we must have
+$(U-V_0-W_0)^3\ge27UV_0W_0$ by expanding at $U^{1/3}\ge
+V_0^{1/3}+W_0^{1/3}$.
+
+\subsection{Coupling the two widths}
+Work first in normalized coordinates on a central plane. Let $l(t)$
+be the area density of a linear coordinate $t$, multiplied by a
+constant if necessary, with $l(t)\le1-t$ on its support.
+Suppose $l(-L)\ge w>0$, $L>0$, and that $J_-$ is a nonnegative lower
+bound for $\int_{t<-L}t^2 l(t)\,dt$. Write $A=l(0)>0$. Since $l$ is
+concave on its support,
+\begin{align}
+ 12\int_{-\infty}^0 t^2l(t)\,dt&\ge12J_-+L^3(A+3w),\label{eq:past}\\
+ 12\int_0^\infty t^2l(t)\,dt&\le
+ J(A)=12\int_0^1t^2\min\{1-t,(A+(A-w)t/L)_+\}\,dt .
+ \label{eq:future}
+\end{align}
+In the second line the continuation of the chord through $(-L,w)$
+and $(0,A)$ bounds the graph from above on the right. The positive
+part allows the continuation to cross zero.
+
+\begin{lemma}\label{lem:chord}
+Under these hypotheses,
+\begin{equation}\label{eq:chord}
+          132J_-+L^3(9-2L+35w)\le88 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:eight},
+$12J_-+3wL^3\le8J(A)-L^3A$. Set $A_0=w/(1+L)\le1$.
+If $A<A_0$, the continuing line vanishes at $d=AL/(w-A)<1$,
+and $J(A)=Ad^3\le A$. Feasibility forces $L^3<8$, hence
+$8J(A)-L^3A\le(8-L^3)A_0=8J(A_0)-L^3A_0$.
+
+We may now assume $A\ge A_0$. Put $s=L+A-w$, $v=1-A$.
+If $s>0$ the two upper lines intersect at $Lv/s\in[0,1]$.
+Integration gives $J(A)=1-L^3 v^4/s^3$. For $x\ge0$,
+\[
+ 88x^4+2\ge 4\bigl(88(2/3)^3\bigr)^{1/4}x\ge9x
+\]
+by arithmetic--geometric means. Taking $x=v/s$ yields
+$A+8v^4/s^3\ge1-2(1+L-w)/11$.
+If $s=0$, then $A=1$, $w=1+L$ and $J(A)=1$, with the same
+conclusion for the bound on $8J(A)-L^3A$. Insert this bound in the
+first inequality of the proof.
+\end{proof}
+
+To apply these estimates, each upper bound $U>0$ on $h_Q(v)$ gives
+an inner point $v/U$ of $P$. Consecutive inner points span an inner
+triangle with zero. For outer bounds on a sector, two support lower
+bounds may be interpolated if witnessed by the \emph{same} pole or
+point of $Q$. The resulting half-plane cuts off an outer triangle
+when both lower bounds are positive. For vertices $0,u,v$ with
+levels $x\ge y$ of the tested linear form, the integral of the
+square of its positive part is
+\begin{equation}\label{eq:triangle}
+ \frac{|\det(u,v)|}{12}
+ \begin{cases}
+ 0,&x\le0,\\
+ x^2+xy+y^2,&x>0,\ y\ge0,\\
+ x^3/(x-y),&x>0>y.
+ \end{cases}
+\end{equation}
+This follows by cutting at zero and integrating in barycentric
+coordinates. For translated cuts, after clipping, a triangle of area $D$
+and affine levels $a,b,c$ contributes
+$D(a^2+b^2+c^2+ab+bc+ca)/6$ to the square integral.
+Count a shared edge on the cut only once in the density.
+Hence all these tests apply to rational polygons
+without numerical quadrature.

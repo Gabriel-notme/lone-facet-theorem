@@ -1,0 +1,51 @@
+\subsection{The initial reduction for ordinary trees}\label{app:front}
+
+\begin{proposition}\label{fr:result}
+In a thirteen-facet counterexample take any ordinary comparison tree
+on the poles of $Q$ and mark any $f$ attaining $H=h_Q(-e)$. Up to rooted marked isomorphism the pair
+must occur in register 59, namely $\mathcal D_{65}$, comprising 1854 orbits on 438 rooted types.
+\end{proposition}
+
+\begin{proof}
+Recursive sorting of the child signatures, with one colour for the
+mark, identifies the orbits. Completeness of the 12486 unmarked
+signatures follows from $\sum_T 12!/|\operatorname{Aut}T|=13^{11}$
+by the Prüfer code. The angular bound requires depth at least four
+at $f$, leaving 43342 orbits. Group the trees by the lengths of branches off a longest path.
+Including the depth test, the initial reductions exclude 9953 of
+the original 12486 trees, leaving 10882 marked orbits.
+
+The geometric tests bound the support of $Q$ along rays in a plane.
+An upper bound $U>0$ on a ray gives an inner point of $P$ at
+parameter $1/U$. For an outer triangle the two lower bounds must
+hold for a common point of $Q$, so that they interpolate throughout
+the sector. On $0,A,B$ the integral of a squared linear form with
+endpoint values $x,y$ is $|\det(A,B)|(x^2+xy+y^2)/12$. Splitting
+at its zero gives the two moments in Lemma~\ref{lem:eight}.
+
+Another test retains the dependence on a shared ancestor. In tree
+7486 take each of the two paths of length five. Write the angle
+of its depth-two pole from $e$ as $\theta$ and its norm as
+$a\cos^2(\theta/2)$. At depth $n+1$, $1\le n\le4$, the positive
+part of the projection on $-e$ is at most
+\[
+ a\cos^2(\theta/2)\bigl(\cos((\pi-\theta)/n)\bigr)_+^n .
+\]
+The logarithmic derivative on the positive interval is
+$-\tan(\theta/2)+\tan((\pi-\theta)/n)$. Checking endpoints and
+$2\pi/(n+2)$ when present, with $1/8,1/4$ for the two extra poles
+and zero for the first children, bounds the sum of the three
+largest scores by $.987365<1$ on all
+88597 axial boxes. But \eqref{eq:mass2} with both indices at the
+root expresses $-e$ as a sum of poles with weights in $[0,1]$
+totalling at most three. The other 857849 leaves for this tree
+use separate tests in the front module.
+
+The front module checks the closed subdivisions and the exact
+differences of successive registers. A parent change transports
+the same $f$ and can invoke only an established ordinary exclusion.
+All possible new parents must be covered. The last four steps
+reduce 4146 orbits to 3604, 2318, 1948 and 1854. The full proof and
+the alternative axial check are in the verification supplement,
+module \code{front}.
+\end{proof}

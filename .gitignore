@@ -1,0 +1,24 @@
+# Keep the large proof archives and private scratch trees outside Git.
+*.zip
+*.tar.gz
+/tmp/
+/scratch/
+/build/
+/data/
+*.aux
+*.log
+*.fls
+*.out
+*.xdv
+*.synctex.gz
+*.fdb_latexmk
+*.toc
+*.bbl
+*.blg
+/article/main.pdf
+__pycache__/
+*.pyc
+.venv/
+.env
+.DS_Store
+Thumbs.db

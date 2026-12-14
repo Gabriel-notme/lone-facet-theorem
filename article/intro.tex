@@ -1,0 +1,68 @@
+\begin{abstract}
+We prove, with computer assistance, that a homogeneous solid convex
+polyhedron with exactly one strictly stable facet and no marginal
+facet has at least fourteen facets. Reshetov's example attains the
+bound. The proof assigns a rooted tree to the vertices of the polar,
+keeping the volume centroid of the original solid. Two radial
+decompositions exclude depth four for the pole furthest opposite
+the root when each parent maximizes the comparison. A finite reduction leaves ten marked trees,
+each a pair of paths. To rule them out we couple the two centering
+equations in a planar projection and bound how far the material on
+opposite sides of a central section can compensate for its imbalance.
+\end{abstract}
+
+\section{The minimum-facet problem}\label{sec:intro}
+
+A homogeneous solid can rest stably on a facet if the perpendicular
+from the volume centroid falls in its relative interior. If the foot
+is outside the closed facet the solid tips. What is the smallest
+number of facets for which exactly one can support it stably?
+
+We consider compact convex polyhedra with interior in $\R^3$.
+Facets are maximal two-dimensional faces. We call a polyhedron
+\emph{strictly monostable} if the foot lies in the relative interior
+of one facet and outside each of the other closed facets, always using
+the plane of the facet in question. Thus we exclude feet on the
+boundary of a facet.
+
+\begin{theorem}[Lone Facet Theorem]\label{thm:main}
+A strictly monostable homogeneous convex polyhedron with exactly
+$n$ facets exists if and only if $n\ge14$.
+\end{theorem}
+
+Conway and Guy's problem and the nineteen-face construction appeared
+in \emph{SIAM Review} \cite{CG,GG}. Bezdek obtained eighteen
+\cite{Bezdek}. Reshetov \cite{Reshetov} found fourteen and suggested
+optimality. We verify strictness for his data in
+Section~\ref{app:upper}. See L\'angi \cite{Langi} for further history
+and \cite{Balancing} for the classification by equilibria. We impose
+no condition on unstable equilibria, which distinguishes this question
+from the mono-monostatic problem \cite{Schettini}.
+
+Our lower bound concerns exactly thirteen facets. A small truncation
+then handles all smaller counts. Following the comparison idea of
+Boz\'oki, Domokos, Papp and Reg\H{o}s \cite{Shadow}, we draw a tree on
+the poles of the facets. Polarity does not preserve the volume
+centroid. Consequently bounds on vertices of a homogeneous
+mono-unstable solid cannot simply be dualized. We extract simultaneous
+restrictions on the poles from the volume of the original solid.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.90\linewidth]{figures/example.pdf}
+\caption{Reshetov's example. Left, a section through the centroid
+parallel to the original $yz$-plane, with the stable facet at the
+bottom. Right, the normalized poles projected onto the parallel
+vector plane. Arrows use three-dimensional scalar products.
+The two paths to $e$ have lengths five and eight. Scales differ.}
+\label{fig:example}
+\end{figure}
+
+The last possible thirteen-facet trees also have two paths, with one
+fewer edge in total. The difficulty is that a central section need
+not itself be balanced. Section~\ref{sec:volume} bounds the possible
+compensation from both sides together. Before the finite argument in
+Section~\ref{sec:cover}, we give a complete family of exclusions by
+hand in Section~\ref{sec:four}. The accompanying verification modules
+supply the local geometric estimates, integer data and programs for
+the computer-assisted steps.

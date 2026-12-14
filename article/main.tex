@@ -1,0 +1,103 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[width=164mm,top=21mm,bottom=21mm,headheight=14pt,headsep=5mm]{geometry}
+\usepackage{microtype}
+\usepackage{mathtools,amssymb,amsthm,bm}
+\usepackage{booktabs,array,graphicx,xcolor,longtable}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[inline,shortlabels]{enumitem}
+\usepackage{fancyhdr}
+\definecolor{ink}{RGB}{24,59,79}
+\definecolor{sea}{RGB}{0,97,101}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+  bookmarksnumbered=true,bookmarksopen=false]{hyperref}
+\input{author}
+\hypersetup{pdftitle={The Lone Facet Theorem. The minimum number of facets of a strictly monostable homogeneous convex polyhedron},
+  pdfauthor={\pdfauthors},pdfsubject={Convex and discrete geometry}}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{3}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\Mtitle}{The Lone Facet Theorem}
+\newcommand{\pdfrunning}{The Lone Facet Theorem}
+\setlist{topsep=4pt,itemsep=2pt,parsep=1pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.3em}
+\setlength{\arraycolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\textfloatsep}{11pt plus 3pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{1pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-2.35ex plus -.7ex minus -.35ex}{1.2ex plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.9ex plus -.4ex minus -.35ex}{.9ex plus .2ex}{\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {1.6ex plus .4ex minus .25ex}{-.8em}{\normalfont\normalsize\bfseries}}
+\renewcommand\@maketitle{%
+  \begin{center}
+  {\LARGE \@title\par}\vspace{7pt}
+  {\large\@author\par}
+  \end{center}\vspace{2pt}}
+\makeatother
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+  \setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+  \setlength{\abovedisplayshortskip}{1pt plus 2pt}
+  \setlength{\belowdisplayshortskip}{4pt plus 2pt minus 1pt}}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.68}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{ink}\pdfrunning}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\title{\bfseries\color{ink}\Mtitle\\[6pt]
+  \large\mdseries The minimum number of facets of a strictly monostable\\
+  homogeneous convex polyhedron}
+\author{\authorline}
+\date{}
+\begin{document}
+\maketitle
+\input{intro}
+\input{setup}
+\input{four}
+\input{moments}
+\input{bounds}
+\input{volume}
+\input{cover}
+\input{synfront}
+\input{synordinary}
+\input{synmarked}
+\input{synarms}
+\input{replaying}
+\input{conclusion}
+\input{upper}
+\input{disclosure}
+\input{references}
+\end{document}

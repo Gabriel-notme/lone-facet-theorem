@@ -1,0 +1,57 @@
+\section{The minimum and the other facet counts}\label{sec:end}
+
+\begin{proposition}[Thirteen facets]\label{prop:thirteen}
+No strictly monostable homogeneous convex polyhedron has thirteen
+facets.
+\end{proposition}
+
+\begin{proof}
+Apply Lemma~\ref{lem:generic} with the finite lists of
+Section~\ref{app:arms}. Recenter at the new volume centroid,
+normalize the longest pole and fix the maximum tree and mark
+before using any ordinary exclusions. Proposition~\ref{prop:reduction}
+puts this pair in Table~\ref{tab:arms}. For $5+7$ and $4+8$
+the marked pole is on the long path and satisfies $e\cdot f\le-1/3$.
+For $2+10$ it minimizes $e\cdot q$ at position 8 or 9 on that path.
+For $6+6$ and $3+9$ the two strict paths alone suffice.
+Proposition~\ref{prop:arms} thus excludes every entry.
+\end{proof}
+
+\begin{lemma}[Adding one facet]\label{lem:add}
+If a homogeneous polyhedron is strictly monostable with $n$ facets,
+there is one with $n+1$ facets.
+\end{lemma}
+\begin{proof}
+Write $g$ for its volume centroid. Choose a vertex $v$ and a unit
+vector $u$ exposing $v$ alone, with $u$ not parallel to $v-g$.
+This is possible since the strict inequalities
+$u\cdot(v-w)>0$ for the other vertices $w$ hold on a nonempty
+open set of the sphere. Put
+\[
+ P_\epsilon=P\cap\{X:u\cdot X\le u\cdot v-\epsilon\}.
+\]
+For all sufficiently small $\epsilon>0$ every old facet retains
+a relative open disk, and the new plane meets the interior.
+It gives one additional facet. By compactness and the unique
+maximum at $v$, the removed cap shrinks to $v$.
+
+The new volume centroid $g_\epsilon$ tends to $g$. Orthogonal
+projection onto each \emph{old} plane is continuous. Every old
+exterior foot has positive distance from the old closed facet,
+which contains the truncated one. The unique interior foot has
+a closed relative disk about it disjoint from $v$ and contained
+in its facet. For small $\epsilon$ this disk remains in the facet
+and its relative interior contains the new foot.
+
+The foot on the cutting plane tends to
+$g+(u\cdot(v-g))u\ne v$, while the new facet shrinks to $v$.
+Its foot is therefore strictly outside. The argument uses the
+uniform volume measure on $P_\epsilon$ at every step.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+An example with fewer than thirteen facets would yield one with thirteen facets by
+Lemma~\ref{lem:add}, contrary to Proposition~\ref{prop:thirteen}.
+Starting with the strict fourteen-facet example verified in
+Section~\ref{app:upper}, the same lemma gives every larger count.
+\end{proof}

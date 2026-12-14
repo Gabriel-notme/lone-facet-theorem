@@ -1,0 +1,2361 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[width=162mm,top=24mm,bottom=26mm,headheight=14pt,headsep=6mm]{geometry}
+\usepackage{microtype}
+\usepackage{mathtools,amssymb,amsthm,bm}
+\usepackage{booktabs,array,graphicx,xcolor,longtable}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[inline,shortlabels]{enumitem}
+\usepackage{fancyhdr}
+\definecolor{ink}{RGB}{24,59,79}
+\definecolor{sea}{RGB}{0,97,101}
+\usepackage[unicode,draft]{hyperref}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{3}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\Mtitle}{The Lone Facet Theorem}
+\newcommand{\pdfrunning}{The Lone Facet Theorem}
+\setlist{topsep=4pt,itemsep=2pt,parsep=1pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.3em}
+\setlength{\arraycolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\abovecaptionskip}{7pt}
+\setlength{\belowcaptionskip}{4pt}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.68}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{ink}\pdfrunning\enspace / \enspace Verification notes}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% References to statements in the other manuals. Local labels are set by LaTeX.
+\expandafter\def\csname r@app:arms\endcsname{{D}{}{}{}{}} % arms.tex
+\expandafter\def\csname r@sec:cover\endcsname{{6}{}{}{}{}} % registers.tex
+\expandafter\def\csname r@tab:arms\endcsname{{3}{}{}{}{}} % registers.tex
+\expandafter\def\csname r@tab:depth\endcsname{{2}{}{}{}{}} % registers.tex
+\begin{document}
+{\small\noindent\textbf{Kexin Jiang}\hfill\texttt{principles.tex}\par\noindent Numbers refer to the verification notes. Sections 1--5 are in \code{principles}, 6--7 and Appendix E in \code{registers}. Appendices A--D are in \code{front}, \code{ordinary}, \code{marked} and \code{arms}, respectively.\par}
+\setcounter{section}{0}
+
+\section*{Analytic tools}
+
+\section{From falling facets to rooted trees}\label{sec:setup}
+
+\subsection{Centering and polarity}
+
+Translate the volume centroid of a full-dimensional convex polytope $P$
+to $0$. This point is interior, since the mean of a nonconstant linear
+functional lies strictly between its extreme values. For the maximal
+facets $F_i$ there is a unique irredundant representation
+\[
+ P=\{X:q_i\cdot X\le 1\ \text{for all }i\},\qquad
+ Q=P^\circ=\conv\{q_i\}.
+\]
+Each $q_i$ is a vertex of $Q$, called a \emph{pole}. Indeed, evaluating
+at a relative interior point of $F_i$ strictly separates $q_i$ from
+the other poles. Write $h_K(u)=\max_{x\in K}x\cdot u$ for support.
+We repeatedly use
+\begin{equation}\label{eq:bipolar}
+ X\in P\quad\Longleftrightarrow\quad h_Q(X)\le1 .
+\end{equation}
+Accounting for the translation is essential. In an uncentred description
+$n_i\cdot X\le a_i$ with volume centroid $g$, the pole is
+$n_i/(a_i-n_i\cdot g)$. Replacing $g$ by the average of the vertices
+would change the problem.
+
+The perpendicular foot on the plane of $F_i$ is $q_i/|q_i|^2$.
+For clarity define the dimensionless residual
+\[
+ m_i=\max_{j\ne i}\frac{q_i\cdot q_j}{|q_i|^2}-1 .
+\]
+Its sign is negative in the relative interior, zero on the boundary
+and positive outside the closed facet. Every pole of greatest norm has
+negative residual by strict Cauchy--Schwarz for distinct vectors of the
+same norm and the norm bound for all the others. In particular there is
+at least one negative residual, and the strict condition is equivalent to
+positivity of the second smallest residual. In a counterexample we have a
+unique longest pole $e$, scaled henceforth to length one. A simultaneous
+scaling of the polar by $s>0$ scales the original polytope by $1/s$.
+
+\begin{definition}\label{def:comparison}
+For $q\ne e$ a \emph{comparison} $q\to p$ means $q\cdot p>|q|^2$.
+A \emph{maximum comparison} also has $q\cdot p=h_Q(q)$. A comparison
+tree selects one parent $p$ for each $q\ne e$. An \emph{ordinary} tree
+requires just the comparisons, a \emph{maximum} tree requires every
+parent to be maximizing. The \emph{mark} $f$ is a pole satisfying
+\begin{equation}\label{eq:marked}
+ H=h_Q(-e)=-e\cdot f=\max_i h_i,\qquad h_i=-e\cdot q_i .
+\end{equation}
+The depth is the number of edges to the root $e$.
+\end{definition}
+
+Every non-root pole has a maximum comparison. A parent has strictly
+larger norm than its child, so there cannot be a cycle. Following any
+parent sequence ends at $e$. These trees need no incidence information
+from $P$. A comparison is allowed even if the corresponding facets are
+disjoint. When we draw an edge away from the root, its child lies in
+the open ball of diameter $[0,p]$, by completing the square.
+
+\begin{remark}[Changing a parent]\label{rem:change}
+If $q\cdot r>|q|^2$, the edge from $q$ may be replaced by $q\to r$,
+giving another ordinary tree on the same poles with the same mark.
+The norm argument still excludes cycles. A maximum comparison on any
+unchanged edge stays maximum because $Q$ is unchanged. Suppose the
+new ordinary tree has been ruled out for this mark. We can then add
+$q\cdot r\le |q|^2$ as a necessary condition on the original tree.
+An exclusion proved only for maximum trees does not justify that
+inequality after an arbitrary change. This distinction determines
+the logical order of the computation in Section~\ref{sec:cover}.
+\end{remark}
+
+\subsection{One perturbation before the choice of tree}
+
+It will be useful to make a few choices unique and to divide by some
+transverse components. For a non-root pole put
+$p_i=q_i-(e\cdot q_i)e$ and $v_i=p_i/|p_i|$ when defined. For two
+different non-root indices $L,S$ write
+\begin{equation}\label{eq:DY}
+ D=\frac{v_L-v_S}{|v_L-v_S|},\qquad Y=\frac{v_L+v_S}{2}.
+\end{equation}
+
+\begin{lemma}[General position]\label{lem:generic}
+Prescribe a finite list of pairs $(s,c)$ of real numbers with $s\ne0$
+and a finite set of forbidden values for directional cosines.
+If a strict counterexample exists with a specified number of facets,
+one exists with that number having all the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item The polytope is simple, every three poles are linearly independent,
+and the $p_i$ are nonzero and pairwise linearly independent.
+\item For each $q_i$ the values $q_i\cdot q_j$ are distinct as $j$
+varies. Both the maximum tree and the mark are unique.
+\item For every pair in \eqref{eq:DY}, $q_i\cdot D\ne0$ for every
+non-root pole. For each prescribed pair $(s,c)$, all poles have nonzero scalar product with
+$D-s(e+cY)$ and with $v_L-se$. Non-root directional cosines with
+$e$ avoid the prescribed finite set.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Perturb the facet normals and offsets independently, temporarily in fixed
+coordinates. Small perturbations contain a common inner ball and are
+contained in a common outer ball. For the latter observation, the minimum
+over unit $u$ of $\max_i q_i\cdot u$ is positive. Project one relative
+interior point of each old facet onto its perturbed plane. All other
+inequalities there remain strict, so no facet disappears. Indicators
+converge off the old boundary and hence volumes and first moments
+converge. In particular the actual centroid varies continuously.
+For the one stable foot all the other inequalities remain strict.
+For each outside foot one specified violation remains strict. We may
+avoid the finitely many zero determinants of triples of normals and
+of quadruples of augmented plane coefficients, each a proper algebraic
+condition. Recentring scales the normals by positive factors. This gives
+(i), since a dependence of two transverse projections would make their
+two poles and $e$ dependent.
+
+A linear map $A$ on the polar replaces $P$ by $A^{-\mathsf T}P$, whose
+centroid is still zero. Choose $A$ near the identity, so all the strict
+conditions persist. First fix $e$ and act on $e^\perp$ by an orientation
+preserving linear map $R$. The expression
+\[
+ Rp_i\cdot\left(\frac{Rp_L}{|Rp_L|}-\frac{Rp_S}{|Rp_S|}\right)
+\]
+is real analytic on the connected open set $\det R>0$. It never
+vanishes identically. For $i=L,S$ use independence. Otherwise one
+can arrange $Rp_i\perp Rp_L$, in which case $Rp_i$ is not perpendicular
+to $Rp_S$. Thus finitely many zero sets with empty interior can be
+avoided simultaneously.
+
+Finally apply $A=I+e\,u^{\mathsf T}$ with $u\perp e$. The transverse
+vectors stay fixed and each axial coordinate $z_i=e\cdot q_i$ becomes
+$z_i+u\cdot p_i$. Every further forbidden zero in (iii) for a non-root
+pole lies on a line in the $u$-plane, since $z/\sqrt{z^2+|p_i|^2}$ is
+strictly increasing. For the tilted directions the root gives $-s$.
+Putting $p_{\rm root}=0$, the polynomial
+$Aq_i\cdot A(q_j-q_k)$, for $j\ne k$, has nonzero quadratic term
+$(u\cdot p_i)(u\cdot(p_j-p_k))$ if $i$ is not the root, and has nonzero
+linear term otherwise. Avoiding their zero sets proves (ii).
+\end{proof}
+
+We apply Lemma~\ref{lem:generic} once, \emph{before} selecting the
+maximum tree and the mark. A prescribed tie need not survive any
+perturbation. The root is perpendicular to the untilted $D$ even in
+general position. Its treatment in the equal-arm case is given in
+Section~\ref{sec:volume}.
+
+\subsection{Two restrictions on the marked path}\label{sec:angle}
+
+\begin{lemma}[Radial decomposition]\label{lem:radial}
+Let $X$ be uniform in a three-dimensional convex body with centroid
+zero and $O$ any point of the body. The law of $X$ can be written as
+\[
+ X=(1-r)O+rZ,\qquad 0\le r\le1,\qquad
+ d\Prob_r=3r^2\,dr,\qquad \E Z=-O/3 ,
+\]
+where $r$ and the last boundary point $Z$ of the ray from $O$
+are independent. In particular $H\ge1/3$ in \eqref{eq:marked}.
+\end{lemma}
+\begin{proof}
+Weight directions proportionally to the cube of the distance to the
+last point. Rays of zero length have weight zero. The polar coordinate
+Jacobian gives the asserted density, including for $O$ on the boundary.
+Taking expectations and using $\E r=3/4$ gives the formula for $\E Z$.
+Take $O=-e/H$, which belongs to $P$ by \eqref{eq:bipolar}. Since
+$e\cdot Z\le1$, we get $1/(3H)\le1$.
+\end{proof}
+
+For $k\ge2$ set
+\[
+ C_k(c)=\cos^k\left(\frac{\arccos c}{k}\right),\qquad -1\le c\le1.
+\]
+Write $a_+=\max(0,a)$ for the positive part and put $C_1(c)=c_+$.
+
+\begin{lemma}[Angular envelope]\label{lem:cos}
+If $q_0,\ldots,q_d$ satisfy $q_j\cdot q_{j-1}\ge |q_j|^2$
+for $1\le j\le d$ and $d\ge1$, then for nonzero $v,q_0$
+\begin{equation}\label{eq:cos}
+ (v\cdot q_d)_+\le |v|\,|q_0|\,
+ C_{d+1}\left(\frac{v\cdot q_0}{|v|\,|q_0|}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+If the last scalar product on the left is positive, all vectors are
+nonzero. Write the successive angles from $q_0$ to $q_d$ and then
+to $v$ as $\theta_1,\ldots,\theta_{d+1}$. All lie in $[0,\pi/2)$.
+Every length ratio is bounded by the cosine of its turning angle.
+The ratio on the left after division by $|v|\,|q_0|$ is therefore at
+most the product of the cosines. Their angles sum to at least
+$\angle(q_0,v)$ by the spherical triangle inequality. Apply the
+concavity and monotonicity of $\log\cos$ on $[0,\pi/2)$.
+\end{proof}
+
+A short path can be padded to a longer path for this lemma by repeating
+a vector. For $q_0=e$ and $v=-e$, the bounds at depths two, three and
+four are respectively
+\begin{equation}\label{eq:fourvalue}
+ \frac18,\qquad\frac14,\qquad
+ \frac{11+5\sqrt5}{64}<\frac{1733}{5000}.
+\end{equation}
+The first two estimates and Lemma~\ref{lem:radial} show that $f$ has
+depth at least four. The last estimate leaves a small interval above
+$1/3$. The next section explains why that interval is deceptive.
+
+
+\section{A complete family by hand: the fourth step}\label{sec:four}
+
+We give the obstruction for every maximum tree whose mark has depth
+four. The other branches, the number of poles, and even polyhedrality
+will play no role. This example illustrates why the volume centroid
+is more restrictive than a bound on the extent of the body in opposite
+directions.
+
+If turning were the only issue, a path could turn by $\pi/5$ at each
+comparison and once more in the final projection. It would reach the
+last value in \eqref{eq:fourvalue}, beyond the required $1/3$. But to
+reach so far, $P$ must extend almost three units in direction $-e$
+while lying behind the plane $e\cdot X=1$. A body balanced in that
+position has little room for further cuts near its broad end.
+The intermediate poles of the path specify three such cuts. We measure
+their combined effect twice, from opposite ends of the body.
+
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=\linewidth]{figures/turn.pdf}
+ \caption{Left, the planar equality configuration of the angular
+ bound alone. The dashed segment gives the projection onto $-e$.
+ Right, a schematic radial decomposition. The level surfaces of the
+ radial fraction from $B$ are homothetic copies of $P$. Different
+ affine lower bounds may be used on successive layers. The sketches
+ illustrate separate parts of the argument.}\label{fig:turn}
+\end{figure}
+
+\begin{theorem}[Endpoint separation]\label{thm:endpoint}
+Let $P$ be a three-dimensional convex body with volume centroid zero
+and $Q=P^\circ$. Choose $e,q_1,q_2,q_3,f\in Q$ with $|e|=1$ and
+$-e\cdot f=h_Q(-e)$. Set $q_0=e$ and $q_4=f$. Suppose
+\[
+ R_j=(q_{j-1}-q_j)\cdot q_j\ge0\qquad (1\le j\le4).
+\]
+Then
+\begin{equation}\label{eq:endgap}
+                h_Q(f)>\frac{31}{30}\,f\cdot q_3 .
+\end{equation}
+In particular the comparison from $f$ to $q_3$ cannot be maximum.
+\end{theorem}
+
+\subsection{Measuring the cuts from two points}\label{sec:cuts}
+
+\begin{proof}
+Write $b=-e\cdot f$ and $C=1733/5000$. By
+Lemmas~\ref{lem:radial} and~\ref{lem:cos} we have
+$1/3\le b<C$. Every vector in the chain is nonzero, with length at
+most one. Assume the reverse of \eqref{eq:endgap}. Then
+\[
+ M=\frac{31}{30}\,f\cdot q_3\ge\frac{31}{30}|f|^2\ge\frac{31}{270},
+ \qquad A=-e/b\in P,\qquad B=f/M\in P.
+\]
+The membership of $B$ is the place where support, rather than the
+single edge inequality, enters.
+
+Define $t_i=1/(b+e\cdot q_i)$ for $1\le i\le3$.
+All denominators are positive by \eqref{eq:fourvalue} and
+$e\cdot q_1>0$. Put
+\[
+ K_i(X)=1-e\cdot X-(1+b)t_i(1-q_i\cdot X),\qquad
+ \Psi(X)=\max\{0,K_1(X),K_2(X),K_3(X)\}.
+\]
+The coefficient $(1+b)t_i$ is chosen so that all the affine functions
+vanish at $A$. Consequently $\Psi((1-r)A+rZ)=r\Psi(Z)$. Throughout $P$,
+$\Psi(X)\le1-e\cdot X$. The radial decomposition from $A$ gives
+\begin{equation}\label{eq:psimax}
+ \E\Psi(X)\le \frac34(1-e\cdot\E Z)=\frac34-\frac1{4b}.
+\end{equation}
+If $b=1/3$ this upper bound is zero.
+
+Now decompose from $B$. At radial fraction $r$ the conditional mean
+of $X$ is $(1-4r/3)B$. Take
+\[
+ (\lambda_1,\lambda_2,\lambda_3,\lambda_4)=(49,29,13,0)/100 .
+\]
+On $[\lambda_{i+1},\lambda_i]$ bound $\Psi$ below by $K_i$, and
+on $[\lambda_1,1]$ use zero. Write
+\[
+ \ell_i=\lambda_i^3-\lambda_{i+1}^3,\qquad
+ w_i=\ell_i-\lambda_i^4+\lambda_{i+1}^4,\qquad
+ L=\sum_i\ell_i,\quad W=\sum_i w_i .
+\]
+Here $\ell_i$ is the mass of its layer and $w_i$ integrates $1-4r/3$
+against $3r^2\,dr$ on that layer. Thus the contribution from that
+layer is at least
+\[
+ \ell_i(1-(1+b)t_i)
+    +\frac{w_i}{M}\bigl(b+(1+b)t_i f\cdot q_i\bigr).
+\]
+Subtract \eqref{eq:psimax} from the sum and multiply by $M/(1+b)$.
+We have proved the necessary inequality
+\begin{align}
+ 0&\ge\Phi(b,M)+\sum_{i=1}^3 t_i(w_i f\cdot q_i-\ell_i M),
+         \label{eq:cutscore}\\
+ \Phi(b,M)&=\frac{Wb+(L-3/4+1/(4b))M}{1+b}.\notag
+\end{align}
+The lower estimate charges each layer only once. Adding three
+independently obtained estimates of the cut volume would count
+their overlaps several times.
+
+\subsubsection*{The four interpolation variables}
+Put $x=\sqrt{e\cdot q_1}$. Then $|q_1|\le x$ and
+$e\cdot q_1/|q_1|\ge x$. Apply \eqref{eq:cos} starting at $q_1$:
+\begin{equation}\label{eq:uturn}
+ b\le x\cos^4\left(\frac{\arccos(-x)}4\right)
+     =\frac{x}{4}\bigl(1+\sqrt{(1-x)/2}\bigr)^2 .
+\end{equation}
+For $x=\cos\theta$ the logarithm of the middle expression is
+$\log\cos\theta+4\log\cos((\pi-\theta)/4)$, strictly concave with
+maximum at $\pi/5$. At both $x=.68$ and $x=.92$ the last expression
+is less than $1/3$, as is seen by squaring. Hence $.68<x<.92$.
+Together with \eqref{eq:fourvalue} this puts $(t_1,t_2,t_3,b)$ in
+\begin{equation}\label{eq:tbox}
+ [.83,1.26]\times[.74,4.8]\times[.74,12]\times[1/3,C].
+\end{equation}
+All terminating decimals in inequalities and tables denote exact
+rational numbers unless a rounding operation is specified.
+
+To separate the fourth box variable $\beta$ from the scalar product
+$b=-e\cdot f$, put $\sigma=L-3/4+1/(2C)+1/(4C^2)$.
+We have $31\sigma/270>W$. Differentiating at fixed $M$ gives
+\[
+ \partial_b\Phi=
+ \frac{W-(L-3/4+1/(2b)+1/(4b^2))M}{(1+b)^2}
+ \le\frac{W-\sigma M}{(1+C)^2}<0 .
+\]
+Integrate from $b$ to $C$. The expression
+\begin{equation}\label{eq:D4}
+ \mathcal D(t,\beta)=\Phi(C,M)
+ +\frac{(C-\beta)(\sigma M-W)}{(1+C)^2}
+ +\sum_{i=1}^3t_i(w_i f\cdot q_i-\ell_i M)
+\end{equation}
+is therefore nonpositive at the true $(t,b)$. It is affine in the
+four box variables for fixed vectors.
+
+\subsubsection*{A small rational contradiction}
+At each of the sixteen corners of \eqref{eq:tbox}, the coefficients of
+Table~\ref{tab:first} give the inequality
+\begin{equation}\label{eq:corner4}
+ \mathcal D(t,\beta)
+ -\sum_{i=1}^3 s_i\bigl[t_i(b+e\cdot q_i)-1\bigr]
+ -s_4(b-\beta)-\sum_{j=1}^4 d_jR_j
+ \ \ge\ 10^{-6}.
+\end{equation}
+We give the arithmetic below. Here $b$ in the square brackets and
+in $b-\beta$ is always the scalar product $-e\cdot f$.
+
+Independently choose each box variable at one of its endpoints with
+mean equal to its true value. Keep the five vectors fixed. The key
+point is that $s_i$ depends on the other three endpoint choices only.
+It is therefore independent of the bracket it multiplies, and the
+expectation of that bracket is zero. The same applies to $s_4$.
+Every $d_j$ is nonnegative. Averaging \eqref{eq:corner4} now gives
+$\mathcal D(t,b)\ge10^{-6}$ at the true point, contradicting
+\eqref{eq:D4} and \eqref{eq:cutscore}.
+
+For completeness, the following entries specify the arithmetic in
+\eqref{eq:corner4} down to scalar determinants. Set
+\[
+ P_0=\frac{WC}{1+C}-\frac{W(C-\beta)}{(1+C)^2},\qquad
+ P_1=\frac{L-3/4+1/(4C)}{1+C}
+       +\frac{\sigma(C-\beta)}{(1+C)^2}-\sum_i t_i\ell_i .
+\]
+Move $10^{-6}$ to the left, and homogenize constants by $|e|^2$.
+In a single spatial coordinate take the variables in order
+$e,q_1,q_2,q_3,f$ with indices $0,\ldots,4$.
+Start a symmetric $5\times5$ matrix $G$ at zero. In the following
+list an entry $(a,b,c)$ adds $c$ to $G_{aa}$ if $a=b$ and $c/2$
+to each of $G_{ab},G_{ba}$ otherwise. Repeated entries add.
+\begin{align*}
+ &(0,0,P_0+s_1+s_2+s_3+\beta s_4-10^{-6}),
+       &&(0,4,s_4+\textstyle\sum_i t_i s_i),\\
+ &(0,i,-s_i t_i),\quad(i,4,w_i t_i)\quad(1\le i\le3),
+       &&(3,4,31P_1/30),\\
+ &(j,j,d_j),\quad(j-1,j,-d_j)\qquad(1\le j\le4).
+\end{align*}
+The sum of the three coordinate forms is precisely the required
+left side after subtraction. Let $\Delta_k$ be the leading principal
+minor of order $k$. For $k=1,\ldots,5$ the minima over the sixteen
+matrices satisfy
+\[
+ \left\lfloor10^{a_k}\min\Delta_k\right\rfloor
+     =(37875,22946,13885,27597,1737690)_k,\qquad
+ (a_k)=(6,7,8,13,20).
+\]
+These integers follow by the recursion
+$\det A=\sum_{j=1}^{k}(-1)^{j+1}A_{1j}\det A_{\widehat1,\widehat j}$
+starting with a one-entry matrix. In particular all the minors are
+positive. Sylvester's criterion proves \eqref{eq:corner4}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Endpoint separation. Divide all coefficients by $10^7$.
+A bit is 0 at the low endpoint and 1 at the high endpoint, in order
+$t_1,t_2,t_3,\beta$. The column for $s_i$ uses the three bits left
+after deleting bit $i$, with order preserved. Each row of the lower
+table uses all four bits.}\label{tab:first}
+\begingroup
+\footnotesize\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}crrrrrrrr@{}}
+\toprule
+ &000&001&010&011&100&101&110&111\\
+\midrule
+$s_1$&$-212907$&$-233946$&$-195484$&$-207318$&$-207317$&$-229918$&$-192693$&$-208520$\\
+$s_2$&$-52126$&$-52813$&$-53635$&$-51694$&$-60183$&$-55974$&$-58595$&$-48897$\\
+$s_3$&3433&$-908$&3318&$-2620$&1561&$-4744$&$-2085$&$-11847$\\
+$s_4$&3123458&2231194&3191608&2536601&2465175&1443711&3373888&2681363\\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}crrrr@{\qquad}crrrr@{}}
+\toprule
+bits&$d_1$&$d_2$&$d_3$&$d_4$&bits&$d_1$&$d_2$&$d_3$&$d_4$\\
+\midrule
+0000&1555405&2595153&4066028&6214987&1000&1344737&2347202&3637435&5055378\\
+0001&1644012&2732456&4231114&6165243&1001&1431271&2488768&3799773&4987983\\
+0010&1110532&1881557&2957617&4570399&1010&833194&1528465&2386141&3157072\\
+0011&1199405&2026032&3165523&4489012&1011&920194&1679254&2607365&3041992\\
+0100&1780039&2976375&4910894&6466217&1100&2009609&3431166&5550133&6867099\\
+0101&1869749&3115312&5082567&6404880&1101&2102596&3559527&5707003&6800935\\
+0110&1456816&2459681&4101130&5259948&1110&1668410&2885133&4736944&5552152\\
+0111&1547669&2603757&4323363&5155561&1111&1764479&3018213&4971151&5422863\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\begin{corollary}\label{cor:maximum4}
+The mark has depth at least five in every maximum tree.
+\end{corollary}
+\begin{proof}
+Depths at most three contradict $H\ge1/3$. At depth four the last
+edge away from the root would give $h_Q(f)=f\cdot q_3>0$, contrary
+to Theorem~\ref{thm:endpoint}.
+\end{proof}
+
+There are $19\,385$ marked types at depth four for thirteen poles
+(Table~\ref{tab:depth}).
+This argument treats them all without any assumption on the branches
+off the marked path. In the computation many of these types are also
+excluded by tests that use ordinary comparisons alone. We count each
+type once.
+
+\subsection{A second obstruction, robust under a change of parent}
+\label{sec:second}
+
+A later argument shortens a path to four edges by changing a single
+comparison. Its first edge, counted from the mark, might then have lost
+maximality. The next result deals with precisely this situation.
+
+\begin{proposition}[Second comparison]\label{prop:second}
+Let $P$ be a three-dimensional convex body of volume centroid zero
+and $Q=P^\circ$. Choose $e,f\in Q$ with $|e|=1$ and
+$-e\cdot f=h_Q(-e)$. Take $y,z\in Q$, $x\in\R^3$. Suppose
+\[
+ f\cdot y\ge |f|^2,\qquad y\cdot x\ge |y|^2-g,\qquad
+ x\cdot z\ge |x|^2,\qquad z\cdot e\ge |z|^2 .
+\]
+For either $(\epsilon,g)=(.011,0)$ or $(.0011,.0011)$ we have
+\[
+                         h_Q(y)>y\cdot x+\epsilon.
+\]
+\end{proposition}
+
+\begin{proof}
+Use $b=-e\cdot f$ and $\rho=|y|\ge|f|\ge b\ge1/3$.
+Multiplying both $f$ and $y$ by $\alpha=1-g/\rho^2\ge1-9g$
+makes the chain $\alpha f\to\alpha y\to x\to z\to e$ satisfy all
+four weak comparisons. In particular
+$\alpha y\cdot x\ge\alpha^2|y|^2$. Thus $b'=\alpha b<.3466$,
+$b'\ge9901/30000$, and $b-b'\le3g$. Consequently
+$b< C'=7/20$. For $u=\sqrt{e\cdot z}$ and
+$s=\sqrt{(1-u)/2}$, \eqref{eq:uturn} gives
+\[
+ b'\le(1-2s^2)(1+s)^2/4 .
+\]
+The derivative has the sign of $1-2s-4s^2$ on the relevant interval.
+The values at $.19$ and $.41$ are below $9901/30000$, so
+$.6638<u<.9278$. As a result
+$t=(1+b)/(b+e\cdot z)\in[11/10,7/4]$, by monotonicity in $b$ and $u$.
+
+Suppose $h_Q(y)\le M=y\cdot x+\epsilon$. In the two radial
+decompositions take $A=-e/b$, $B=y/M$ and the single cut
+\[
+ \Psi(X)=\bigl(1-e\cdot X-t(1-z\cdot X)\bigr)_+ .
+\]
+We have $M\ge |y|^2>0$, so $B\in P$. The first decomposition gives
+\eqref{eq:psimax}. Use the affine lower bound on $0\le r\le13/25$
+and zero thereafter. With $\ell=(13/25)^3$ and $w=\ell(1-13/25)$ we get
+\[
+ \frac34-\frac1{4b}\ge
+   \ell(1-t)+\frac{w}{M}(t\,y\cdot z-e\cdot y).
+\]
+Here the last scalar product involves $y$, since the starting point
+is $y/M$. The tangent bound on $1/(4b)$ at $C'$ implies
+$D(t,b)\le0$, where
+\begin{align*}
+ a(t,\beta)&=\ell(1-t)-3/4+1/(4C')+(C'-\beta)/(4C'^2),\\
+ D(t,\beta)&=a(t,\beta) M + w(t\,y\cdot z-e\cdot y).
+\end{align*}
+
+In the order $(q_0,q_1,q_2,q_3,q_4)=(e,z,x,y,f)$ write
+$R_i=q_i\cdot(q_{i-1}-q_i)+g\,{\bf1}_{i=3}$.
+Subtract from $D(t,\beta)$ the expression
+\[
+ p\,[t(b+e\cdot z)-1-b]+v(b-\beta)+\sum_{i=1}^4 d_i R_i .
+\]
+With $a=a(t,\beta)$ and $F=a\epsilon+p+\beta v-d_3g$, the symmetric
+matrix of \emph{twice} the resulting homogeneous form is
+\[
+ \begin{pmatrix}
+ 2F&-pt-d_1&0&-w&v+p(t-1)\\
+ *&2d_1&-d_2&wt&0\\
+ *&*&2d_2&a-d_3&0\\
+ *&*&*&2d_3&-d_4\\
+ *&*&*&*&2d_4
+ \end{pmatrix}.
+\]
+Read the four corners in lexicographic order from
+$\{11/10,7/4\}\times\{1/3,7/20\}$. The following two blocks give
+$10^5(p,v,d_1,d_2,d_3,d_4)$ in the parameter order in the statement:
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$p$&$v$&$d_1$&$d_2$&$d_3$&$d_4$\\
+\midrule
+$-3398$&56223&24508&45239&67122&109198\\
+$-3266$&56223&26292&46832&64337&103869\\
+$-3398$&65791&31967&60051&77714&118668\\
+$-3266$&65791&33964&61753&74869&113559\\
+\midrule
+$-3407$&51319&21912&41346&61015&100008\\
+$-3120$&51319&23634&42681&57987&94351\\
+$-3407$&67160&32648&61205&79324&121196\\
+$-3120$&67160&34678&62638&76296&115980\\
+\bottomrule
+\end{tabular}
+\end{center}
+As a short check, $a$ equals $\ell(1-t)-1/588$ at the low endpoint
+of $\beta$ and $\ell(1-t)-1/28$ at the high one. Expanding determinants
+as before, the minima of the five leading minors over all eight rows,
+multiplied by $10^{14}$ and rounded down, are
+\[
+ (27260966141006,\ 8647427856734,\ 2490491464470,\ 2677843533,\ 698042).
+\]
+Thus the form is positive for our vectors since $|e|=1$. Now $p$
+depends only on $\beta$, and $v$ only on $t$. Independent endpoint
+averaging annihilates both equality terms, and gives $D(t,b)>0$.
+\end{proof}
+
+\begin{corollary}[One change]\label{cor:onechange}
+If the mark is reached in four weak comparisons, neither of the first
+two comparisons from the mark can be maximum. In particular no single
+change in a maximum tree can put the mark at depth four.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:endpoint} on the first comparison and
+Proposition~\ref{prop:second} with $g=0$ on the second.
+A change can affect at most one of these two edges.
+\end{proof}
+
+There is also a useful interpretation of the second parameter pair.
+Let $U$ be the union, over $z\in Q$ with $z\cdot e\ge|z|^2$, of the
+closed balls of diameter $[0,z]$. This union is compact. For $y\in Q$
+with $f\cdot y\ge|f|^2$, choose $x\in U$ maximizing $x\cdot y$.
+If $h_Q(y)\le h_U(y)+.0011$, then $x\cdot y\ge |y|^2-.0011$.
+Proposition~\ref{prop:second} yields a contradiction. Thus the whole
+two-step envelope is separated from the maximum by more than $.0011$,
+even though the maximizing $x$ of that envelope could be outside $Q$.
+
+
+\section{What the volume centroid forces on the poles}\label{sec:moments}
+
+An elementary consequence of centering is that $-q_i/3$ belongs to
+$Q$ for every $i$. For a tree with many shared ancestors this loses
+important information. We need to know \emph{how many} poles must
+contribute to such a representation and which labels may contribute.
+The next identities give several representations with different
+restrictions on their coefficients.
+
+\subsection{Flux through the facets}
+
+Put $V=\vol(P)$. Write $\E$ for uniform volume average and $\E_j$ for
+uniform area average on $F_j$. Use the nonnegative affine slack functions
+$f_i(X)=1-q_i\cdot X$, so $\E f_i=1$. A subscript distinguishes
+a slack function $f_i$ from the marked pole $f$. Define
+\begin{equation}\label{eq:weights}
+ \lambda_j=\frac{|F_j|}{3V|q_j|},\quad
+ w_{ij}=\lambda_j\E_j f_i,\quad
+ b_{ik,j}=\frac32\lambda_j\E_j(f_i f_k),\quad
+ a_{ij}=b_{ii,j}.
+\end{equation}
+In particular $\lambda_j$ is the volume fraction of the cone from the
+centroid to $F_j$. All the coefficients are nonnegative. A slack with
+index $j$ vanishes on $F_j$, so $w_{jj}=b_{jk,j}=b_{ij,j}=0$.
+
+\begin{theorem}[Centroid representations]\label{thm:weights}
+For every choice of indices,
+\begin{align}
+ \sum_j\lambda_jq_j&=0,&\sum_j\lambda_j&=1,
+    &\lambda_j&\le1/4,\label{eq:mass0}\\
+ 3\sum_j w_{ij}q_j&=-q_i,& \sum_jw_{ij}&=1,
+    &w_{ij}&<37/100,\label{eq:mass1}\\
+ 2\sum_j b_{ik,j}q_j&=-q_i-q_k,&
+ \sum_j b_{ik,j}&=\tfrac52\E(f_i f_k)-1,
+    &b_{ik,j}&\le1 .\label{eq:mass2}
+\end{align}
+The total in \eqref{eq:mass2} is in $[2/3,3]$, and in $[5/3,3]$
+when $i=k$.
+\end{theorem}
+
+We give a proof in several steps, since using a bound with the wrong
+family of coefficients would invalidate the subsequent tests. For a
+smooth scalar function $u$ the divergence theorem, first componentwise
+and then for the vector field $Xu(X)$, gives
+\begin{align}
+ \sum_j\lambda_j(\E_j u)q_j&=\tfrac13 \E\nabla u,\label{eq:fluxx}\\
+ \sum_j\lambda_j\E_j u&=\E\bigl(u+X\cdot\nabla u/3\bigr).
+ \label{eq:fluxv}
+\end{align}
+The outer normal to $F_j$ is $q_j/|q_j|$ and $X\cdot q_j=1$ there.
+Substitution of $1,f_i,f_i f_k$ proves all the equalities, using
+$X\cdot\nabla f_i=f_i-1$.
+
+\subsection{One slack and two slacks}
+
+\begin{lemma}\label{lem:oneslack}
+For every $i$ one has $\max_P f_i\le4$, $\lambda_i\le1/4$ and
+$16/15\le \E f_i^2\le8/5$.
+\end{lemma}
+\begin{proof}
+Set $S(t)=\Prob(f_i\ge t)$ and $R=\max_P f_i$. Contracting $P$
+towards a maximizer by the factor $1-t/R$ gives
+$S(t)\ge(1-t/R)^3$ for $0\le t\le R$. Integration gives $R\le4$.
+The Brunn--Minkowski inequality applied to the nested superlevel
+sets makes $S^{1/3}$ concave on $[0,R]$. Its right derivative at $0$
+is $-|F_i|/(3V|q_i|)=-\lambda_i$, by slicing. Hence
+$S(t)\le(1-\lambda_i t)_+^3$, and integration gives $\lambda_i\le1/4$.
+
+The difference $S(t)-(1-t/4)_+^3$ can change sign only from positive
+to negative on $(0,4)$. Indeed, compare the concave cube root with
+the line $1-t/4$ starting at the same point, and use $R\le4$.
+The two integrals are equal, so multiplication by $2t$ and integration
+gives $\E f_i^2\le8/5$. For the other estimate take $O\in F_i$
+in Lemma~\ref{lem:radial}. Now $f_i(X)=r f_i(Z)$, so
+$\E f_i^2\ge\E r^2/(\E r)^2=16/15$.
+\end{proof}
+
+\begin{lemma}\label{lem:onefacet}
+One has $a_{ij}\le1$ and $b_{ik,j}\le1$.
+\end{lemma}
+\begin{proof}
+It suffices to prove the first inequality when $i\ne j$, since
+$b_{ik,j}^2\le a_{ij}a_{kj}$ by Cauchy--Schwarz on $F_j$.
+Set $F(u,v)=\Prob(f_i\ge u,f_j\ge v)$. This function is log concave
+by Brunn--Minkowski applied to intersections of the two superlevel
+sets with $P$. For $0<y<1$ choose $r,s$ by
+\[
+ \int_0^r F(t,0)\,dt=y=\int_0^s F(0,t)\,dt .
+\]
+These strictly increasing primitives tend to one. In their open
+ranges $r'=1/F(r,0)$ and $s'=1/F(0,s)$. Fix $A,B>0$ with $A+B=1$.
+Let $h=(A/r+B/s)^{-1}$ and $\theta=Ah/r$, so $1-\theta=Bh/s$.
+Then
+\begin{align*}
+ h'&=\theta^2r'/A+(1-\theta)^2s'/B\\
+   &\ge (r')^\theta(s')^{1-\theta}
+    \ge \frac1{F(Ah,Bh)} .
+\end{align*}
+For the first inequality use weighted arithmetic--geometric means
+and $(A/\theta)^\theta(B/(1-\theta))^{1-\theta}\le1$.
+For the second use the two points $(r,0),(0,s)$ with weights
+$\theta,1-\theta$. Integrating $F(Ah,Bh)h'\ge1$ and enlarging the
+range of $h$ to the positive half-line gives, with $\tau=B/A$,
+\[
+ \E\min(f_i,f_j/\tau)\ge\frac1{1+\tau},\qquad
+ \frac1{\tau}\E(f_i-f_j/\tau)_+\le\frac1{1+\tau}.
+\]
+For the latter expression slice at $f_j=\tau u$. The range
+$0\le u\le4$ suffices. Translated sections converge almost everywhere
+in the plane of $F_j$, with a common bounded support, and the affine
+functions converge there. As $\tau\downarrow0$ the left side tends to
+\[
+ \frac{1}{V|q_j|}\int_{F_j}\int_0^4(f_i-u)_+\,du\,dA
+     =\frac{1}{2V|q_j|}\int_{F_j} f_i^2\,dA=a_{ij}.
+\]
+\end{proof}
+
+\subsection{A reduction by successive plane cuts}\label{sec:slice-reduction}
+
+Here and below a density proportional to $k^2$ on $[0,1]$ is normalized
+to integrate to one. The exponent two is the dimension of an ordinary
+slice of our solid.
+
+\begin{lemma}\label{lem:bisection}
+Let $f,g$ be nonnegative affine functions on a three-dimensional
+convex polytope with $\E f=1$ and $\E g>0$. Let $\varphi$ be continuous
+on the range of $f$. The ratio
+\[
+                    \frac{\E(g\varphi(f))}{\E g}
+\]
+lies between the infimum and the supremum of the one-dimensional ratios
+\begin{equation}\label{eq:needles}
+ \frac{\int_0^1 G(t)\varphi(u+dt)k(t)^2\,dt}{\int_0^1G(t)k(t)^2\,dt}.
+\end{equation}
+Here $G$ is nonnegative affine and nonzero, $k$ is nonnegative concave
+and nonzero, $u,d\ge0$, $[u,u+d]$ is contained in the range of $f$,
+and $u+d\mu=1$, where $\mu=\int tk^2/\int k^2$.
+\end{lemma}
+\begin{proof}
+For the upper bound replace $g$ temporarily by $g+\delta$ with
+$\delta>0$. Project onto a plane containing both gradients, taking
+any such plane if they are dependent. For each unit normal in that
+plane choose the unique line with that normal bisecting the projected
+area. The offset depends continuously on the normal, since the cumulative
+area is continuous and strictly increasing between the supporting lines.
+Pull the line back to a plane in space. The integral of $f-1$ on
+the positive half is continuous in the normal and reverses sign when
+the normal is reversed. Choose a zero. Both halves have mean one for
+$f$. Retain the half having larger ratio, which is at least the
+ratio before the cut.
+
+Iterate. The projections are nested compact convex sets of area tending
+to zero. They converge to their intersection, a point or a line segment.
+If $f$ is constant there it must be one, and the ratios approach
+$\varphi(1)$. Otherwise $f$ parametrizes the limiting segment. Write
+$[u_a,u_a+d_a]$ for the range on the $a$th retained polytope and
+$t_a=(f-u_a)/d_a$. The endpoint values of the range converge to the
+endpoints on the segment. By planar Brunn--Minkowski the density of
+$t_a$ is proportional to $k_a^2$ for a concave $k_a$, the square root
+of slice area. In particular $u_a+d_a\mu_a=1$ exactly.
+
+Let $G$ be $g+\delta$ on the limiting segment in its normalized
+parameter. On the retained polytopes the error in replacing $g+\delta$
+by $G(t_a)$ tends uniformly to zero. Otherwise a sequence of projected
+points has a subsequence tending to a point of the segment at which
+the two parametrizations disagree. Since the averaged denominators
+are at least $\delta$, the ratio changes by $o(1)$. This proves the
+upper bound after letting $\delta$ decrease to zero. Apply the same
+argument to $-\varphi$ for the lower bound.
+\end{proof}
+
+For use twice below, any such density has
+\begin{equation}\label{eq:meaninterval}
+                       1/4\le\mu\le3/4 .
+\end{equation}
+Indeed $k(t)/(1-t)$ is nondecreasing and $k(t)/t$ is nonincreasing
+by concavity. After normalization compare successively with $3(1-t)^2$
+and $3t^2$. In each comparison the difference of the two densities
+changes sign at most once. The respective inequalities are strict
+unless the densities agree almost everywhere.
+
+\begin{lemma}\label{lem:mixedlower}
+For nonnegative affine functions $f,g$ on $P$ one has
+$\E(fg)\ge(2/3)(\E f)(\E g)$.
+\end{lemma}
+\begin{proof}
+The zero cases are immediate. Normalize $f$ to have mean one, and
+apply Lemma~\ref{lem:bisection} with $\varphi(x)=x$. It remains to
+prove the inequality for two nonnegative affine functions of $t$ with
+density proportional to $k^2$. A pair monotone in the same direction
+has nonnegative covariance, as follows by integrating the product
+of their differences at two independent points. By writing the functions
+in the basis $t,1-t$ with nonnegative coefficients it suffices to check
+the pair $t,1-t$.
+
+Use \eqref{eq:meaninterval} to choose a nonnegative affine $\ell(t)=
+a(1-t)+bt$ for which $\ell^2$ gives the same mean as $k^2$.
+The means vary continuously between the two endpoint values in
+\eqref{eq:meaninterval}. Normalize both squares to have integral one.
+Unless the densities coincide, $k^2-\ell^2$ is nonnegative on an
+interval $[c,d]$ and nonpositive off it since $k-\ell$ is concave.
+Multiply by $(t-c)(t-d)$ and integrate. Mass and mean cancel, so
+the second moment of $k^2$ is no greater than that of $\ell^2$.
+Consequently the integral of $t(1-t)$ can only decrease in passing
+to $\ell^2$. Direct integration on $[0,1]$ gives
+\begin{align*}
+ &3\left(\int t(1-t)\ell^2\right)\left(\int\ell^2\right)
+       -2\left(\int t\ell^2\right)\left(\int(1-t)\ell^2\right)\\
+ &\hspace{24mm}=(a-b)^2(3a^2+8ab+3b^2)/360\ge0 .
+\end{align*}
+\end{proof}
+
+Applying this inequality to $f_i,f_k$ and using
+Lemma~\ref{lem:oneslack} with Cauchy--Schwarz proves the stated mass
+bounds in \eqref{eq:mass2}.
+
+\subsection{How much can one parent carry?}\label{sec:37}
+
+\begin{lemma}\label{lem:weight37}
+For each $i,j$ one has
+\[
+ w_{ij}\le\max_{r\ge0}
+ \frac{1+2r+3r^2}{(1+r+r^2)(3+2r+r^2)}<\frac{37}{100}.
+\]
+\end{lemma}
+\begin{proof}
+Set $f=f_j$, $g=f_i$. Slicing parallel to $F_j$ gives
+\begin{equation}\label{eq:kernel}
+ 3w_{ij}=\lim_{L\to\infty}\frac{\E(gL\exp(-Lf))}{\E g}.
+\end{equation}
+Indeed the integral of $g$ on the plane $f=t$ is right continuous at
+$t=0$ by the same translated-section argument as in
+Lemma~\ref{lem:onefacet}. Substitute $s=Lt$ and apply dominated
+convergence, remembering the factor $1/|q_j|$ in the volume element.
+
+Apply Lemma~\ref{lem:bisection} for each fixed $L$ with
+$\varphi(x)=L\exp(-Lx)$. We must control the endpoint as $L$ increases
+even if the one-dimensional density changes with $L$.
+Normalize $\max k=1$ and $G(0)+G(1)=1$. Endpoint values of the
+concave functions may be replaced by one-sided limits. Take a sequence
+approaching the upper limit of the suprema in \eqref{eq:needles},
+choosing the error at most $1/L$. Passing to a subsequence we have
+$u_L\to u$, $G_L\to G$ uniformly, and $k_L\to k$ uniformly on every
+compact subinterval of $(0,1)$. The last assertion follows from the
+uniform interior slope bounds for bounded concave functions.
+We have $k_L(t)\ge\min(t,1-t)$ by the chords from a maximizer.
+The limiting denominator $\int Gk^2$ is thus positive and
+$\mu_L\to\mu$ by bounded convergence.
+
+If $u>0$ the ratio tends to zero. Otherwise
+$d_L=(1-u_L)/\mu_L\to1/\mu$. Fix $0<\eta<1$. The contribution of
+$t>\eta$ tends to zero, while on $0\le t\le\eta$ concavity gives
+\[
+ k_L(t)\le\frac{1-t}{1-\eta}\,k_L(\eta),\qquad
+ G_L(t)\le G_L(0)+\eta .
+\]
+Use $\exp(-Lu_L)\le1$ and
+$\int_0^\eta L\exp(-Ld_Lt)\,dt\le1/d_L$.
+First taking the upper limit and then $\eta\downarrow0$ gives
+\begin{equation}\label{eq:limitw}
+ 3w_{ij}\le\frac{\mu k(0)^2G(0)}{\int Gk^2}
+       \le\frac{\mu k(0)^2}{(1-\mu)\int k^2}.
+\end{equation}
+Here $k(0)$ is the right limit. This argument allows arbitrarily
+steep slopes near the endpoint.
+
+Suppose $a=k(0)>0$, the other case being immediate.
+By \eqref{eq:meaninterval}, $\mu<3/4$ since $k$ is not proportional
+to $t$. Choose $r\ge0$ so that $\ell(t)=a(1-t+rt)$ gives the
+same mean under density proportional to $\ell^2$. Let $A=\int k^2$
+and $A_0=\int\ell^2$. If $A<A_0$, the concave function
+$k/\sqrt A-\ell/\sqrt{A_0}$ is strictly positive at zero. The
+normalized densities must then cross from positive difference to
+negative difference just once, with both signs on sets of positive
+measure. Integrating against $t$ minus the crossing point would give
+a strictly smaller mean for $k^2$. Hence $A\ge A_0$.
+
+Substitute $A_0=a^2(1+r+r^2)/3$ and
+$\mu=(1+2r+3r^2)/(4(1+r+r^2))$ in \eqref{eq:limitw}.
+For the resulting rational function in the statement, the numerator
+of its derivative is
+$1+6r-6r^2-16r^3-15r^4-6r^5$. There is just one positive root,
+between $.46797$ and $.46798$ by substitution and the one sign
+change. Evaluating the original numerator at the upper endpoint
+and its denominator at the lower gives a ratio below $.36994$.
+\end{proof}
+
+This completes the proof of Theorem~\ref{thm:weights}. We record
+several ways it will be used.
+
+\subsection{Directional tests and shared ancestors}\label{sec:directional}
+
+Fix a direction $v\ne0$ of arbitrary length, write $s_j=q_j\cdot v$
+and $H_v=\max_j s_j>0$, and let $U_j\ge s_j$ be available upper
+bounds. We use decreasing order statistics $U_{(1)}\ge U_{(2)}\ge
+\cdots$, distinguishing their ranks from their original labels.
+The diagonal part of \eqref{eq:mass2} gives
+\begin{equation}\label{eq:top3}
+ -s_i=\sum_{j\ne i}a_{ij}s_j\le
+ \text{sum of the three largest positive parts among the other }s_j .
+\end{equation}
+To see this, fill the largest positive entries first, with capacity one
+per entry and total at most three. In \eqref{eq:mass0} we must use
+a total mass of exactly one. Thus the four largest \emph{signed}
+projections sum to at least zero. The weaker bound $w_{ij}\le2/5$
+in \eqref{eq:mass1} similarly gives
+\begin{equation}\label{eq:signed}
+ 0\le\sum_{j=1}^4 U_{(j)},\qquad
+ -5s_i\le6U_{(1)}+6U_{(2)}+3U_{(3)}.
+\end{equation}
+In particular the third term in the second inequality can be negative.
+
+Take distinct indices $k,i$ of the largest and smallest $U$,
+respectively. The $b_{ik,j}$ vanish on both these indices. If
+$U_{(2)}<0$, we need the lower bound $2/3$ on their sum. Otherwise
+we may use the upper bound three and the individual bounds one.
+Consequently
+\begin{equation}\label{eq:mix}
+ -3(U_i+U_k)\le
+ \begin{cases}
+ 4U_{(2)},&U_{(2)}<0,\\
+ 6\sum_{j=2}^4 (U_{(j)})_+,&U_{(2)}\ge0 .
+ \end{cases}
+\end{equation}
+The diagonal version in the negative case also gives
+$-3U_i\le3U_k+2U_{(2)}$ by using its lower mass $5/3$.
+
+For a specified exceptional set $B$ of $l=1$ or $2$ poles, let
+$T=\max_{j\notin B}U_j$, and denote by $U'_{(j)}$ the order statistics
+outside $B$. The following statements hold simultaneously:
+\begin{align}
+ l H_v&\ge -U_i-(3-l)T_+,\label{eq:exception1}\\
+ 6l H_v&\ge -5U_i-(15-6l)T,\label{eq:exception2}\\
+ l H_v&\ge -\sum_{j=1}^{4-l}U'_{(j)}.\label{eq:exception3}
+\end{align}
+In the first two statements first use the true maximum outside $B$,
+which cannot exceed $H_v$. Transferring mass to a slot valued at $H_v$
+is then always an upper estimate. Only afterwards substitute $T$.
+The same replacement by $H_v$ fills any missing exceptional slots in
+the four-term estimate. When $B=\{k\}$ and $i\ne k$, the mixed identity
+also gives $H_v\ge-U_i-\max(6T,4T/3)$, with the two slopes reflecting
+the two mass bounds.
+
+For an application with many shared comparisons, let $p$ be a
+maximum parent of $q_j$ and let $B$ include every label with
+$q_j\cdot q_k>|q_j|^2$, excluding $j$. Write $G_{ij}=q_i\cdot q_j$,
+using the index of $p$ in subscripts. Since $w_{ii}=0$, the total
+mass placed in $B$ by row $i$ is at most
+$c=\min(1,.37|B\setminus\{i\}|)$. Taking the scalar product of
+\eqref{eq:mass1} with $q_j$ gives
+\begin{equation}\label{eq:shared37}
+            G_{ji}+3cG_{jp}+3(1-c)G_{jj}\ge0.
+\end{equation}
+The same Gram matrix must work for every row $i$. The use of a
+short list $B$ requires a prior reason for excluding every omitted
+strict comparison, as in Remark~\ref{rem:change}.
+
+There is a useful analytic consequence before any subdivision.
+Suppose an ordinary comparison tree has at most two poles at depth
+at least four, and no pole deeper than four. Apply \eqref{eq:top3}
+with $i$ the root and $v=-e$. By \eqref{eq:fourvalue} we would have
+$1\le 2(.3466)+1/4<1$. This excludes the entire family, with any
+number and arrangement of shorter branches. In contrast, \eqref{eq:top3}
+alone would allow three depth-four poles of height $.34$. That is
+one reason the two-point integration in Section~\ref{sec:four}
+gives extra information.
+
+\subsection{Two quantitative bounds along the root axis}
+\label{sec:axis}
+
+In the following results there are at most thirteen poles and an
+ordinary comparison tree with root $e$. We use the notation $h_i$
+of \eqref{eq:marked}. Unlike \eqref{eq:top3}, the next assertion is
+specific to the root direction.
+
+\begin{proposition}\label{prop:third}
+The third largest $h_i$ is greater than $1/250$. In particular the
+three largest \emph{signed} heights have sum at least one.
+\end{proposition}
+\begin{proof}
+Write $\eta=1/250$ and assume the third height is at most $\eta$.
+The longest path has at most twelve steps and hence
+$H\le\cos^{13}(\pi/13)<1-2\eta$. By \eqref{eq:top3} exactly two
+heights exceed $\eta$, at poles $u,v$, and
+$h(u)+h(v)\ge1-\eta$, where $h(q)=-e\cdot q$.
+Any parent $y$ has depth at most eleven. Its transverse length $R$
+is at most $\cos^{12}(\pi/24)<.91$, by \eqref{eq:cos}.
+If $u,v$ are not adjacent in the tree, their parents have height
+at most $\eta$. For each such parent the diameter ball bounds the
+height of its child by
+\[
+ (|y|+h(y))/2\le(R+2\eta)/2 .
+\]
+This uses $|y|\le R+|h(y)|$, including for $h(y)<0$.
+It would follow that $1\le .91+3\eta$.
+
+Thus in order away from the root the path contains $y,u,v$,
+with $y$ of depth at most ten. Put $a=e\cdot y\ge-\eta$ and
+$t=h(u)/|u|\in(0,1]$. The two comparisons give
+\[
+ h(u)+h(v)<\tfrac12(1+3t)|u|,\qquad
+ |u|< R\sqrt{1-t^2}-at .
+\]
+For $t\le1/2$, $(1+3t)\sqrt{1-t^2}$ is increasing, and the sum
+is less than $5(.91\cdot .867+\eta/2)/4<1-\eta$.
+For $t\ge1/2$ let $\delta=\pi/20$ and let $n$ be the transverse
+unit direction of $y$ (arbitrary if $R=0$). Applying \eqref{eq:cos}
+to $n\cos\delta-e\sin\delta$ gives
+\[
+ R-a\tan\delta\le\cos^{10}\delta<c=.8835 .
+\]
+Since $0<\tan\delta<1/6$ and $t-\sqrt{1-t^2}\tan\delta\ge0$, this
+yields $|u|<c\sqrt{1-t^2}+\eta t$. We may increase $c$ to
+$c+\eta/6$ in this last bound. Use
+$r=.63$, $s=.7765$ and $r^2+s^2<1$ to bound
+$\sqrt{1-t^2}\le(1-rt)/s$. Setting $A=(c+\eta/6)/s$ and
+$B=Ar-\eta>0$, we obtain
+\[
+ h(u)+h(v)<\tfrac12(1+3t)(A-Bt)
+ \le \frac A2+\frac{(3A-B)^2}{24B}<1-\eta-\frac{1}{25000}.
+\]
+All trigonometric bounds here follow by substitution from
+$3.1415<\pi<22/7$, $\cos x\le1-x^2/2+x^4/24$ and
+$\tan x\le x/(1-x^2/2)$ for $0\le x\le1$.
+\end{proof}
+
+The next estimate uses a second consequence of a small value of $H$.
+If $P$ comes close to saturating the centroid bound $H\ge1/3$,
+a point of a certain section of $Q$ can be moved a fixed distance
+towards $-e$ while remaining in $Q$. Climbing back up the comparison
+tree then requires too many steps.
+
+\begin{proposition}\label{prop:root}
+The reverse support satisfies $H>.337105$.
+\end{proposition}
+\begin{proof}
+Let $B=.337105$ and assume $H\le B$. By \eqref{eq:top3} there are
+at least three poles with $e\cdot q\le-(1-2B)$. Define
+\[
+ s=.237983,\qquad u=\frac{B+s}{1+B},\qquad h=u-s,\qquad
+ w=2su-u^2.
+\]
+The section $Q\cap\{e\cdot q=s\}$ is nonempty. Choose a point $p$
+of maximum length in it. Write $S=|p|^2$ and $y=p-ue$.
+
+\emph{Step 1.} We claim $y\in Q$. If not, then
+\[
+ L(X)=u(1-e\cdot X)-(1-p\cdot X),\qquad
+ M=\max_P L>u .
+\]
+Since $O=-e/B\in P$ and $L(O)=0$, radial integration as in
+\eqref{eq:psimax} gives $\E L_+\le u(3-1/B)/4$.
+For the opposite bound, write $A(t)=\Prob(M-L\le t)$.
+Contraction towards the maximizer of $L$ shows that $A(t)/t^3$
+is nonincreasing for $t>0$. Compare $A(t)$ with
+$A_0(t)=\min(1,(t/c)^3)$, where $c=4(M+1-u)/3>M$.
+The integrals of $1-A$ and $1-A_0$ equal $M+1-u$.
+The difference $A-A_0$ can only change sign from positive to
+negative. Its integral up to $M$ is therefore nonnegative. Thus
+\[
+ \E L_+=\int_0^M A(t)\,dt\ge \frac{M^4}{4c^3}
+       >\frac{27u^4}{256}.
+\]
+The last step uses the strict increase of $M^4/(M+1-u)^3$ for $M>0$.
+The bounds contradict $64(3B-1)\le27Bu^3$.
+
+\emph{Step 2.} Go from $y$ to a pole maximizing its scalar product
+with $y$, then follow parents to $e$. Discard a zero first step if
+necessary. For each segment, the starting vector has nonnegative
+scalar product with the displacement. This persists when the last
+segment is cut short at the first arrival $x$ in the section of
+$e$-coordinate $s$. If the displacements are $d_1,\ldots,d_j$, then
+\[
+ \sum_{\nu=1}^j |d_\nu|^2\le |x|^2-|y|^2\le S-(S-w)=w .
+\]
+The full endpoints of these segments are distinct poles, so $j\le13$.
+Visiting any of the three low poles would give total variation of
+the $e$-coordinate at least $s-h+2(1-2B)$, whose square exceeds $13w$.
+This contradicts Cauchy--Schwarz. The full endpoint of the last
+segment has $e$-coordinate at least $s$, so it too avoids all three low poles.
+Hence $j\le10$. But the net change $u$ satisfies $u^2>9w$, which
+forces $j=10$. The full endpoint of the last segment must be $e$,
+or that root would give another unused pole. The starting pole $v$
+of the last segment satisfies $S-w\le |v|^2\le e\cdot v<s$.
+Also the path from $f$ to $e$ crosses the same section with
+nondecreasing norm, so $S\ge|f|^2\ge1/9$. We have proved
+\[
+                     1/9\le S\le s+w .
+\]
+
+\emph{Step 3.} The angle between $y$ and $x$ is at least the difference
+of their latitudes, which is bounded below by
+\[
+ \theta=\arcsin(h/\sqrt{S-w})+\arcsin(s/\sqrt S).
+\]
+The length ratios in the upward direction bound the initial length
+divided by the final length by a product of ten cosines. As in
+Lemma~\ref{lem:cos},
+$1-w/S\le\cos^{20}(\theta/10)$.
+Use $\tan x\ge x+x^3/3$ (integrate $\tan^2 x\ge x^2$) and integrate
+once more. With $T=\sqrt S\,\theta$ we get
+\[
+               T^2+T^4/(600S)\le-10S\log(1-w/S).
+\]
+Positive coefficients in the series for $\arcsin$ and
+$(1-z)^{-1/2}$ give $T\ge u+a/S+b/S^2$, where
+\[
+ a=(s^3+h^3)/6+hw/2,\qquad
+ b=3(s^5+h^5)/40+h^3w/4+3hw^2/8.
+\]
+Since $0<w/S\le9w<1$, the terms from order four onwards in
+$-10S\log(1-w/S)$ sum to at most
+$10w^4/(4S^3(1-9w))$. Subtracting, the left minus the right side
+is bounded below by $C+D/S+E/S^2+F/S^3$, where
+\begin{align*}
+ C&=u^2-10w,&D&=2ua+u^4/600-5w^2,\\
+ E&=a^2+2ub+4u^3a/600-10w^3/3,&
+ F&=2ab-10w^4/(4(1-9w)).
+\end{align*}
+Direct rational substitution gives $D,E,F>0$ and
+$C+D/(s+w)+E/(s+w)^2>47787/10^9$. This is a contradiction.
+\end{proof}
+
+
+\section{Comparison envelopes and section inequalities}\label{sec:bounds}
+
+\subsection{A support test for a whole branch}
+
+Let $K_m(v)$ be the closed convex hull of all vectors reachable
+from $v\ne0$ in at most $m$ steps away from the root, imposing just
+the weak diameter-ball comparisons. This is a geometric envelope
+in the ambient space. No membership in $Q$ is required after the
+starting point. For a unit query $d$ we have
+\begin{equation}\label{eq:reachable}
+ h_{K_m(v)}(d)=|v| F_m(\angle(v,d)),\qquad
+ F_m(\theta)=\cos^{m+1}(\theta/(m+1))\quad(m\ge1).
+\end{equation}
+Lemma~\ref{lem:cos} gives the upper bound. It is attained by turning
+through equal angles $\theta/(m+1)$ on a great circle towards $d$,
+multiplying the length by the cosine at each step. For $m=1$ and
+$\theta=\pi$, take zero.
+
+\begin{lemma}[Inclusion of envelopes]\label{lem:envelopes}
+For nonzero $s,t$, $\gamma=\angle(s,t)$, $j\ge2$ and $k\ge1$,
+the inclusion $K_k(s)\subseteq K_j(t)$ holds precisely when
+\[
+ \frac{|s|}{|t|}\le
+ \begin{cases}
+ \cos^{j-k}(\gamma/(j-k)),
+    &k<j,\ \gamma<\pi(j-k)/(j+1),\\[2pt]
+ F_j(\pi)/F_k(\pi-\gamma),&\text{otherwise}.
+ \end{cases}
+\]
+In particular for $k\ge j$ it suffices to compare support opposite $t$.
+\end{lemma}
+\begin{proof}
+At fixed $\theta=\angle(t,d)$ the smallest possible angle with $s$
+is $|\theta-\gamma|$, attained on a common great circle. Minimize
+$F_j(\theta)/F_k(|\theta-\gamma|)$ over $[0,\pi]$.
+The logarithmic derivative of $F_m$ is $-\tan(\theta/(m+1))$.
+The ratio decreases up to $\gamma$ and after $\gamma$ the derivative
+has the sign of $(j-k)\theta-(j+1)\gamma$. Thus the minimum is at
+$(j+1)\gamma/(j-k)$ in the first case and at $\pi$ otherwise.
+The formula follows by substitution. A zero of the denominator at
+an unused endpoint is interpreted by a one-sided limit.
+\end{proof}
+
+For $j=1$ the target is a ball with diameter $[0,t]$. It cannot contain
+an envelope with $k\ge2$, which contains the origin in its interior.
+Two one-step balls are nested in the indicated order exactly for
+positively parallel axes with $|s|\le|t|$.
+
+Two elementary refinements will also be useful. First,
+$C_m(c)=F_{m-1}(\arccos c)$ for $m\ge2$ is increasing and concave
+as a function of $c$. Indeed, writing $\alpha=\arccos(c)/m$ gives
+\[
+ C_m'(c)=\frac{\cos^{m-1}\!\alpha\,\sin\alpha}{\sin(m\alpha)}.
+\]
+For $0<\alpha<\pi/m$ its reciprocal is
+$\prod_{j=2}^m \sin(j\alpha)/[\cos\alpha\sin((j-1)\alpha)]$,
+where each factor means the ratio at that $j$. Each factor equals
+$1+\tan\alpha\cot((j-1)\alpha)$. It is nonincreasing, since the sign
+of the derivative of its nonconstant term is that of
+$\sin(2(j-1)\alpha)-(j-1)\sin(2\alpha)\le0$.
+The last inequality follows from $|\sin(kx)|\le k|\sin x|$.
+Thus $C_m'$ is nonincreasing in $c$. Tangents give global upper
+bounds. Second, if $u,v$ are unit directions with prescribed
+cosines $a,b$ with a common unit vector, then
+\begin{equation}\label{eq:az}
+                  (u\cdot v-ab)^2\le(1-a^2)(1-b^2)
+\end{equation}
+by projection and Cauchy--Schwarz. For instance the largest
+projection in a query with cosine $b$, under a lower constraint
+$a$ on the variable cosine, is one if $b\ge a$ and
+$ab+\sqrt{1-a^2}\sqrt{1-b^2}$ otherwise. Optimizing separately
+over larger ranges yields valid but sometimes weak bounds.
+The more restrictive tests below use the same ancestors across
+several queries.
+
+\subsection{Replacing a noncentral density by a planar convex body}
+\label{sec:ball}
+
+A central plane section of $P$ need not have its area centroid at
+zero. To use the centering equation without making this assumption,
+choose linear coordinates $(x,y,z)$ and let $W(x,z)$ be the length,
+in the $y$ coordinate, of the chord at $(x,z)$. Empty chords have
+length zero. The projection onto the $(x,z)$ plane is convex and
+$W$ is concave on it. The constant Jacobian cancels from the centering
+condition, so
+\begin{equation}\label{eq:project}
+                   \int_{\R^2} (x,z)W(x,z)\,dx\,dz=0.
+\end{equation}
+The radial construction below is a version of the integral bodies
+of Ball \cite{Ball}. We prove the version needed here, including a
+support formula that will permit different constraints above and
+below a section.
+
+For an interior point $A$ of the projection, set
+$F(Y)=W(A+Y)/W(A)$ for $Y\in\R^2$. For $v\ne0$ and $k=2,3$ put
+\[
+ R_k(v)^k=k\int_0^\infty t^{k-1}F(tv)\,dt,\qquad
+ L_k=\{tv:|v|=1,\ 0\le t\le R_k(v)\}.
+\]
+Thus $R_k(v)$ is the radial parameter in direction $v$, also for
+nonunit $v$. Suppose first that no facet plane is parallel to the
+chord direction. Upper and lower bounds on $y$ express $F$ as
+the positive part of a minimum of affine functions, one for each
+choice of the two bounding planes. All their intercepts are positive.
+
+\begin{lemma}\label{lem:ball}
+The body $L_3$ is convex, with
+\[
+ |L_2|=\int_{\R^2} F,\qquad \int_{L_3}Y\,dY=-A|L_2|,\qquad
+ \frac{|L_2|}{|L_3|}\ge \frac{4^{2/3}}3 .
+\]
+\end{lemma}
+\begin{proof}
+On a ray write $h_i-t d_i(v)$ for one of the upper bounds on $F(tv)$
+within its support, with $d_i$ linear. Take any partition of $[0,1]$
+and choose one row on each interval, using the interval index $i$.
+Write $\Delta_i r^k$ for the increase of $r^k$ on the interval and put
+\[
+ C=\sum_i h_i\Delta_i r^3,\qquad D(v)=\sum_i d_i(v)\Delta_i r^4 .
+\]
+If $T$ is the end of the support along the ray, integrate the chosen
+bounds on the corresponding intervals of $t=Tr$. Whenever $D(v)>0$,
+\begin{equation}\label{eq:ball-gauge}
+ R_3(v)^3\le CT^3-\tfrac34 D(v)T^4\le\frac{C^4}{4D(v)^3}.
+\end{equation}
+Take the actual partition into affine pieces and their active rows.
+At every internal node the two adjacent affine functions coincide,
+and the last is zero at $T$. Summing their endpoint values multiplied
+by $r^3$ telescopes to $C-TD(v)=0$. Both inequalities in
+\eqref{eq:ball-gauge} are then equalities. Therefore $1/R_3(v)$ is
+the supremum of the linear functionals $4^{1/3}D(v)/C^{4/3}$
+over all these trials. Terms with $D(v)\le0$ do not affect the result.
+This proves convexity, since $L_3$ is the unit sublevel set of that gauge.
+
+The first two identities follow from polar integration and
+\eqref{eq:project}. To compare areas, in each unit direction write
+$k(t)=F(tv)$ and $h=\sqrt3 R_2(v)$. The linear tent
+$k_0(t)=(1-t/h)_+$ has $\int tk_0=\int tk$. The support of $k$
+cannot extend beyond $h$, since the chord from $(0,1)$ to a more
+distant endpoint would already give a larger integral. The ratio
+$(k(t)-1)/t$ decreases on the positive interval, so $k-k_0$ can
+only change sign from positive to negative. Weighting by another
+factor $t$ gives $R_3(v)^3\le h^3/4$. Square the corresponding
+radial inequality and integrate in angle.
+\end{proof}
+
+For the applications of this lemma, a parallel facet plane may be
+handled by a limit of coordinate systems with no such plane.
+The chord through an interior projected point has endpoints continuous
+under the perturbation, by inner and outer approximation of that
+segment. For any fixed nonzero ray direction the radial integrals
+converge by domination, since a ray from an interior point reaches
+the projection boundary only at its last point in the projection.
+Thus the gauges converge pointwise and their limit is convex.
+The integrals on the central plane converge by dominated
+convergence: its section boundary has planar measure zero and all
+sections stay in a common bounded region. We apply the inequalities
+before taking the limit. A later argument involving the deletion of
+rows needs a more specific limit and is dealt with separately in
+Section~\ref{sec:volume}.
+
+\begin{lemma}[Central moment ratio]\label{lem:eight}
+For any plane $E$ through zero and any nonzero linear functional
+$t$ on $E$,
+\begin{equation}\label{eq:eight}
+             \int_{E\cap P}(-t)_+^2\le8\int_{E\cap P}t_+^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $z=0$ on $E$ and $x=t$ there. Apply Lemma~\ref{lem:ball} with
+$A=0$. The area centroid of $L_3$ is zero. For a planar convex body
+$L$ with centroid $G$, $G+(G-X)/2\in L$ for every $X\in L$.
+Indeed the two-dimensional radial decomposition from $X$ gives this
+point as the mean of the boundary endpoints, since the radial parameter
+has mean $2/3$. Applying the inclusion at the negative horizontal
+endpoint gives $R_3(-1,0)\le2R_3(1,0)$. Cube and cancel the common
+factors, including the constant area Jacobian in $E$.
+\end{proof}
+
+\begin{lemma}[Translated cut]\label{lem:offset}
+With the same $E,t$, take $a>0$ interior to the range of $t$
+on $E\cap P$. Define $w(a)$ to be the density at $a$ of area
+pushed forward by $t$ and
+$I_\pm=\int_{E\cap P}(\pm(t-a))_+^2$. Then
+\begin{equation}\label{eq:offset}
+       (24I_-)^{1/3}\ge (3I_+)^{1/3}+(16a^3w(a))^{1/3}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+In the same coordinates take $A=(a,0)$. The horizontal endpoints
+of $L_3$ are $-R_-,R_+$ with $R_\pm^3=3I_\pm/w(a)$.
+Its centroid is $(-a|L_2|/|L_3|,0)$. Apply the planar inclusion
+in the previous proof to the positive endpoint. It gives
+\[
+ 2R_--R_+\ge3a|L_2|/|L_3|\ge4^{2/3}a .
+\]
+This is \eqref{eq:offset}. Both moments and the density acquire the
+same area factor on returning to the original coordinates. A
+nonunit functional requires the area density, which is chord
+length divided by the norm of its gradient.
+\end{proof}
+
+If $U$ is an upper bound for $24I_-$ and $V_0,W_0$ are nonnegative
+lower bounds for $3I_+$ and $16a^3w(a)$ respectively, a necessary
+polynomial test is
+\begin{equation}\label{eq:cubiccut}
+                    (U-V_0-W_0)^3\ge27UV_0W_0 .
+\end{equation}
+Indeed $x=U^{1/3}\ge y+z$ for $y=V_0^{1/3}$, $z=W_0^{1/3}$.
+The identity $x^3-y^3-z^3-3xyz=(x-y-z)(x^2+y^2+z^2+xy+xz-yz)$
+gives the claim without evaluating a cube root in the test.
+
+\subsection{A chord correction from two outer constraints}
+\label{sec:chord-bound}
+
+The ratio eight alone treats the two sides of a section independently.
+A known chord on the negative side forces width all the way to the
+centre and restricts the width on the positive side. We spell out the
+correction.
+
+Work first in normalized coordinates on a central plane. Let $l(t)$
+be the area density of a linear coordinate $t$, multiplied by a
+constant if necessary, with $l(t)\le1-t$ on its support.
+Suppose $l(-L)\ge w>0$, $L>0$, and that $J_-$ is a nonnegative lower
+bound for $\int_{t<-L}t^2 l(t)\,dt$. Write $A=l(0)>0$. Since $l$ is
+concave on its support,
+\begin{align}
+ 12\int_{-\infty}^0 t^2l(t)\,dt&\ge12J_-+L^3(A+3w),\label{eq:past}\\
+ 12\int_0^\infty t^2l(t)\,dt&\le
+ J(A)=12\int_0^1t^2\min\{1-t,(A+(A-w)t/L)_+\}\,dt .
+ \label{eq:future}
+\end{align}
+In the second line the continuation of the chord through $(-L,w)$
+and $(0,A)$ bounds the graph from above on the right. The positive
+part allows the continuation to cross zero.
+
+\begin{lemma}\label{lem:chord}
+Under these hypotheses,
+\begin{equation}\label{eq:chord}
+          132J_-+L^3(9-2L+35w)\le88 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:eight},
+$12J_-+3wL^3\le8J(A)-L^3A$. Set $A_0=w/(1+L)\le1$.
+If $A<A_0$, the continuing line vanishes at $d=AL/(w-A)<1$,
+and $J(A)=Ad^3\le A$. Feasibility forces $L^3<8$, hence
+$8J(A)-L^3A\le(8-L^3)A_0=8J(A_0)-L^3A_0$.
+
+We may now assume $A\ge A_0$. Put $s=L+A-w$, $v=1-A$.
+If $s>0$ the two upper lines intersect at $Lv/s\in[0,1]$.
+Integration gives $J(A)=1-L^3 v^4/s^3$. For $x\ge0$,
+\[
+ 88x^4+2\ge 4\bigl(88(2/3)^3\bigr)^{1/4}x\ge9x
+\]
+by arithmetic--geometric means. Taking $x=v/s$ yields
+$A+8v^4/s^3\ge1-2(1+L-w)/11$.
+If $s=0$, then $A=1$, $w=1+L$ and $J(A)=1$, with the same
+conclusion for the bound on $8J(A)-L^3A$. Insert this bound in the
+first inequality of the proof.
+\end{proof}
+
+Here are two normalizations of the lemma. They also describe which
+data on a continuous parameter box may safely be rounded.
+
+\paragraph{Two supporting inequalities.}
+Let $u,v$ be independent projected constraint normals in orthonormal
+coordinates in the central plane. Suppose $n=a u+b v$ is a unit
+vector with $a,b>0$. Put $D=|\det(u,v)|$, $S=a+b$. At level
+$n\cdot X=S t$ the two inequalities $u\cdot X,v\cdot X\le1$ give
+a segment of length $S(1-t)/(abD)$, by the change of coordinates
+to $(u\cdot X,v\cdot X)$. Use $l(t)=abD\,W(St)/S$ for the true
+chord width $W$. Suppose an inner polygon gives width $w_0>0$
+at $-\tau<0$ and squared moment $J_0$ beyond that level, both in
+the original $n$ coordinate. Substitute $L=\tau/S$,
+$w=abD w_0/S$, $J_-=abD J_0/S^4$ to obtain
+\begin{equation}\label{eq:physical-chord}
+ abD(132J_0+35\tau^3w_0)+9S\tau^3-2\tau^4\le88S^4 .
+\end{equation}
+If $u=(1,0)$, $v=\rho(c,s)$ with $s>0$ and $n=(x,y)$, then
+$a=x-yc/s$, $b=y/(\rho s)$, $abD=ay$ and
+$S=x+y(1/\rho-c)/s$. Lower bounds on $abD$ and $S$ on the left
+and an upper bound on $S$ on the right give a necessary test.
+
+\paragraph{Two poles and two points.}
+Let $a,a'\in Q$, $x,y\in P$, $0<c<1$, and set
+\begin{align*}
+ n&=(1-c)a+ca',&X&=-n\cdot x>0,&Y&=-n\cdot y>0,\\
+ L&=\min(X,Y), &M&=\max(X,Y),\\
+ V_0&=c(1-c)\big|(a\cdot x)(a'\cdot y)-(a\cdot y)(a'\cdot x)\big| .
+\end{align*}
+Apply Lemma~\ref{lem:radial} from each point of $P$ to get
+$-P/3\subseteq P$, hence $M\le3$.
+On the plane spanned by $x,y$ use coordinates $n\cdot Z$,
+$(a-a')\cdot Z$ and multiply widths by $c(1-c)$. The two constraints
+give $l(t)\le1-t$. For now take $V_0>0$, so the coordinates are
+independent. The triangle $[0,x,y]$ has width $w=V_0/M$ at level
+$-L$, and twelve times its negative second moment equals
+$V_0(X^2+XY+Y^2)$. Its part between $-L$ and zero contributes
+$3wL^3$ to this last quantity. Taking the remaining part for
+$12J_-$ and using the stronger bound on $8J(A)-L^3A$ obtained
+in the proof gives
+\begin{equation}\label{eq:four-points}
+ V_0(X^2+XY+Y^2)+L^3\left(1-\frac{2}{11}(1+L-V_0/M)\right)\le8 .
+\end{equation}
+Two consequences used in the computations are
+\begin{align}
+ 33V_0(X^2+XY+Y^2)+L^3(27-6L+2V_0)&\le264,\label{eq:33}\\
+ V_0(X^2+XY+Y^2)+L^3(40-9L+9V_0/M)/49&\le8.
+ \label{eq:49}
+\end{align}
+The first uses $M\le3$, the second $2/11<9/49$ and $w\le1+L$.
+If $V_0=0$ the same estimates hold directly for $L\le3$.
+The left side of \eqref{eq:33} increases in $X,Y,V_0$ on this
+range. In \eqref{eq:49} one may use a separate upper bound on $M$
+in the denominator and lower bounds elsewhere, since $L^3(40-9L)$
+is nondecreasing there. Both points can be interior points, as
+happens when an upper bound for polar support is used in a radial
+denominator.
+
+\subsection{Passing from rays to continuous sectors}\label{sec:sectors}
+
+An upper bound $U>0$ on $h_Q(u)$ gives an inner point $u/U$ of
+$P$, by \eqref{eq:bipolar}. The point $-u/(3U)$ is then also
+available. A lower bound $L>0$ gives the opposite containment on
+that ray. The difficulty with outer approximations is that a lower
+bound at each of two neighbouring rays need not extend linearly
+between them. Support is convex, in the wrong direction for that
+inference.
+
+Take successive rays $u,v$ in a central plane, spanning an angle
+strictly between zero and $\pi$, and put $d(t)=(1-t)u+tv$.
+We use the following rules throughout.
+\begin{enumerate}[label=(\roman*)]
+\item Bounds on the same scalar product $q_i\cdot d(t)$ interpolate
+linearly, as do bounds from any fixed point of $Q$. For example
+$-q_i/3\in Q$ by \eqref{eq:mass1}. The point may depend on the body
+but must be the same at the two endpoints.
+\item A lower bound in \eqref{eq:exception1}--\eqref{eq:exception3}
+also interpolates when the exceptional set, target index and
+inequality are fixed. Indeed the right side is concave in the
+individual upper bounds: a maximum, a positive part of a maximum,
+and a sum of largest entries are convex. Use the same label for
+each interpolated upper bound. The same reasoning applies to the
+mixed one-exception estimate. Equal numerical upper bounds never
+merge distinct labels.
+\item If different affine lower bounds are valid throughout the
+sector, take their pointwise maximum $g$. Check positivity at both
+ends of every affine piece. On that piece $d(t)/g(t)$ ranges over
+the segment between its endpoint values, by reweighting with the
+positive endpoint denominators. The triangles from zero to these
+segments cover the sector of $P$ and have disjoint interiors.
+An inner polygon is the convex hull of verified inner points.
+\end{enumerate}
+
+For transferring support between directions we use, among other
+tests, the following two-direction inequality. If $u,v$ are unit
+vectors, $su,tv\in Q$ with $s,t>0$, and $c=u\cdot v\ge0$, then
+\begin{equation}\label{eq:wedge}
+ 3(1-c^2)(s^2+stc)(t^2+stc)
+       \le128h_Q(-u)^2 h_Q(-v)^2 .
+\end{equation}
+For $c=1$ this is immediate. Otherwise in the plane of $u,v$ take
+$X=su\cdot Z$, $Y=tv\cdot Z$. The positive part for $X+Y$ lies
+in $X,Y\le1$, $X+Y\ge0$. Its squared moment in plane area is at
+most $4/(3st\sqrt{1-c^2})$. The opposite side contains the triangle
+with vertices $0,-u/h_Q(-u),-v/h_Q(-v)$. At its nonzero vertices
+the absolute values of $X+Y$ are
+$A=(s+tc)/h_Q(-u)$ and $B=(t+sc)/h_Q(-v)$.
+Its squared moment is
+$\sqrt{1-c^2}(A^2+AB+B^2)/(12h_Q(-u)h_Q(-v))$.
+Use $A^2+AB+B^2\ge3AB$ and \eqref{eq:eight} to obtain
+\eqref{eq:wedge}. One may decrease $s,t$ on the left. To extend a
+known lower support $L$ on a unit ray $u$ to a nearby unit ray
+$v$, the same supporting pole has norm at most one, so
+$h_Q(v)\ge L-|u-v|$. This uses a single witness over the angular
+range in question. Another useful lower bound on the radial function
+of $Q$ follows from $-Q/3\subseteq Q$, obtained by polarity from
+$-P/3\subseteq P$. For $p\in Q$ and $w=\alpha e+\beta p\ne0$, set
+$\tau=\max(\alpha,-3\alpha)+\max(\beta,-3\beta)$.
+Convexity gives $w\in\tau Q$, so the radial function in direction
+$w/|w|$ is at least $|w|/\tau$.
+
+\paragraph{Exact planar integration.}
+For a triangle with vertices $0,u,v$ put $\Delta=|\det(u,v)|$.
+Let a linear functional take values $x\ge y$ at the two nonzero
+vertices. The integral of its squared positive part is
+\begin{equation}\label{eq:triangle}
+ \frac{\Delta}{12}
+  \begin{cases}
+  0,&x\le0,\\
+  x^2+xy+y^2,&y\ge0,\\
+  x^3/(x-y),&x>0>y.
+  \end{cases}
+\end{equation}
+In the mixed case cut along the zero line and retain the positive
+triangle. More generally let $A\le B\le C$ be three affine levels
+on a triangle of area $\Delta/2$. The integral of the square,
+multiplied by twelve, is
+$\Delta(A^2+B^2+C^2+AB+AC+BC)$ by barycentric integration. For
+$B\le \tau<C$ the upper triangle has area density and twelvefold
+moment above $\tau$ given respectively by
+\[
+ w=\frac{\Delta(C-\tau)}{(C-A)(C-B)},\qquad
+ w(C-\tau)(C^2+2C\tau+3\tau^2).
+\]
+For $A<\tau<B$ subtract the analogous lower triangle, reversing signs
+of the levels and of the cut value. For translated moments first
+translate all levels and the cut. At a coincident boundary one may
+compute the one-sided areas directly, counting any shared edge only
+once for the density. Omitting a contribution to an inner width only
+weakens the test. Together these formulas implement
+\eqref{eq:eight}, \eqref{eq:cubiccut} and \eqref{eq:physical-chord}
+by rational operations on the bounding polygons.
+
+\subsection{The cost of prescribing intermediate directions}
+\label{sec:turncost}
+
+An endpoint bound by itself lets a path use its best intermediate
+directions separately for each query. Suppose instead that we know
+one predecessor lies in a specified plane. How much is lost if
+the best path to the desired endpoint misses that plane? The next
+lemma gives a quadratic lower bound for the loss. It also permits
+several paths to use the same predecessor.
+
+We first establish the tangent inequality used in the proof.
+For $m\ge2$ the function $C_m$ is concave on $[-1,1]$.
+Indeed for $\phi=\arccos(x)/m$ in $(0,\pi/m)$,
+\begin{equation}\label{eq:tangent-C}
+ C_m'(x)=\frac{\cos^{m-1}\phi\sin\phi}{\sin(m\phi)}
+ =\frac1m\prod_{a=1}^{m-1}
+ \frac{\cos\phi\,(1-\cos(a\pi/m))}{\cos\phi-\cos(a\pi/m)} .
+\end{equation}
+Factor the polynomial $\sin(m\phi)/\sin\phi$ in $\cos\phi$,
+using its value at $\phi=0$ by continuity. Pair the roots $r,-r$.
+The variable part of each paired factor is
+$(1-r^2/\cos^2\phi)^{-1}$, nondecreasing in $\phi$. A zero root
+contributes a constant. This proves concavity, including the
+endpoints by continuity. For a one-step segment used below the
+scalar product is positive, so the function needed there is simply
+the identity.
+
+\begin{lemma}[Intermediate directions]\label{lem:turncost}
+Consider a comparison chain $q_0,\ldots,q_{j-1}$ of nonzero vectors,
+$j\ge2$, followed by projection on a vector $Y$ with
+$q_{j-1}\cdot Y>0$. Choose integers
+$0=t_0<t_1<\cdots<t_p=j$ and write $m_i=t_i-t_{i-1}$.
+Let $n_i$ be the unit direction at step $t_i$, with
+$n_p=Y/|Y|$. Fix $0<\theta<\pi/j$ and put
+\[
+ h=\tan\theta,\quad c_m=\cos(m\theta),\quad
+ d_m=h/\sin(m\theta),\quad
+ T=\frac{q_{j-1}\cdot Y}{|q_0|\,|Y|\cos^j\theta}.
+\]
+For the interior steps define
+\[
+ X_i=\frac{\sin((j-t_i)\theta)n_0+\sin(t_i\theta)n_p}{\sin(j\theta)},
+ \qquad W_i=n_i-X_i .
+\]
+Let $H$ be the symmetric tridiagonal matrix of order $p-1$ with
+\[
+ H_{ii}=d_{m_i}c_{m_i}+d_{m_{i+1}}c_{m_{i+1}},\qquad
+ H_{i,i+1}=-d_{m_{i+1}} .
+\]
+Then $H$ is positive definite and
+\begin{align}
+ p(T^{1/p}-1)&\le d_j(n_0\cdot n_p-c_j)
+                  -\tfrac12\langle W,HW\rangle ,\label{eq:turn1}\\
+ T^{-1}&\ge1-d_j(n_0\cdot n_p-c_j)
+                  +\tfrac12\langle W,HW\rangle .\label{eq:turn2}
+\end{align}
+The quadratic form sums over the three spatial components. For
+$p=1$ the correction is zero.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:cos} on each segment, with the final direction
+of the segment as the projection direction. On a segment ending
+at an intermediate pole the final comparison bounds its norm
+by that projection. Divide by $\cos^{m_i}\theta$ and bound
+$C_{m_i}$ by its tangent at $c_{m_i}$. This gives
+\[
+ T\le\prod_{i=1}^p\bigl(1+d_{m_i}(n_{i-1}\cdot n_i-c_{m_i})\bigr).
+\]
+The factors are positive. By the arithmetic--geometric mean,
+$p(T^{1/p}-1)\le E(n)$, where
+\[
+ E(z)=\sum_i d_{m_i}
+  \left[z_{i-1}\cdot z_i-\frac{c_{m_i}}2
+                         (|z_{i-1}|^2+|z_i|^2)\right].
+\]
+With endpoints fixed the Hessian in each coordinate is $-H$.
+The leading minors follow by the tridiagonal recurrence and
+the sine addition formula:
+\[
+ \det H_{[1,r]}=h^r
+      \frac{\sin(t_{r+1}\theta)}
+           {\prod_{\nu=1}^{r+1}\sin(m_\nu\theta)}>0 .
+\]
+Extend $X$ by $X_0=n_0,X_p=n_p$. Sine addition also gives
+$d_{m_i}X_{i-1}+d_{m_{i+1}}X_{i+1}=H_{ii}X_i$, so $X$ is
+stationary. Summing by the two endpoints leaves
+\begin{align*}
+ E(X)&=\tfrac12 d_{m_1}n_0\cdot(X_1-c_{m_1}n_0)
+       +\tfrac12 d_{m_p}n_p\cdot(X_{p-1}-c_{m_p}n_p)\\
+     &=d_j(n_0\cdot n_p-c_j).
+\end{align*}
+Expanding $E(n)$ about $X$ proves \eqref{eq:turn1}.
+Apply $x^{-p}\ge1-p(x-1)$ at $x=T^{1/p}$ for \eqref{eq:turn2}.
+\end{proof}
+
+The stationary vectors $X_i$ need not be unit vectors. This is useful
+because there is no spherical optimization left in the following
+consequences. If $V_i\cdot n_i=0$ at specified steps, let
+$z_i=\lambda_i V_i$ there and $z_i=0$ elsewhere. Completing a square
+gives
+\begin{equation}\label{eq:turn-dual}
+ \tfrac12\langle W,HW\rangle
+ \ \ge\ \sum_i z_i\cdot X_i
+       -\tfrac12\sum_{i,l}(H^{-1})_{il}\,z_i\cdot z_l .
+\end{equation}
+The right side is jointly concave in the $z_i$. Thus if
+$V_i=J+v_i K$ and each multiplier is fixed across a box of slopes
+$v_i$, the multilinear interpolation of the corner values is a
+lower bound. A test with one such direction is used in
+Appendix~\ref{app:arms}.
+
+For a further illustration, suppose two paths have one specified
+intermediate pole in common. Each has just one interior step in
+the partition of Lemma~\ref{lem:turncost}. Write the scalar
+matrices as $H_1,H_2$, and the two stationary vectors as $X_1,X_2$.
+For the same actual unit direction $n$ and positive weights $a,b$,
+\[
+ \frac{aH_1}2|n-X_1|^2+\frac{bH_2}2|n-X_2|^2
+    \ \ge\ \frac{abH_1H_2}{2(aH_1+bH_2)}|X_1-X_2|^2 .
+\]
+This follows by minimizing the left side over all $n\in\R^3$.
+The bound can be positive even with no plane constraint. It
+measures the incompatibility of the two preferred directions
+at the common pole. For several common poles one similarly sums
+the positive definite forms after identifying their common
+variables. Only the explicitly stated individual tests are
+needed in our count.
+
+
+\section{Coupling the two sides of a central section}\label{sec:volume}
+
+The equalities in \eqref{eq:mass0}--\eqref{eq:mass2} control how the
+facets share the volume. For the two long paths of
+Table~\ref{tab:arms} we need finer information. In a given central
+plane we can estimate the width of the section quite well. We have
+much less information about the slopes of the facets out of this
+plane. The objective is to eliminate these slopes while still using
+both components of the projected centroid equation \eqref{eq:project}.
+
+There are two different pairs to keep track of. A chord in the
+$y$ direction has \emph{two ends}, given by two families of facet
+inequalities. There are also \emph{two sides} of the central plane,
+$z>0$ and $z<0$. A row at either end may be important on one side
+and dispensable in a particular estimate on the other. Its contribution
+to a different estimate can still be essential. We will specify the
+permitted deletion in each instance.
+
+\subsection{The inequality to be proved}\label{sec:statement-coupled}
+
+Use linear coordinates $(x,y,z)$ as in Section~\ref{sec:ball} and put
+\begin{equation}\label{eq:MN}
+ M=12\int_0^\infty t^2W(t,0)\,dt,\qquad
+ N=12\int_0^\infty t^2W(-t,0)\,dt,\qquad A=(N/M)^{1/3}.
+\end{equation}
+These quantities are positive and $A\le2$ by Lemma~\ref{lem:eight}.
+The two scalar functions in the test are
+\begin{equation}\label{eq:FG}
+ F(u,v)=3+2u^{-1/3}-v^{2/3},\qquad
+ G(a)=\frac3{16}(2-a)_+^2(1+3/a^2+2/a^3)^2 .
+\end{equation}
+
+\begin{theorem}[Two-sided section test]\label{thm:coupling}
+For a three-dimensional polytope $P$ of volume centroid zero, suppose
+initially that no facet is parallel to the $y$ direction.
+There is a simultaneous assignment of the rows of both ends to the
+two signs $\sigma=+,-$ described in Section~\ref{sec:assignment}.
+For this assignment choose
+\begin{itemize}
+\item $m\ge M$ and $0<b\le N$, using all constraints for the lower
+bound on $N$,
+\item $0<n_\sigma\le N_\sigma$ for the relaxed negative-axis integral
+in \eqref{eq:relax-axis},
+\item $0\le l_\sigma\le (L_1+L_2)_+$ for a trial on side $\sigma$
+as in \eqref{eq:trial}.
+\end{itemize}
+Then, for every such choice,
+\begin{equation}\label{eq:score}
+ \boxed{\displaystyle
+ \sum_{\sigma\in\{+,-\}}
+ F\left(\frac{n_\sigma}{m},\frac{l_\sigma}{m}\right)
+          +G\left((b/m)^{1/3}\right)\ge0 .}
+\end{equation}
+\end{theorem}
+
+The theorem makes no assumption about a tree or a facet count.
+The term $G$ occurs \emph{once}. It tends quadratically to zero
+as $A$ approaches two when the actual values $N,M$ are used.
+To apply the theorem we need upper bounds on its left side, strictly
+negative for \emph{all} possible assignments. The signs of the
+three kinds of estimates in the statement are worth noting.
+Making $m$ larger or any of $b,n_\sigma,l_\sigma$ smaller can only
+increase the left side.
+
+\subsection{A planar body with two centering equations}\label{sec:planar}
+
+Write the facet inequalities in these coordinates as
+$u_jx+b_jy+c_jz\le1$. For now $b_j\ne0$. Use two sets of rows,
+$\mathcal I_1=\{j:b_j>0\}$ and $\mathcal I_2=\{j:b_j<0\}$. In this
+section use the local notation
+\[
+ H_j=1/|b_j|,\qquad d_j=u_j/|b_j|,\qquad s_j=c_j/|b_j| .
+\]
+Then the chord length is
+\begin{equation}\label{eq:width}
+ W(x,z)=\left(\sum_{i=1}^2\min_{j\in\mathcal I_i}
+                (H_j-d_j x-s_j z)\right)_+ .
+\end{equation}
+The sum is taken \emph{before} the positive part. For example a
+vertical chord lying entirely above zero has a negative contribution
+from its lower end.
+
+For $v=(v_x,v_z)\ne0$ define
+\[
+ \mathcal J(v)=12\int_0^\infty t^2W(tv)\,dt,\qquad
+ L=\{0\}\cup\{v\ne0:\mathcal J(v)\ge M\}.
+\]
+This is a homothetic copy of the body $L_3$ of
+Lemma~\ref{lem:ball} with the translation there set to zero.
+In the normalization now used, partition $[0,1]$ into finitely many
+intervals and on each choose one row from each end. Denote the sums
+of their coefficients on that interval by $H,d,s$. Set
+\[
+ C=\sum H\Delta r^3,\qquad
+ D(v)=\sum(dv_x+sv_z)\Delta r^4 .
+\]
+By the proof of \eqref{eq:ball-gauge},
+\begin{equation}\label{eq:row-support}
+ D(v)\le C^{4/3}\mathcal J(v)^{-1/3},\qquad
+ L=\bigcap\{v:D(v)\le C^{4/3}M^{-1/3}\},
+\end{equation}
+where the intersection is over all choices and partitions. In fact
+the corresponding bound before maximization is
+$4CT^3-3D(v)T^4$, with maximum $C^4/D(v)^3$ when $D(v)>0$.
+The active rows give equality. The first estimate also holds after
+deleting rows and using the resulting width, provided both ends are
+represented and the selected rows are retained. If the enlarged
+integral is infinite, then $D(v)\le0$ for any such selection:
+a positive $D(v)$ would force some selected pair to decrease along
+the ray and hence bound its length.
+
+For every cone $\mathcal C$ in the $(x,z)$ plane, polar integration
+gives the vector identity
+\begin{equation}\label{eq:conemoment}
+ \int_{\mathcal C}v W(v)\,dv=\frac M4\int_{\mathcal C\cap L}v\,dv .
+\end{equation}
+Indeed the radius of $L$ in unit direction $v$ cubed is
+$\mathcal J(v)/M$. Thus $L$ has centroid zero. Its intersection
+with the $x$-axis is $[-A,1]$. Choose a supporting line at $(1,0)$.
+Since zero is interior, that line has equation $x+\lambda z=1$.
+Take $x+\lambda z$ as the new first coordinate, keeping $z$ and $y$.
+This shear leaves $M,N,H_j,d_j$ unchanged and replaces $s_j$ by
+$s_j-\lambda d_j$. We henceforth use the new coefficients. The
+construction of $L$ commutes with this map by the definition of
+$\mathcal J$. In the new coordinates $L\subseteq\{x\le1\}$.
+
+Write $[-Z_-,Z_+]$ for the vertical chord of $L$ at $x=0$. On each
+side put $u=\sigma z/Z_\sigma$ and write $K_\sigma$ for the
+corresponding image of $L\cap\{\sigma z\ge0\}$. Thus each $K_\sigma$
+contains $(-A,0),(1,0),(0,1)$, and its positive horizontal part is
+over $0\le x\le1$. The negative part can extend to $x<-A$.
+Define, with respect to $dx\,du$,
+\begin{equation}\label{eq:pq}
+ p_\sigma=6\int_{K_\sigma}x_+,\quad
+ q_\sigma=6\int_{K_\sigma}(-x)_+,\quad
+ S_\sigma=p_\sigma-q_\sigma,\quad V_\sigma=24\int_{K_\sigma}u .
+\end{equation}
+The $q_\sigma$ in this section are real numbers. The two centroid
+equations become
+\begin{equation}\label{eq:twoequations}
+ Z_+S_++Z_-S_-=0,\qquad Z_+^2V_+=Z_-^2V_- .
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/section.pdf}
+\caption{Normalization of a centred planar body $L$ after the supporting
+line at $(1,0)$ is made vertical. Each half is rescaled by its own
+vertical intercept. The part to the left of $-A$ remains in the
+moment estimate even though its lower endpoint is above the axis.}
+\label{fig:section}
+\end{figure}
+
+\subsection{Assigning rows and bounding the positive moment}
+\label{sec:assignment}
+
+At end $i$ choose a reference row $j_i$ minimizing $H_j$ and write
+$H_i^*=H_{j_i}$. Retain it on both sides. Assign every other row at
+that end to one sign for which
+\begin{equation}\label{eq:whichside}
+                         \sigma(s_j-s_{j_i})\ge0.
+\end{equation}
+In case of equality choose either sign. On the unassigned side the
+row is no smaller than the reference row along the vertical ray
+$x=0$. It may be removed there. On each side let
+$\mathcal I_{i,\sigma}$ contain the reference and all assigned rows,
+with any further rows optionally retained. Define
+\begin{equation}\label{eq:relax-axis}
+ N_\sigma=12\int_0^\infty t^2
+ \left(\sum_{i=1}^2\min_{j\in\mathcal I_{i,\sigma}}
+                     (H_j+d_j t)\right)_+\,dt .
+\end{equation}
+Here $N_\sigma$ may exceed $N$ or be infinite. The reason for this
+relaxation is the following support estimate.
+
+\begin{lemma}\label{lem:pos}
+For the true assignment, $p_\sigma\le3+2(M/N_\sigma)^{1/3}$,
+where an infinite denominator gives zero in the ratio.
+\end{lemma}
+\begin{proof}
+Use the active partition of the vertical ray in direction $(0,\sigma)$
+in \eqref{eq:row-support}. The selection can be made entirely among
+the retained rows by \eqref{eq:whichside}. It gives equality at
+$(0,\sigma Z_\sigma)$. Its supporting line on $K_\sigma$ implies
+\[
+ u\le1+x M^{1/3} D(-1,0)/C^{4/3}
+     \le1+x(M/N_\sigma)^{1/3}\qquad (x\ge0),
+\]
+by applying the first inequality of \eqref{eq:row-support} to the
+same rows on the negative horizontal axis in the enlarged system.
+Integrate against $6x$ on $[0,1]$.
+\end{proof}
+
+A lower bound on \eqref{eq:relax-axis} may integrate the signed sum
+of the two minima on a common interval and omit the rest. For the
+correction in \eqref{eq:score} the lower bound $b$ concerns $N$
+with \emph{all} rows. These two lower bounds are not interchangeable.
+
+\subsection{The negative moment by transporting the two ends}
+\label{sec:transport}
+
+Fix one sign $\sigma$. In the following notation $t,z\ge0$.
+Keep both full sets of rows and write
+\[
+ P_i(t,z)=\min_{j\in\mathcal I_i}(H_j+d_j t-\sigma s_j z),
+ \qquad \psi_i(z)=P_i(0,z).
+\]
+Let $B>0$ be the end of the positive interval of $W(0,\sigma z)$.
+Then $\psi_1(B)+\psi_2(B)=0$. This $B$ is in the physical projection
+of $P$. It need not equal $Z_\sigma$ on the auxiliary body $L$.
+For $0<y<1$ define, almost everywhere,
+\[
+ h_i(y)=\psi_i(By)-By\psi_i'(By),\qquad C_i=3\int_0^1 y^2 h_i(y)\,dy.
+\]
+The variable $y$ here is a dimensionless fraction of $B$. Each
+$h_i$ is a nondecreasing step function: it is the intercept of the
+active row, and the slopes of the lower envelope are nonincreasing.
+Integration by parts, with the two terminal values cancelling, gives
+\begin{equation}\label{eq:BCM}
+        B^3(C_1+C_2)=12\int_0^B z^2 W(0,\sigma z)\,dz=MZ_\sigma^3 .
+\end{equation}
+On the negative horizontal quadrant \eqref{eq:conemoment} gives
+\begin{equation}\label{eq:iq}
+        I=24\int_{t,z\ge0}tW(-t,\sigma z)\,dt\,dz=M Z_\sigma q_\sigma .
+\end{equation}
+We seek a lower bound on $q_\sigma$ independent of $B,Z_\sigma$
+and the vertical slopes.
+
+\paragraph{Trial domain and ordering.}
+Choose a common bounded domain
+$\Omega=\{(t,\ell):t\ge0,\ 0\le\ell\le r(t)\}$ with $0\le r(t)\le1$,
+using the measure $d\mu=24t\ell\,dt\,d\ell$ and total mass $R>0$.
+All domains used below have piecewise smooth boundaries.
+At each end separately partition $\Omega$ into finitely many cells
+of positive mass and put them in an order. Initially require that
+along almost every fixed-$t$ fibre this order is nondecreasing with
+$\ell$. If a cell takes the cumulative mass from $R_0$ to $R_1$,
+assign it the value
+\begin{equation}\label{eq:rankvalue}
+ y_i(t,\ell)=\frac1{R_1-R_0}\int_{R_0}^{R_1}\sqrt{p/R}\,dp .
+\end{equation}
+Along a fibre complete the graph by including its upward jumps
+and the last jump to 1 at $r(t)$. Denote the resulting path by
+$\Gamma_i(t)$. The variable $\ell y$ travels monotonically from
+zero to $r(t)$. The two paths can differ, but their endpoints in
+this variable must agree.
+
+\paragraph{Trial integrands.}
+For every path take a measurable, integrable lower bound $f_i$ such that
+\begin{equation}\label{eq:fi}
+ P_i(t,B\ell y)\ \ge\ f_i(t,\ell,y)+\ell\psi_i(By).
+\end{equation}
+A basic choice is the minimum over all rows at end $i$ of
+\[
+                    (1-\ell)H_j+d_jt .
+\]
+Indeed $\psi_i(By)\le H_j-\sigma s_jBy$. For a row unassigned
+to this sign one may instead use
+\begin{equation}\label{eq:unassigned}
+ (1-\ell)H_j+d_jt+\ell(H_j-H_i^*)+B|s_j-s_{j_i}|\ell y ,
+\end{equation}
+by using the reference row to bound $\psi_i$. The last term may
+be dropped. In particular a certified lower bound on the intercept
+difference is useful even without any bound on a vertical slope.
+Except where another inequality dominates it, an unassigned row
+still participates in this minimum.
+
+If a row is known to be active on the \emph{opposite} vertical ray
+at some distance $0<z\le B_{\rm opp}$ within the actual projection
+in the sheared coordinates, where $B_{\rm opp}$ is the projected
+ray length, then $B_{\rm opp}|s_j-s_{j_i}|\ge H_j-H_i^*$. Since $-P/3\subseteq P$ also holds
+after projection, $B/B_{\rm opp}\ge1/3$. In that case the last term
+in \eqref{eq:unassigned} may be bounded below by
+$\ell y(H_j-H_i^*)/3$. The extra estimate requires the activity
+hypothesis. A row which never becomes active cannot be assumed
+to have this extra separation.
+
+Define the two signed integrals
+\begin{equation}\label{eq:trial}
+ L_i=\frac{3\sqrt R}{2}\int_0^\infty24t
+          \int_{\Gamma_i(t)} f_i(t,\ell,y)\,d(\ell y)\,dt .
+\end{equation}
+
+\begin{lemma}\label{lem:transport}
+For each such trial the true negative horizontal moment satisfies
+\begin{equation}\label{eq:negq}
+                   q_\sigma\ge\bigl((L_1+L_2)_+/M\bigr)^{2/3}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Restrict the nonnegative integral $I$ in \eqref{eq:iq} to
+$0\le z\le Br(t)$ and replace $W$ there by its signed lower
+bound $P_1+P_2$. In the two integrals separately use
+$z=B\ell y$ along their paths. By \eqref{eq:fi} the contributions
+of the $f_i$ to $I/B$ are at least $2(L_1+L_2)/(3\sqrt R)$.
+
+The remaining contribution can be evaluated even though the order
+of the active vertical rows is unknown. Along each path
+\begin{align}
+ \int_{\Gamma_i(t)}\ell\psi_i(By)\,d(\ell y)
+ &=\frac12 r(t)^2\psi_i(B)
+    +\int_0^{r(t)}\ell\int_{y_i(t,\ell)}^1 h_i(v)\,dv\,d\ell .
+ \label{eq:pathparts}
+\end{align}
+Indeed, the differential on the left equals
+$\tfrac12d(\ell^2 y\psi_i(By))+\tfrac12\ell^2 h_i(y)\,dy$.
+Integrate, and write $\ell^2/2=\int_0^\ell u\,du$ in the second
+term. Interchanging integrals along the monotone path gives the
+stated expression, including all jumps.
+
+The first terms in \eqref{eq:pathparts} cancel at each $t$.
+For the others, the function $a\mapsto\int_a^1h_i(v)\,dv$ is
+concave. Jensen's inequality on each mass interval of
+\eqref{eq:rankvalue} and Fubini give
+\[
+ \int_\Omega\int_{y_i(t,\ell)}^1h_i(v)\,dv\,d\mu
+ \ \ge\ \int_0^R\int_{\sqrt{p/R}}^1h_i(v)\,dv\,dp
+   =R\int_0^1v^2h_i(v)\,dv=RC_i/3.
+\]
+It follows that
+\[
+ \frac I B\ge
+       \frac{2(L_1+L_2)}{3\sqrt R}+\frac{R(C_1+C_2)}3 .
+\]
+For $L_1+L_2>0$ the weighted arithmetic--geometric mean gives the
+lower bound $(L_1+L_2)^{2/3}(C_1+C_2)^{1/3}$. Substitute
+\eqref{eq:BCM} and \eqref{eq:iq}. When the sum is nonpositive
+use $I\ge0$. The two signs of the individual $L_i$ are unrestricted.
+\end{proof}
+
+\paragraph{A form suitable for tabulation.}
+If $f_i$ is independent of $y$ and is the minimum of finitely many
+affine rows in $(t,\ell)$, fibrewise integration by parts gives
+\begin{align}
+ L_i={}&\frac{3\sqrt R}2
+       \int_0^\infty24t\, r(t)f_i(t,r(t))\,dt
+       +\int_\Omega w_i(-\partial_\ell f_i)\,d\mu ,
+       \label{eq:trial-parts}\\
+ w_i={}&\frac{3\sqrt R}2\,y_i(t,\ell)
+       =\frac{R_1^{3/2}-R_0^{3/2}}{R_1-R_0} \quad\text{on a cell}.\notag
+\end{align}
+The terminal term has its actual sign. The following extension
+justifies using a convenient order of the cells in this formula.
+
+\begin{lemma}[Ordering]\label{lem:ordering}
+For a minimum of affine rows as above, the quantity on the right
+of \eqref{eq:trial-parts} calculated in any fixed cell order may
+be substituted for $L_i$ in the lower bound \eqref{eq:negq}.
+\end{lemma}
+\begin{proof}
+Regard the rank $p$ of a point in a cell as uniformly distributed on
+the mass interval of the cell. Its average weight $3\sqrt p/2$ is
+$w_i$, and the total rank measure is Lebesgue measure on $[0,R]$.
+The function $b_i=-\partial_\ell f_i$ takes finitely many values and
+is nondecreasing on almost every fibre. Sorting by increasing $b_i$
+maximizes the weighted integral. To see this, write $b_i$ as a
+constant plus nonnegative multiples of indicators of its upper
+level sets. For each set of given mass the integral of the increasing
+weight is largest on the rightmost rank interval of that mass.
+Group equal values into one cell. This sorted order satisfies the
+monotonicity required in Lemma~\ref{lem:transport}; the terminal
+term is unchanged. The original fixed-order value is thus no larger
+than a permissible trial value.
+\end{proof}
+
+For monotone paths the measure in \eqref{eq:trial} is nonnegative,
+so a pointwise lower estimate for the integrand is safe. In an
+arbitrary order, \eqref{eq:trial-parts} is instead a single linear
+functional of the rows' lower envelope with signed terms. Any
+rounding in its evaluation must respect the signs of the coefficients.
+
+\subsection{The price of unequal heights}\label{sec:correction}
+
+If $Z_+=Z_-$, then $S_++S_-=0$ by \eqref{eq:twoequations}.
+One might hope to use this identity without the equality of heights.
+The following estimate quantifies how far one can go. Here we need
+the \emph{second} equation in \eqref{eq:twoequations} as well.
+
+\begin{lemma}\label{lem:heightcost}
+In the normalization of Figure~\ref{fig:section},
+\begin{equation}\label{eq:heightcost}
+                            S_++S_-\ge-G(A).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We work first on one side, omitting $\sigma$. Put
+\[
+ P_*=3+2/A,\qquad B_0=P_*^2+3+4A,\qquad C_0=A^4+3+4A .
+\]
+We will use the following separate estimates:
+\begin{equation}\label{eq:VC}
+ \begin{aligned}
+  V-S^2&\ge C_0+2A^2S &&(S\ge0),\\
+  V-S^2&\le B_0 &&(S\le0).
+ \end{aligned}
+\end{equation}
+To see why the square occurs, observe that the first equation of
+\eqref{eq:twoequations} gives $Z_+^2 S_+^2=Z_-^2 S_-^2$.
+Subtracting these equal quantities from the second equation
+replaces both vertical moments by $V-S^2$.
+
+\paragraph{A one-dimensional inequality.}
+For a nonnegative concave function $f$ on $[0,1]$ with $f(0)=1$,
+put $d=6\int_0^1 t f(t)\,dt$. Then
+\begin{equation}\label{eq:d2}
+                   12\int_0^1 f(t)^2\,dt\ge d^2+3.
+\end{equation}
+Indeed, $g(t)=f(t)-1-(d-3)t/2$ has $\int_0^1 tg(t)\,dt=0$.
+Since $g(t)/t$ is nonincreasing, its positive values precede
+its negative ones. Thus $\int_0^1 g(t)\,dt\ge0$, as is seen
+by multiplying $g$ by the distance to a sign change with sign
+positive to the left. The linear function $1+(d-3)t/2$ gives
+equality in \eqref{eq:d2}, and both the cross term and the
+squared remainder in the expansion are nonnegative.
+
+\paragraph{Lower bound.}
+For $0\le x\le1$ the vertical chord of $K$ runs from $0$ to the
+graph of a nonnegative concave function with value 1 at zero.
+Hence its contribution $V^{\rm R}$ to $V$ is at least $p^2+3$.
+For $x=-t\le0$ let the chord have length $w(t)$, $0\le t\le T$.
+Here $T\ge A$ and $w(0)=1$. This length is concave by convexity
+of $K$. Its lower endpoint may be positive for $t>A$. Moving the
+chord down to the axis can only decrease its vertical moment.
+Apply \eqref{eq:d2} to $w(T\,\cdot)$ to obtain
+\[
+ V^{\rm L}\ge12\int_0^T w(t)^2\,dt
+       \ge q^2/T^3+3T\ge4\sqrt q .
+\]
+On $[0,A]$ we have $w(t)\ge1-t/A$, whence $q\ge A^2$.
+For $S\ge0$ this proves
+\[
+ V-S^2\ge(q+S)^2+3+4\sqrt q-S^2\ge C_0+2A^2S.
+\]
+
+\paragraph{Upper bound.}
+Support $K$ from above at $(0,1)$ by $u\le1+dx$ and put
+$k=1/A-d\ge0$. The nonnegativity of $1+dx$ on $[0,1]$
+gives
+\[
+ p\le P_*-2k,\qquad V^{\rm R}\le(P_*-2k)^2+3 .
+\]
+On $0\le t\le A$ write $w(t)=1-t/A+h(t)$, where
+$0\le h(t)\le kt$. The lower endpoint is zero there, so the
+contribution to $V^{\rm L}$ is at most
+\[
+ 4A+4kA^2+12k\int_0^A t h(t)\,dt .
+\]
+Indeed in the cross term use $h(t)\le kt$ and in the square use
+$h(t)^2\le kth(t)$. For $A<t\le T$ every point of the chord
+satisfies $u\le1-t/A+kt\le kt$. Thus this part contributes at
+most $24k\int_A^T tw(t)\,dt$. Since
+\[
+ q-A^2=6\int_0^A t h(t)\,dt+6\int_A^T t w(t)\,dt,
+\]
+we get
+\[
+ V\le B_0+4k(k-P_*+q)\le B_0+4k(-S-k)\le B_0+(-S)_+^2 .
+\]
+This proves \eqref{eq:VC} including the part beyond the intercept.
+
+\paragraph{Elimination of the two heights.}
+If both horizontal moments $S_\sigma$ vanish, we are done.
+Otherwise write $S_h=t>0>S_l$ for the two moments, interchanging
+the sides if necessary. Subtracting as above and using \eqref{eq:VC}
+gives $Z_h^2(C_0+2A^2t)\le Z_l^2 B_0$. Consequently
+\[
+ -S_l-t=t(Z_h/Z_l-1)
+    \le t\left(\sqrt{\frac{B_0}{C_0+2A^2t}}-1\right)
+    \le\frac{(B_0-C_0)^2}{16 A^2 C_0}.
+\]
+For the last step a nonpositive parenthesis needs no estimate.
+Otherwise use $\sqrt u-1\le(u-1)/2$, decrease the denominator
+to $2C_0$, and maximize the quadratic $t(B_0-C_0-2A^2t)$.
+Finally
+\[
+ B_0-C_0=\frac{(2-A)(A+1)^2(A^3+3A+2)}{A^2},\qquad
+ 3C_0-(A+1)^4=2(A-2)^2(A+1)^2 .
+\]
+Substitution gives \eqref{eq:heightcost}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coupling}]
+Make the choice \eqref{eq:whichside} once for both signs.
+Lemmas~\ref{lem:pos} and~\ref{lem:transport} give
+$S_\sigma\le F(n_\sigma/m,l_\sigma/m)$, since $m\ge M$.
+Use Lemma~\ref{lem:heightcost} and
+$G((b/m)^{1/3})\ge G(A)$. This proves \eqref{eq:score}.
+\end{proof}
+
+\subsection{From endpoint data to a continuous range}\label{sec:interpolate}
+
+Most bounds in Appendix~\ref{app:arms} are obtained by interpolation.
+We give the precise rule here. A record consists of the six numbers
+\[
+                       (m,b,n_+,n_-,l_+,l_-).
+\]
+Call the expression on the left of \eqref{eq:score} its score.
+Each of the last five entries is divided by the \emph{same} $m$.
+
+\begin{lemma}[Interpolation of records]\label{lem:records}
+Fix an assignment and a trial for each sign. Suppose the bounds in
+Theorem~\ref{thm:coupling} hold with the entries of a record that is
+a convex combination of finitely many records with coefficients
+$\alpha_j$. It suffices for the bounds to hold in the safe direction,
+so that the combined first entry overestimates $M$ and the remaining
+entries underestimate their respective quantities.
+If every component record has $m,b,n_\pm>0$, $l_\pm\ge0$, and strictly
+negative score, this assignment is impossible.
+\end{lemma}
+\begin{proof}
+The score as a function of its five ratios is convex and nonincreasing
+in each argument. Indeed $-v^{2/3}$ is convex on $v\ge0$.
+In $G$ the product of two nonnegative nonincreasing convex factors
+is again convex and nonincreasing, by expanding the convexity
+inequality for the product. Composition with the increasing concave
+cube root preserves these properties. For any numerator $a$ the ratio
+after combination is
+\[
+ \frac{\sum_j\alpha_j a_j}{\sum_j\alpha_jm_j}
+   =\sum_j\frac{\alpha_jm_j}{\sum_i\alpha_i m_i}\,\frac{a_j}{m_j}.
+\]
+Use Jensen's inequality with the weights on the right for all five
+ratios simultaneously. The combined score is negative, contrary to
+\eqref{eq:score}.
+\end{proof}
+
+The same proof works for sums of records with nonnegative coefficients
+since a common scaling does not affect the ratios. In particular one
+can split a record between two branches. The split may transfer
+amounts of any entry from one branch to the other if the transfers
+cancel and the resulting branch records meet the sign conditions of
+Lemma~\ref{lem:records}. More generally a positive weighted sum of
+the two scores can be bounded directly. The weights in that case
+must include the first entries.
+
+Here are three details of the applications.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item \emph{Signed bounds.}
+At a fixed $(t,\ell)$, a lower bound on each row by an interpolant
+gives a lower bound on the minimum by the interpolated minima.
+Integration with a nonnegative measure preserves this direction.
+On a trial the two ends have a common domain. They may be ordered
+differently. Interpolate the \emph{signed sum} of their contributions
+and only then take its positive part. In particular nonnegative sums
+at the corners suffice even if one end contributes a negative number.
+Clipping a negative corner to zero before interpolation can raise
+the interpolant and is not allowed. If using Lemma~\ref{lem:ordering}
+for a nonmonotone order, one needs a bound on the entire functional,
+or may use a common monotone path that dominates the claimed
+interpolant. The corner tests must certify the same trial across the
+interpolation region.
+\item \emph{When a row may be omitted.}
+Suppose an intercept satisfies $H_j\ge h$ and $H_j-H_i^*\ge\Delta$,
+where the bounds are interpolated on a box and the corner values of
+$\Delta$ are nonnegative. If at least one corner with positive weight
+has $\Delta>0$, the row cannot be the reference at the actual point.
+For its unassigned sign we may omit it from the axis bound at those
+corners with positive difference. Keeping it at the other corners
+can only lower the interpolated minimum. If all corners with positive
+weight have zero difference, both axis systems can keep the row.
+A bound on a difference obtained by interpolation with some negative
+corner values cannot simply have those values set to zero.
+In the mixed integral the unassigned row still gives
+$(1-\ell)h+d_jt+\ell\Delta$, and the all-row correction still
+requires it. If a specified row is known to be a nonreference,
+one may interchange the two signs \emph{globally} to prescribe its
+assignment. Independent sign changes at the two ends would be invalid.
+\item \emph{Cutoffs.}
+Write $v=-d_j$. If $v\ge v_0$ and $H_j\ge I_0+A_0(v-v_0)$ then
+$H_j-vt\ge I_0-v_0t$ for $t\le A_0$. For an assigned row the mixed
+bound becomes $(1-\ell)I_0-v_0t$ only for $t\le A_0(1-\ell)$.
+For the unassigned sign an independent upper bound $H_i^*\le H$
+gives $I_0-\ell H-v_0t$ for $t\le A_0$. Beyond that cutoff a
+relaxed axis bound may continue without the row only if its removal
+is justified. This continuation cannot be used in the all-row bound.
+\end{enumerate}
+
+\begin{example}[The two possible errors with a signed width]
+In coordinates $(x,y,z)$ the inequalities
+$|y-2x|\le1$, $|y|\le3$, $|y+z|\le4$
+give a centrally symmetric parallelepiped. At $x=-3/4$, $z=0$
+the signed ends of the chord are $-1/2,5/2$. They give width 2.
+Taking the positive parts separately would give $5/2$.
+For a different difficulty take
+$|y|\le1$, $|y-2x+z|\le2$, $|y+3z|\le4$.
+At the upper end the second row has intercept 2, greater than the
+reference intercept 1. Yet at $x=-9/10$, $z=0$ it gives the
+height $1/5$. Deleting it from the mixed bound at $\ell=0$ would
+give 1. The failure persists for small positive $\ell$.
+\end{example}
+
+\subsection{Parallel rows}\label{sec:parallel}
+
+We finish with a limiting argument for a facet parallel to the chord
+direction. Let $J,K$ be the first two coordinate vectors in physical
+space, so $u_j=q_j\cdot J$, $b_j=q_j\cdot K$. Hold $P$ and $J$
+fixed and perturb only $K$ to $K'$ so that no $q_j\cdot K'$ vanishes.
+We require the following condition for each original zero row on the
+negative axis used by the trial:
+\begin{equation}\label{eq:cutoff-zero}
+ 1+tq_j\cdot J\ge0\qquad(0\le t\le T),\qquad
+ 0\le t\le T(1-\ell)\quad\text{in the mixed domain}.
+\end{equation}
+Different axis estimates and trials may have different cutoffs.
+
+First suppose the lower bound in \eqref{eq:cutoff-zero} is $\delta>0$
+in place of zero. Keep the perturbed zero rows on both sides. Each
+contributes a mixed row at least
+\[
+ \frac{1-\ell+t q_j\cdot J}{|q_j\cdot K'|}
+           \ge \frac{\delta(1-\ell)}{|q_j\cdot K'|}.
+\]
+There is an original nonzero row of each end by boundedness.
+The reference on that end has bounded intercept and bounded $d_j$
+as $K'\to K$. Its basic mixed row is at most a constant times
+$1-\ell$, by the cutoff. Thus for sufficiently small perturbations
+the new rows do not decrease the elementary mixed lower bounds.
+The same argument at $\ell=0$ applies to the negative-axis minima.
+They cannot become references. The \emph{positive}-axis upper bound
+must still account for the original constraints, including a parallel
+one if used to stop integration.
+
+Apply the necessary inequality in the perturbed coordinates before
+passing to the limit. The full integrals $M,N$ converge, as is seen by
+writing them as integrals of $12x^2$ over the relevant half-sections
+in $(x,y)$ coordinates. These sections are uniformly bounded, and their
+indicators converge off a set of area zero. Pass to a subsequence with
+fixed reference and assignment among the nonzero rows. The basic mixed
+rows and their intercept differences converge uniformly on the bounded
+trial domains. Thus the limiting bounds apply. We do not need convergence
+of the supporting shears used to define the assignments.
+
+Finally if only \eqref{eq:cutoff-zero} holds, contract the axis intervals
+and both ends of each trial by $t\mapsto\rho t$ with $0<\rho<1$.
+This gives margin $1-\rho$. Every cell mass scales by $\rho^2$,
+so normalized ranks are unchanged. First take the limit $K'\to K$
+and then let $\rho\uparrow1$, choosing constant assignments along a
+subsequence. Continuity of the finite-row integrals gives the required
+inequality. No contraction of the actual polyhedron occurs. This
+argument will only be needed for an untilted chord direction in
+Appendix~\ref{app:arms}.
+
+\begin{thebibliography}{9}
+\bibitem{Ball}
+K.~Ball, \emph{Logarithmically concave functions and sections of convex
+sets in $\R^n$}, Studia Math. \textbf{88} (1988), 69--84.
+\href{https://doi.org/10.4064/sm-88-1-69-84}{doi:10.4064/sm-88-1-69-84}.
+
+\end{thebibliography}
+
+\end{document}

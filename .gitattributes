@@ -1,0 +1,5 @@
+# Do not let a Windows checkout change any file checked by raw SHA-256.
+* -text
+*.pdf binary
+*.gz binary
+*.png binary

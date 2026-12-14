@@ -1,0 +1,127 @@
+\section{From falling facets to rooted trees}\label{sec:setup}
+
+Translate the volume centroid to zero. It is interior by strict
+averaging of any nonconstant linear functional. A facet
+$n_i\cdot X\le a_i$ before translating by $-g$ now has
+\emph{pole} $q_i=n_i/(a_i-n_i\cdot g)$. Thus
+\begin{equation}\label{eq:bipolar}
+ P=\{X:h_Q(X)\le1\},\qquad Q=P^\circ=\conv\{q_i\},\qquad
+ h_Q(X)=\max_i q_i\cdot X .
+\end{equation}
+The poles are vertices, exposed by relative interior points of the
+facets. The foot $q_i/|q_i|^2$ is inside, on the boundary or outside
+according as $m_i=\max_{j\ne i}q_i\cdot q_j/|q_i|^2-1$ is negative,
+zero or positive. Each longest pole has negative residual by
+Cauchy--Schwarz and distinctness. In a strict example there is just
+one, the root $e$, normalized to length one.
+
+For each other pole $q$, select a parent $p$ with $q\cdot p>|q|^2$.
+These \emph{comparisons} $q\to p$ form a rooted tree since lengths
+increase strictly. Equivalently the child lies in the open ball of
+diameter $[0,p]$. We call the tree \emph{ordinary} if only the strict
+comparisons are required and \emph{maximum} if each $q\cdot p=h_Q(q)$.
+Maximum choices exist. In either tree mark a pole $f$ with
+\begin{equation}\label{eq:marked}
+              H=h_Q(-e)=-e\cdot f=\max_i h_i,\qquad h_i=-e\cdot q_i .
+\end{equation}
+Changing a parent to any valid comparison preserves the mark and
+maximality on unchanged edges. Only those edges can still be assumed
+maximizing. This distinction will matter in Section~\ref{sec:cover}.
+
+\subsection{General position before choosing the tree}
+For a non-root pole put $p_i=q_i-(e\cdot q_i)e$ and $v_i=p_i/|p_i|$.
+For two distinct non-root indices $L,S$ set
+\begin{equation}\label{eq:DY}
+ D=(v_L-v_S)/|v_L-v_S|,\qquad Y=(v_L+v_S)/2 .
+\end{equation}
+\begin{lemma}\label{lem:generic}
+For a strict example with a given facet count we may arrange a simple
+polytope with independent triples of poles and unique maximum choices
+and mark. All non-root poles can be taken nonorthogonal to $D$, and
+their cosines with $e$ outside any prescribed finite set. For any
+finite list of $(s,c)$ with $s\ne0$, all poles can be taken
+nonorthogonal to $D-s(e+cY)$ and $v_L-se$, for all pairs $L,S$.
+\end{lemma}
+\begin{proof}
+Perturb the planes independently. Projection of an interior point
+of each facet onto the new plane preserves strictness of its other
+inequalities. The perturbed bodies contain a common inner ball and
+are uniformly bounded since $\min_{|u|=1}h_Q(u)>0$. Their indicators
+converge off the boundary, so their volume centroids converge.
+All foot decisions persist. Avoid zero determinants of triples of
+normals and quadruples of augmented rows. Recentring only rescales
+normals. In particular the transverse projections $p_i$ are pairwise
+independent.
+
+A near-identity linear map $A$ on $Q$ sends $P$ to $A^{-\mathsf T}P$
+and preserves centering. First fix $e$ and act on $e^\perp$ by
+$R$ of positive determinant. On this connected open set the analytic
+function $Rp_i\cdot(Rp_L/|Rp_L|-Rp_S/|Rp_S|)$ is nontrivial. For
+$i=L,S$ use independence, otherwise arrange $Rp_i\perp Rp_L$.
+Avoid its zero sets simultaneously. Next shear by $A=I+eu^{\mathsf T}$,
+$u\perp e$. This keeps the transverse data fixed and adds $u\cdot p_i$
+to each axial coordinate. The remaining direction exclusions thus remove
+at most finitely many lines. For $j\ne k$, $Aq_i\cdot A(q_j-q_k)$
+has nonzero quadratic part $(u\cdot p_i)(u\cdot(p_j-p_k))$ unless
+$i$ is the root, when the linear part is nonzero ($p_{\rm root}=0$).
+Avoiding these ties proves the lemma.
+\end{proof}
+
+Perform this perturbation once before selecting the tree. A specified
+tie need not survive it.
+\subsection{Two restrictions on the marked path}\label{sec:angle}
+
+\begin{lemma}[Radial decomposition]\label{lem:radial}
+Let $X$ be uniform in a three-dimensional convex body with centroid
+zero and $O$ any point of the body. The law of $X$ can be written as
+\[
+ X=(1-r)O+rZ,\qquad 0\le r\le1,\qquad
+ d\Prob_r=3r^2\,dr,\qquad \E Z=-O/3 ,
+\]
+where $r$ and the last boundary point $Z$ of the ray from $O$
+are independent. In particular $H\ge1/3$ in \eqref{eq:marked}.
+\end{lemma}
+\begin{proof}
+Weight directions proportionally to the cube of the distance to the
+last point. Rays of zero length have weight zero. The polar coordinate
+Jacobian gives the asserted density, including for $O$ on the boundary.
+Taking expectations and using $\E r=3/4$ gives the formula for $\E Z$.
+Take $O=-e/H$, which belongs to $P$ by \eqref{eq:bipolar}. Since
+$e\cdot Z\le1$, we get $1/(3H)\le1$.
+\end{proof}
+
+For $k\ge2$ set
+\[
+ C_k(c)=\cos^k\left(\frac{\arccos c}{k}\right),\qquad -1\le c\le1.
+\]
+Write $a_+=\max(0,a)$ for the positive part and put $C_1(c)=c_+$.
+
+\begin{lemma}[Angular envelope]\label{lem:cos}
+If $q_0,\ldots,q_d$ satisfy $q_j\cdot q_{j-1}\ge |q_j|^2$
+for $1\le j\le d$ and $d\ge1$, then for nonzero $v,q_0$
+\begin{equation}\label{eq:cos}
+ (v\cdot q_d)_+\le |v|\,|q_0|\,
+ C_{d+1}\left(\frac{v\cdot q_0}{|v|\,|q_0|}\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+If the last scalar product on the left is positive, all vectors are
+nonzero. Write the successive angles from $q_0$ to $q_d$ and then
+to $v$ as $\theta_1,\ldots,\theta_{d+1}$. All lie in $[0,\pi/2)$.
+Every length ratio is bounded by the cosine of its turning angle.
+The ratio on the left after division by $|v|\,|q_0|$ is therefore at
+most the product of the cosines. Their angles sum to at least
+$\angle(q_0,v)$ by the spherical triangle inequality. Apply the
+concavity and monotonicity of $\log\cos$ on $[0,\pi/2)$.
+\end{proof}
+
+A short path can be padded to a longer path for this lemma by repeating
+a vector. For $q_0=e$ and $v=-e$, the bounds at depths two, three and
+four are respectively
+\begin{equation}\label{eq:fourvalue}
+ \frac18,\qquad\frac14,\qquad
+ \frac{11+5\sqrt5}{64}<\frac{1733}{5000}.
+\end{equation}
+The first two estimates and Lemma~\ref{lem:radial} show that $f$ has
+depth at least four. The last estimate leaves a small interval above
+$1/3$. The next section explains why that interval is deceptive.

@@ -1,0 +1,53 @@
+\subsection{Using the position of the mark}\label{app:marked}
+\begin{proposition}\label{mar:main}
+A marked tree in $\mathcal D_{148}$ with maximizing parents in a
+counterexample must belong to $\mathcal D_{295}$, the ten
+orbits in Table~\ref{tab:arms}.
+\end{proposition}
+
+\begin{proof}
+The mark supplies an equality on a specified path. For a descendant
+$q$ within $d\ge1$ steps of $p$, write $K_d(p)$ for the convex hull
+of all vectors reachable from $p$ in at most $d$ weak steps away
+from the root.
+For $\eta\ge0$,
+\[
+ q\cdot V\le h_{K_d(p)}(V+\eta e)+\eta H .
+\]
+Indeed $-e\cdot q\le H$. At $q=f$ equality in the axial bound
+permits either sign of $\eta$. Isolating the marked
+pole can also reduce the depth needed for the other poles. If the
+axis changes, the new extremum must be bounded afresh.
+
+Another refinement limits the number of poles available across
+an entire arc. Sort the angular distances from $p$ of the $n$
+other poles in a subtree rooted at $p$, inserting endpoints
+$0=\alpha_0\le\cdots\le\alpha_{n+1}=\pi$. In a unit direction at
+angle $\theta$ from $p$, the positive support of this subtree is at most
+\[
+ |p|\prod_{j=1}^{n+1}
+ \left(\cos\bigl(\min(\theta,\alpha_j)-
+                    \min(\theta,\alpha_{j-1})\bigr)\right)_+ .
+\]
+Append the query to the path to a pole with positive projection.
+Each turn dominates the change in angular distance. Splitting
+these changes at the listed angles increases the cosine product,
+and every gap up to the query must be crossed. The same list
+therefore controls all rays. After accounting for competing poles,
+an upper support $U>0$ gives a lower radial integral
+$L(v)^2/(4U^4)$ per unit angle on a negative unit ray $v$ for
+the squared linear form $L^2$. On an arc governed by the product
+alone, a completed gap of size $s<\pi/2$
+multiplies the subsequent reciprocal fourth powers by $\sec^4 s$.
+Splitting the integral at the first gap thus reduces the remaining
+minimization to a problem with one fewer angle. A lower bound on this
+minimum applies to every placement in the section moment test.
+
+The supplement first rules out 35 short placements and the eight-step
+case $6530/10$ using ordinary comparisons. This permits their use
+in justifying forbidden parents before the maximizing tests.
+The \code{marked} module checks the closed subdivisions and rational
+separations, matching each exclusion by tree, marked orbit and
+path index. Reports 1--53, 54--137 and 138--147 remove disjoint sets
+of sizes $148,730,19$. Following the remaining paths gives the table.
+\end{proof}

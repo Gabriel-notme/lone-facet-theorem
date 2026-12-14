@@ -1,0 +1,108 @@
+\section{Scope and verification of the finite proof}\label{sec:arithmetic}
+
+The verification supplement is part of the proof of
+Propositions~\ref{fr:result}, \ref{ord:result}, \ref{mar:main}
+and~\ref{prop:arms}. Their drivers, in order, are
+\code{front.py}, \code{ordinary.py}, \code{marked.py} and
+\code{arms.py}. Table~\ref{tab:progress} gives their respective
+endpoints at steps 65, 148, 295 and 300.
+
+\paragraph{Why continuous realizations are included.}
+Let $\mathcal X$ be all possible realizations in one case, and
+$R(X,b)$ the assertion that $b$ describes the retained parameters
+of $X$. For example a description by two directions and lengths
+imposes no restriction on the remaining coordinates except the
+inequalities used to justify the bounds. We require
+\[
+ \forall X\in\mathcal X\quad\exists b\in B:\ R(X,b)
+\]
+for the initial domain. A change of coordinates or pivot needs this
+implication again. On a subdivision, a realization of the parent
+must realize some child. At a leaf one either contradicts a necessary
+condition, or maps any realization to a previously excluded case
+satisfying all its hypotheses. This proves emptiness by induction.
+Failure of one test is never a reason to discard a box. Discarding
+constraints enlarges the region and is safe when proving emptiness.
+In a support bound for an inner section one must still bound every
+omitted pole.
+
+Binary subdivisions can be checked recursively or by checking
+that the words of the terminal nodes are prefix-free and
+$\sum_w2^{-|w|}=1$. At the greatest depth $d$ the disjoint
+extensions then have total size $2^d$, even for cuts into unequal
+intervals. Other calculations use closed Cartesian cells, strips
+between successive affine boundaries or corners with an interpolation
+proof. For a finite union of disjoint interiors in a full-dimensional
+rectangle it suffices to check containment, closedness and equality
+of volumes, since any missed point would leave positive missing
+volume. Merely matching the number of leaves would allow overlaps.
+At every switch in the estimates, both adjacent intervals or a
+separate equality case must cover the boundary.
+
+\paragraph{Dependencies.}
+The sets in Table~\ref{tab:progress} record first removal. The proof
+of an inequality used to justify that removal can be shared between
+sets. In the first reduction, for instance, among 2098 retained
+parent choices on 52 graphs, 539 return to that same group. They
+are kept possible. The 356 reassignments in the last four ordinary
+tables lead to strictly earlier levels. In the second reduction
+the ordinary exclusions of 6226 and 11918 precede the use of 10109,
+and the exclusion of $4760/8$ precedes its use at $4754/9$.
+For the marked tests there are $88\,464$ proposed forbidden
+comparisons. Of these $39\,896$ give cycles, $47\,680$ leave the
+ordinary list and 888 require the extra proofs described in
+Sections~\ref{app:ordinary} and~\ref{app:marked}. The same
+comparison need not be forbidden on the basis of a different
+mark or a different rooted type.
+
+\paragraph{Checking the signs.}
+Use rational endpoints, rounding outward. For a root
+$(a/b)^{1/r}$, $a\ge0$, $b>0$, the integer comparisons
+$k^rb\le D^ra<(k+1)^rb$ give an enclosure $[k/D,(k+1)/D]$
+for $k\ge0$. A coefficient of negative sign reverses the bounds.
+For an integer symmetric matrix, a positive first pivot $p$ and
+first column $(p,v)$ reduce the test to $pB-vv^{\mathsf T}$ on
+the remaining block $B$ by completing the square. A separating
+quadratic form must handle all allowed Gram matrices. Excluding
+even the larger cone without the rank-three restriction suffices.
+
+For an example involving numerical choices, suppose
+$X,w,u,v$ have norm one and an integer $S>0$ satisfies
+\[
+ S X\cdot u\ge k,\quad S X\cdot v\ge h,\quad
+ S w\cdot u\le d,\quad S w\cdot v\le e',\quad S u\cdot v\le g .
+\]
+For integers $D>0$ and $a,b\ge0$, Cauchy--Schwarz gives
+\[
+\begin{aligned}
+ S|Dw+au+bv|^2 &\le Z:=S(D^2+a^2+b^2)+2D(ad+be')+2abg,\\
+ S w\cdot X &\le
+ \left\lceil\sqrt{\left\lceil SZ/D^2\right\rceil}\right\rceil
+                      -\left\lfloor(ak+bh)/D\right\rfloor .
+\end{aligned}
+\]
+Floating point arithmetic may suggest the multipliers. The ordinary
+cap test guards against a zero scale before rescaling them and checks
+the actual integers used. Compiled loops need checked arithmetic or
+bounds on all intermediate products. For example, in the first $6+6$
+integration, the sum of absolute weights in one row at a node is at
+most $60\,113\,069\,200$. The absolute row coefficients are below
+$50\,000\,000$, so their product bound is below $2^{63}$. Sums over
+nodes use signed 128-bit integers. The second integration computes
+its own weights.
+
+\paragraph{Reproduction.}
+The mode \code{run.py --small} checks the endpoint matrices, second
+comparison, corrected axial estimate, fourteen facets and orbit
+accounting using integers and fractions. The assignment decompresses
+to the input of the route check. The flow and route programs compare
+actual orbit sets, including the original path indices for the marked
+reductions. Use \code{run.py --full} on the prepared data root for all
+four drivers. The mode \code{--check} checks incidence, records and
+limited arithmetic. It cannot certify the large subdivisions.
+The supplement identifies the two required archives
+\code{proof-data.zip} and \code{proof-extra.zip} by SHA-256.
+Use the corrected axial bound for 7486 in Section~\ref{app:front}
+and the whole-box decision for $3+9$ in Section~\ref{app:arms}.
+The proof depends on the programs and their correct execution.
+It has not been formalized in a proof assistant.

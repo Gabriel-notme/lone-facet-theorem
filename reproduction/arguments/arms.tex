@@ -1,0 +1,4442 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[width=162mm,top=24mm,bottom=26mm,headheight=14pt,headsep=6mm]{geometry}
+\usepackage{microtype}
+\usepackage{mathtools,amssymb,amsthm,bm}
+\usepackage{booktabs,array,graphicx,xcolor,longtable}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[inline,shortlabels]{enumitem}
+\usepackage{fancyhdr}
+\definecolor{ink}{RGB}{24,59,79}
+\definecolor{sea}{RGB}{0,97,101}
+\usepackage[unicode,draft]{hyperref}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{3}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\Mtitle}{The Lone Facet Theorem}
+\newcommand{\pdfrunning}{The Lone Facet Theorem}
+\setlist{topsep=4pt,itemsep=2pt,parsep=1pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.3em}
+\setlength{\arraycolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\abovecaptionskip}{7pt}
+\setlength{\belowcaptionskip}{4pt}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.68}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{ink}\pdfrunning\enspace / \enspace Verification notes}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% References to statements in the other manuals. Local labels are set by LaTeX.
+\expandafter\def\csname r@eq:DY\endcsname{{1.3}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:MN\endcsname{{5.1}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:eight\endcsname{{4.5}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:relax-axis\endcsname{{5.10}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:score\endcsname{{5.3}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:tangent-C\endcsname{{4.17}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:trial\endcsname{{5.16}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:trial-parts\endcsname{{5.19}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:triangle\endcsname{{4.16}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:turn-dual\endcsname{{4.20}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:turn2\endcsname{{4.19}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:unassigned\endcsname{{5.15}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@eq:width\endcsname{{5.4}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@lem:generic\endcsname{{1.3}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@lem:records\endcsname{{5.6}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@lem:turncost\endcsname{{4.6}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@sec:interpolate\endcsname{{5.6}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@sec:parallel\endcsname{{5.7}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@sec:planar\endcsname{{5.2}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@sec:transport\endcsname{{5.4}{}{}{}{}} % principles.tex
+\expandafter\def\csname r@tab:arms\endcsname{{3}{}{}{}{}} % registers.tex
+\expandafter\def\csname r@thm:coupling\endcsname{{5.1}{}{}{}{}} % principles.tex
+\begin{document}
+{\small\noindent\textbf{Kexin Jiang}\hfill\texttt{arms.tex}\par\noindent Numbers refer to the verification notes. Sections 1--5 are in \code{principles}, 6--7 and Appendix E in \code{registers}. Appendices A--D are in \code{front}, \code{ordinary}, \code{marked} and \code{arms}, respectively.\par}
+\setcounter{section}{0}
+
+\appendix
+
+\setcounter{section}{3}
+
+\section{The last five pairs of paths}\label{app:arms}
+
+We now exclude the ten entries in Table~\ref{tab:arms}. The arm lengths
+add to twelve. Each arm starts at the same unit vector $e$, which is
+not counted in its length. Write $S_i$ for the $i$th point on the
+shorter arm and $L_i$ for the $i$th point on the longer arm. For
+equal lengths the names can be chosen arbitrarily.
+
+\begin{proposition}[Two paths]\label{prop:arms}
+Suppose a bounded three-dimensional polyhedron
+$P=\{X:q\cdot X\le1\text{ for every listed }q\}$ has volume centroid
+zero and the thirteen listed poles are precisely its facet poles.
+Take them in the general position of Lemma~\ref{lem:generic}, with
+the finite choices below. Suppose the two arms consist of strict
+comparisons, with their parents towards the common root. The following
+combinations of lengths and additional conditions are impossible:
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Lengths & Additional condition & Proof\\
+\midrule
+$6+6$& none &\ref{a:66}\\
+$5+7$& $e\cdot L_i\le-1/3$ for some $i$ &\ref{a:57}\\
+$4+8$& $e\cdot L_i\le-1/3$ for some $i$ &\ref{a:48}\\
+$2+10$& $e\cdot q$ minimized at $L_8$ or $L_9$ &\ref{a:210}\\
+$3+9$& none &\ref{a:39}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+
+The extra conditions in the middle three lines are important. No
+assumption of maximization along a path is needed in this appendix.
+Many estimates use only the weak comparison with the previous
+point. We prove just the stated version. The proof consists of the
+common estimates below and the five finite arguments that follow.
+The two analytic tests used most often are \eqref{eq:eight} and
+\eqref{eq:score}. We refer to them as the section ratio and the
+two-sided test.
+
+\subsection{Common coordinates and tests}\label{a:common}
+
+For a point $q_i$ on either arm write
+\[
+ r_i=|q_i|,\quad n_i=q_i/r_i,\quad d_i=e\cdot n_i=\cos\theta_i,\quad
+ b_i=\cot\theta_i,\quad g_i=\sqrt{1+b_i^2}.
+\]
+Thus $n_i=(b_i e+v_i)/g_i$ with $v_i$ transverse and of unit length.
+Here and below $b_i$ is a cotangent, unrelated to the signed chord
+coefficient in Section~\ref{sec:planar}. The general position
+assumption avoids axial poles. For any chosen point, called a
+\emph{pivot}, the angular envelope and the comparison with a later
+point give
+\begin{equation}\label{a:envelope}
+ r_i\le C_i(d_i),\qquad
+ q_{i+j}\cdot X\le r_i|X|C_{j+1}(n_i\cdot\widehat X)
+    \quad (j\ge0,\ X\ne0),
+\end{equation}
+where $\widehat X=X/|X|$. A useful length parameter is
+$k_i=C_i(d_i)/r_i\ge1$. Where a piecewise linear normalization is
+used we indicate the change. An upper bound on a radius gives a
+bound on a positive support. For a negative scalar product one
+must instead use the lower endpoint of the radius or take zero as
+upper bound.
+
+\paragraph{Choice of plane.}
+First consider the four cases with a pivot on each arm. From the
+transverse directions of the two pivots form $D,Y$ as in
+\eqref{eq:DY}, and put
+\[
+ s=|Y|,\quad z=s^2,\quad c=\sqrt{1-z},\qquad
+ v_L=cD+Y,\quad v_S=-cD+Y .
+\]
+The vector $Y=sw$ with $w$ a unit vector orthogonal to $e,D$
+when $s>0$. In this appendix $z$ denotes an azimuth parameter,
+not the third coordinate in the proof of Theorem~\ref{thm:coupling}.
+A change of pivot always requires recomputing $z$. In particular
+the angle between two second points cannot be used as the angle
+between two third points.
+
+For the two-sided test take the coordinate columns
+\begin{equation}\label{a:plane}
+ J=e+\beta Y,\qquad K=D-\tau J .
+\end{equation}
+Write a point of the plane as $X=xJ+hD=TJ+hK$. The measured
+coordinate $T=x+\tau h$ plays the role of $x$ in \eqref{eq:MN}.
+The determinant of this last coordinate change is one. In
+$2+10$ use instead $J=e$ with $D$ the transverse direction of
+$L_3$ or, in the two preliminary fourth-pivot tests, $L_4$.
+Table~\ref{a:coord} specifies the choices used for the
+two-sided test. Other section and angular tests can use other planes.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters of the two-sided tests. In the fourth row the
+plane is determined by one pivot, and $\tau$ depends on the strip.}
+\label{a:coord}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Lengths & Long pivot & Short pivot & $\beta$ & $\tau$\\
+\midrule
+$6+6$ & $2,3$ & $2,3$ & $.36$ & $0$\\
+$5+7$ & $2,3$ & $2,3$ & $.60$ & $.07$\\
+$4+8$ & $2,3$ & $2,3$ & $.60$ & $.16$\\
+$2+10$ & $3,4$ & --- & $0$ & $.35,.40,.45,.50$\\
+$3+9$ & $2,3$ & $2$ & $.60$ & $.24$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Take in Lemma~\ref{lem:generic} all the pairs $(\tau,\beta)$ of
+Table~\ref{a:coord} with $\tau\ne0$, and the finite angular cut
+values used to select pivots. For $\tau=0$ the root facet is parallel
+to the chord direction, since $e\cdot K=0$. The negative
+times used in the mixed tests of that row satisfy
+$t\le2.32(1-\ell)$. Since $1+te\cdot J=1+t$, the limit of
+Section~\ref{sec:parallel} applies. On the positive side the root
+gives $x\le1$. All other divisions by $|q\cdot K|$ are legitimate
+after the initial perturbation. Reversals of the sign of a row
+within a parameter domain still have to be covered.
+
+\paragraph{The end to which a row belongs.}
+Let $\epsilon=\pm1$ distinguish the two ends of the chord measured
+along $K$. At a negative time $T=-t$ a pole with $\epsilon q\cdot K>0$
+gives the signed upper height in direction $\epsilon K$
+\begin{equation}\label{a:height}
+ I-vt=\frac{1+t q\cdot J}{\epsilon q\cdot K}.
+\end{equation}
+A lower bound $h$ at this time is certified by
+$q\cdot(-tJ+\epsilon hK)\le1$. This is a convenient way of working
+even before the sign of $q\cdot K$ is known. For a pole which could
+belong to the end opposite its own pivot, one needs a bound there
+as well. We call this a \emph{reverse row}. A valid common lower
+bound for several such rows can be inserted once in the minimum
+at that end. Extra rows with no corresponding physical pole can
+only decrease a minimum. For the assigned and unassigned mixed
+versions one must use the respective rules of
+Section~\ref{sec:interpolate}. In particular it is always permissible
+to use the basic rule for a reverse row and retain it on both sides.
+
+The two minima in \eqref{eq:width} are taken over actual signs of
+$q\cdot K$. Each is computed before adding the two ends. In estimates
+for $M$ this order can also be respected by integrating over two
+fixed planar half-spaces separately, with a direct outer bound on
+each. The two ways of splitting an integral need not give the same
+individual summands. What must be checked is the bound after addition.
+
+\paragraph{A row on a time interval.}
+For \eqref{a:height} the true line is affine. Heights below it at
+the two endpoints give a lower chord throughout the interval. With
+several intervals one can use the minimum of all extended chords.
+For a row which must be tracked through both signs it is often much
+cheaper to select a single convex combination of chords. We record
+the exact statement.
+
+\begin{lemma}[Choice of a common chord]\label{a:chord}
+Let $0=t_0<\cdots<t_d=T_0$. For each parameter node $j$ let
+$h_{ij}$ be a height at $t_i$ and let $l_{ij}$ join $h_{ij}$ and
+$h_{i+1,j}$ at the corresponding times, extended as an affine
+function. Suppose $\alpha_j\ge0$, $\sum_j\alpha_j=1$, and an affine
+function $l$ satisfies $l(t_i)\ge\sum_j\alpha_j h_{ij}$ at all
+the nodes. Then there are $\lambda_i\ge0$, $\sum_{i<d}\lambda_i=1$,
+such that
+\[
+               \sum_{i<d}\sum_j\lambda_i\alpha_j l_{ij}(t)\le l(t)
+                        \quad(0\le t\le T_0).
+\]
+\end{lemma}
+\begin{proof}
+In the plane of values at $0,T_0$, form the convex hull of the $d$
+pairs belonging to $\sum_j\alpha_j l_{ij}$. If this hull misses
+$(l(0),l(T_0))-\R_+^2$, strict separation gives a nonzero nonnegative
+linear combination of the endpoint evaluations with a strictly
+larger value on every hull point. Normalize the coefficients to sum
+to one. This is evaluation at some $t\in[0,T_0]$. The chord of an
+interval containing $t$ contradicts strict separation.
+\end{proof}
+
+The proof needs no monotonicity of the successive slopes. Also,
+if a time variable is rescaled by $t=ku$ with $k\ge1$, then a line
+$a+bu$ becomes $ka+bt$ under the corresponding height scaling.
+For a mixed bound one evaluates the original line at
+$u=t/(k(1-\ell))$ and multiplies by $k(1-\ell)$.
+This is valid up to $t\le kT_0(1-\ell)$, with the value at
+$\ell=1$ interpreted by continuity.
+
+A variant is needed if $l(0)$ is the reference intercept. Suppose
+$l(0)\le H$, where the same upper bound holds at the nodes under
+consideration. At each node use the two possible intercepts
+$\min(h_{0j},H)$ and $H$. A common convex combination of these
+two lists gives exactly $l(0)$ after interpolating the nodes, since
+\[
+ \sum_j\alpha_j\min(h_{0j},H)\le l(0)\le H.
+\]
+Give both lines the same verified lower height at a time $t_i>0$.
+Their combined line agrees with $l$ at zero and has no greater slope,
+so it is below $l$ for every positive time. Both choices must be
+retained for both signs. This device avoids having to decide whether
+a particular physical row is the reference when its possible
+intercepts overlap those of the pivot.
+
+\paragraph{Interpolation of geometric inequalities.}
+The following rules are used repeatedly in the box calculations.
+Suppose a height is verified by an inequality involving a norm of
+an affine vector. When this norm is on the upper side of the test,
+its chord is an upper bound. More generally, for nonnegative convex
+factors $f,g$ with endpoint increments $\Delta f,\Delta g$, their
+product at interpolation fraction $p$ satisfies
+\begin{equation}\label{a:product}
+ fg\le(1-p)f_0g_0+p f_1g_1+\tfrac14|\Delta f\,\Delta g|.
+\end{equation}
+Multiply the separate chord estimates and use $p(1-p)\le1/4$.
+Often $|\Delta g|$ can be bounded by the length of the change
+in a vector using the reverse triangle inequality. A second rule
+is that $f''\ge-C$ on an interval of length $d$ implies that the
+chord plus $Cd^2/8$ bounds $f$ above, by applying convexity to
+$f(x)+Cx^2/2$. Reverse the sign for a lower estimate. Apply these
+rules in each variable in the indicated order. When a common
+multiplier for a norm test is required, it is held fixed until the
+interpolation that uses it is complete.
+
+For polynomial residuals on a rectangle one can instead use tensor
+Bernstein coefficients. On $[0,1]$ the identity
+\[
+ X^j=\sum_{i=j}^d
+       \frac{\binom ij}{\binom dj}\binom di X^i(1-X)^{d-i}
+\]
+follows by expanding $(X+1-X)^{d-j}$. The basis functions are
+nonnegative and sum to one. Use the product identity on the unit
+cube after an affine change of variables. In particular a lower
+height $h$ with proposed interpolant $\bar h$ can be checked by
+testing every coefficient of $A-B\bar h$ when the desired upper
+constraint on $\bar h$ is $A/B$ and $B>0$. When all coefficients
+of $B$ in the same degree are positive, decreasing every nodal
+height by the largest negative residual magnitude divided by the
+corresponding coefficient of $B$ suffices. Further decreases preserve
+the pointwise lower bound.
+
+\paragraph{Integrating a table of affine rows.}
+Here we spell out the quadrature convention used first in
+Section~\ref{a:66}. Put $f(t,\ell)=\min_j(a_j+b_jt-c_j\ell)$.
+Concavity makes its affine interpolant on each small triangle a
+lower bound. For a constant rank weight $w$ on a cell, the part
+of \eqref{eq:trial} with $y$ fixed integrates $24wt f$. On a
+triangle with vertices $p_i=(t_i,\ell_i)$ use the three weights
+\begin{equation}\label{a:triweights}
+ w\,|\det(p_2-p_1,p_3-p_1)|\, (t_1+t_2+t_3+t_i),\qquad i=1,2,3 .
+\end{equation}
+Indeed the integrals of squared barycentric coordinates are
+one sixth of the area and those of products of distinct coordinates
+are one twelfth. Across a jump in the ordering the contribution is
+$24\Delta w\int t\ell f\,dt$, with $\Delta w$ the increase in rank
+weight. Include the last jump to $3\sqrt R/2$. Oppositely oriented
+copies of one edge are combined first, splitting to common subedges
+if necessary. The rule uses nonnegative total weights. For a straight
+subedge from $p_1$ to $p_2$ with $t_2>t_1$, the endpoint weights
+for linear interpolation are
+\begin{equation}\label{a:edgeweights}
+ \Delta w(t_2-t_1)
+ \left(4t_i\ell_i+2(t_1+t_2)(\ell_1+\ell_2)\right),\qquad i=1,2 .
+\end{equation}
+This follows by exact integration of the cubic with the interpolated
+$f$. Similarly the weights against $12t^2$ on an axis interval
+$[a,b]$ are $(b-a)(2t_i^2+(a+b)^2)$ for $t_i=a,b$.
+
+All signed values are kept. For example the compact implementation
+of \eqref{a:triweights}--\eqref{a:edgeweights} stores, for each
+node of positive weight $w$, lower bounds for $w,wt$ and upper
+bounds for $wt,w\ell$. For $a_j,c_j\ge0$ the lower weight on the
+constant, the correct weight on the signed slope and the upper
+weight on the subtracted term give a lower bound before taking
+the minimum. The second implementation rounds the height down
+and multiplies by a lower weight for a nonnegative result and
+an upper one for a negative result. This sign switch is essential
+even for a trial with a positive final sum.
+
+\paragraph{Bounds from cones in space.}\label{a:cones}
+For any linear functional $T$ we have
+$\int_P T_-=\int_P T_+$ where $T_-=(-T)_+$.
+For independent poles $u_i$, $i=1,2,3$, and positive weights
+$a_i$, take $T=\sum_i a_i u_i\cdot X$. Integrating on the
+intersection of their half-spaces gives
+\begin{equation}\label{a:simplex}
+ 24\int_P T_+\le
+ \frac{(a_1+a_2+a_3)^4}{a_1a_2a_3|\det(u_1,u_2,u_3)|}.
+\end{equation}
+Use the three coordinates $a_i(1-u_i\cdot X)$.
+The part where $T\ge0$ becomes a simplex. The mean value of $T$
+there is $(a_1+a_2+a_3)/4$. When the determinant can vanish,
+the bound may only be used on the part where its positive lower
+bound has been proved.
+
+For an inner estimate, triangulate the surface of a cube or an
+octahedron containing zero in its interior. At a vertex direction
+$Y$ use any $\rho\ge0$ with $\rho h_Q(Y)\le1$. For each triangular
+face in the subdivision form $X_i=\rho_iY_i$ and use
+\begin{equation}\label{a:tetra}
+ 24\int_P T_-\ge
+ \sum|\det(X_1,X_2,X_3)|
+        \bigl(-T(X_1)-T(X_2)-T(X_3)\bigr)_+ .
+\end{equation}
+The cones have disjoint interiors. The tetrahedra belong to $P$,
+and Jensen's inequality applied at each tetrahedron centroid gives
+the bound. One may omit terms. This lower bound uses an upper bound
+on the support of \emph{every} pole on each ray. Subdividing the
+directions of a particular pole must leave that pole in the same
+subdomain across all rays of the sum.
+
+\paragraph{Bounds in an inclined plane.}
+For an example of the corresponding planar estimates, take coordinates
+$xe+yv_i$ in a pivot meridian and put $w_i=\sqrt{1-d_i^2}$.
+Take $T=x+\nu y$, $\nu>0$, $w_i>\nu d_i$. The two inequalities
+$x\le1$, $r_i(d_ix+w_iy)\le1$ and $T\ge0$ define the triangle with
+vertices $(1,H),(1,-1/\nu),(-U,U/\nu)$, where
+\[
+ H=(1/r_i-d_i)/w_i,\qquad U=\nu/(r_i(w_i-\nu d_i)).
+\]
+Thus
+\begin{equation}\label{a:meridian}
+ 12\int T_+^2\le(1+U)(H+1/\nu)(1+\nu H)^2 .
+\end{equation}
+We can subtract pieces cut off by other inequalities if we certify
+that the interiors of the removed pieces are disjoint. On the opposite
+side pairs of consecutive rays, scaled down as in \eqref{a:tetra},
+give an inner fan, integrated by \eqref{eq:triangle}. In particular
+the same method works for an inclined plane in an arbitrary basis,
+using the projected coefficients in that basis. A comparison of
+these second moments requires the factor eight. In
+\eqref{a:simplex}--\eqref{a:tetra} we instead compare first moments
+of the entire solid and the factor is one.
+
+\subsection{Two arms of length six}\label{a:66}
+
+We give extra details for this case since the two arms can be
+tested separately for much of the calculation. In particular,
+even for equal lengths one must allow different pivots, different
+inclinations, and different reductions of length on the two arms.
+
+\subsubsection{Initial restrictions and a change of pivot}
+
+Write $\gamma=v_2^L\cdot v_2^S$. The following table gives the
+prefix calculations of \code{a27base.py} and the two further
+radius tests. In this table $k_i=C_i(d_i)/r_i$ is the actual
+inverse normalized radius. A condition on one arm without a
+qualifier is proved for either arm.
+\begin{center}
+\small
+\begin{tabular}{@{}lp{80mm}@{}}
+\toprule
+Calculation & Necessary conclusion\\
+\midrule
+\code{e17prefix} & $k_i<57/40$ for $1\le i\le3$, $k_4<143/100$\\
+\code{c17cert}, both choices &
+$\max r_2/C_2(d_2)>.833334$ over the two arms\\
+\code{c17both}, \code{c17high} & $0<d_2<.999$\\
+\code{l22right}, \code{l22zero} & $\gamma<0$\\
+\code{c22low} & $d_2>.10$\\
+\code{e23bound}, \code{e23bound2} & $r_2>.8 C_2(d_2)$\\
+\code{e25third}, \code{e25verify} & $b_2\ge1.2$ implies $r_3>.8 C_3(d_3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here is how to read the parameter covers in these tests. A prefix
+before a pivot can be bounded separately by the diameter balls,
+and a suffix by \eqref{a:envelope}. If an arm has to supply
+$h_Q(-e)\ge1/3$ after its prefix, a pivot $i$ on it must satisfy
+$3r_i C_{7-i}(-d_i)\ge1$. Before deciding which arm supplies that
+support one tests the disjunction. For the simultaneous second-radius
+test, order the arms by putting a supplier first. When its second
+cosine exceeds $.95$ and both normalized second radii are at most
+$.833334$, its second pole is in the ball of diameter $[0,e]$
+and the next point can be used as pivot. These alternatives explain
+the two calls of \code{c17cert}. Before \code{c17both}, the mode 2 calculation of \code{c17more}
+and \code{c17angreplay} excludes two cosines $d_2$ both at most $.10$.
+For the obtuse-angle test the early length estimates and $0<d_2<.999$ suffice. In particular it
+does not require the stronger lower bound $.10$ that is proved
+using the angle test.
+
+One correction in \code{c22low} illustrates why it helps to
+keep a predecessor. Write $q_2=r n$, $q_1=(e+p)/2$. Then
+\[
+               |p|\le1,\qquad p\cdot n\ge 2r-e\cdot n .
+\]
+For any $X$ and $\lambda\ge0$ this implies
+\begin{equation}\label{a:caplower}
+ 2q_1\cdot X\ge e\cdot X+\lambda(2r-e\cdot n)-|X-\lambda n|.
+\end{equation}
+A point where this exceeds 2 lies outside the section. For example,
+write $H_2(x)$ for the upper ordinate from the second pole in
+the chosen local direction. If the first pole is at least as
+restrictive at $(x_0,H_2(x_0))$ and at $(1,H_2(1))$, and excludes
+$(1,Y)$ with $Y<H_2(1)$, then the intervening triangle may be
+removed up to its boundary. All inequalities are linear for the
+actual first pole. The tests keep these triangles inside the outer
+region for the chosen form, using the sign of that form on the
+three vertices, and take nonoverlapping corrections for the two
+orientations. In an oblique meridian the bound uses the actual
+projection of $n$, without requiring the first pole to lie there.
+
+For clarity, the two initial boxes in the next test, excluding a
+normalized radius at most $.8$, have the following five coordinates:
+\[
+\begin{array}{c|cc}
+ &\text{other pivot at 2}&\text{other pivot at 3}\\ \hline
+ d_2 &[.10,.999]&[.10,.999]\\
+ r_2/C_2(d_2)&[.701754,.80]&[.701754,.80]\\
+ d_i' &[.10,.93]&[-1,1]\\
+ \text{other radius}&[.833333,1]\ \text{normalized}&[0,1]\ \text{actual}\\
+ v_2\cdot v_i' &[-1,0]&[-1,1]
+\end{array}
+\]
+Indeed $40/57>.701754$. The other arm has normalized radius
+greater than $5/6$. Use its third point when $d_2'\ge.93$.
+The preceding pole then belongs to the ball of diameter
+$[0,(193/186)e]$ since $r_2'/d_2'\le(1+d_2')/(2d_2')$.
+The third-point box does not inherit an azimuth restriction on
+the second point. The two meridians and the corrections just
+described give a strict violation of the section ratio on the
+surviving boxes. The third-radius test uses the extra cone
+$b_2\ge1.2$ for the predecessor, comparing projections on the
+third direction as well as on the root. The endpoints and the
+two implementations of these tests are in the outer part of
+\code{a26replay.py}.
+
+We will first exclude the case in which both $b_2\le1.4$.
+For this case take both second points as pivots. The estimates
+already proved give $.10<b_2\le1.4$ and $s<1/\sqrt2$.
+
+If $b_2>1.4$ on an arm, its third point can be used instead.
+Here is the required range:
+\begin{equation}\label{a:third66}
+                 b_2>1.4\quad\Longrightarrow\quad
+                     -.017<b_3<1.3 .
+\end{equation}
+For the lower endpoint set $\alpha=\operatorname{arccot}(1.4)$,
+$\tau'=\operatorname{arccot}(-.017)$ with angles in $(0,\pi)$.
+If $\theta_3\ge\tau'>3\alpha/2$, then
+\[
+ \frac{r_3}{C_3(d_3)}
+ \le\frac{\cos^2(\theta_2/2)\cos(\theta_3-\theta_2)}
+           {\cos^3(\theta_3/3)}
+ \le\frac{\cos^2(\alpha/2)\cos(\tau'-\alpha)}
+           {\cos^3(\tau'/3)}
+ <.799968 .
+\]
+A nonpositive factor makes the comparison impossible. Otherwise
+the logarithmic derivatives in $\theta_2,\theta_3$ have signs
+$+,-$ since $\theta_3-\theta_2$ exceeds both $\theta_2/2$ and
+$\theta_3/3$. The last inequality is the triple-angle check in
+\code{a26turn.py}. This contradicts the last radius test.
+
+For the upper endpoint the fourth-pivot tests rule out
+$d_2,d_3\ge.7926$ on this arm. When the other second cosine
+is at least $.7926$, the fourth and the other third point give
+the inclined section calculation of \code{c26four.py}. For the
+other half use the fourth and the other second point in
+\code{c27report.py}. These tests keep the restrictions from
+both predecessors when cutting off the outer triangles. In the
+second case they group the possible fifth directions according to
+their angle from the pivot direction, using a single group across
+all rays of the inner fan. The second calculation includes both
+section and volume moments. Since
+$1.4/\sqrt{2.96}>1.3/\sqrt{2.69}>.7926$, this proves the
+upper endpoint of \eqref{a:third66}.
+
+Thus use type 2 when $b_2\le1.4$ and type 3 otherwise. If type 3
+occurs, the new $s$ can be anywhere in $[0,1]$ before further
+tests. We cover $s\ge.24$ first and then use the two-sided test
+for $s\le.24$.
+
+\subsubsection{Azimuth at least .24}
+
+Here the extra transverse component gives a useful third coordinate.
+Write $B_\pm$ for the pivot cotangents and $A_\pm=\sqrt{1+B_\pm^2}$.
+Order the arms by $A_i/r_i$, writing the two values as $Q,RQ$ with
+$R\ge1$. The letters $Q,R$ in this paragraph are scalars. Work
+in the scaled body with poles $Qq_j$, still of centroid zero.
+Write $X=xe+yD+zw$ temporarily and use the form
+$T=x+\nu s z$. If $u=1-\nu(B_++B_-)/2>0$, then
+\begin{equation}\label{a:66outer}
+          \int T_+\le
+          \frac{(u/Q+\nu(1+R)/2)^4}{12csu\nu^2},\qquad \nu>0 .
+\end{equation}
+Indeed the scaled root and the two pivots have coefficient vectors
+$Qe$, $B_+e+cD+sw$ and $(B_-e-cD+sw)/R$ after labeling the smaller
+intercept first. Take the weights $u/Q,\nu/2,\nu R/2$ in
+\eqref{a:simplex}. This proves \eqref{a:66outer}. On an interval
+of $u>0$ the upper bound for fixed $Q,R,c,s$ is convex in $u$,
+as one sees by expanding the numerator and dividing by $u$.
+The minimum of $cs=s\sqrt{1-s^2}$ is attained at an endpoint.
+
+For the inner estimate let $B,A,n$ refer to one pivot of type $i$,
+let $k=1$ or $R$ on this arm and put $d=5-i$. Use
+\[
+ kQq_j\cdot X\le A|X|C_d(n\cdot\widehat X)\qquad(i\le j\le4).
+\]
+For earlier points the ball of diameter $[0,1.115e]$ suffices
+in the original coordinates. For type 3 this follows from
+$r_2/d_2\le(1+\sqrt{74}/7)/2<1.115$. To avoid paying for a
+different optimal fifth and sixth point on every ray, write
+\[
+ n_5=\cos\psi\,e+\sin\psi(Cv+Sv'),\quad C^2+S^2=1,\qquad
+ q_6=\tfrac12 r_5(n_5+h),\quad |h|\le1 ,
+\]
+where $v$ is the pivot transverse direction and $v'$ a transverse
+unit perpendicular. Retain a common arc for $(C,S)$ and a common
+interval for $h\cdot w$ in each summation. An upper bound $J_0$
+on $h\cdot X$ in that interval follows by maximizing
+$\lambda z+\sqrt{1-\lambda^2}\sqrt{x^2+y^2}$ over the interval.
+It is enough to check the endpoints and the unconstrained
+maximizer if it belongs to the interval.
+
+Put $V=v\cdot X$, $W=v'\cdot X$ and
+\[
+ D_d(j)=\tfrac12 A C_d\big((B\cos\psi+C\sin\psi)/A\big)
+          [j+x\cos\psi+(CV+SW)\sin\psi]_+ .
+\]
+Then $kQq_5\cdot X\le2D_d(0)$ and $kQq_6\cdot X\le D_d(J_0)$.
+This follows from the angular cost of the turn to $n_5$ and the
+ball for $q_6$. For instance for $d=2$, $j\ge0$, and any $p>0$,
+\[
+             D_2(j)\le
+ \frac{\bigl(j+pA+\sqrt{(x+pB)^2+[C(V+p)+SW]_+^2}\bigr)^2}{16p}.
+\]
+Use $4pab\le(pa+b)^2$ when the positive part is active
+and maximize over $0\le\psi\le\pi$. For $d=3$ one first upper
+bounds $C_3$ by its supporting tangent, and the same two-factor
+bound applies. The slab and arc tests also allow the coarser
+choice $J_0=|X|$. They always use \eqref{a:tetra} for the same
+$\nu$ as on the positive side.
+
+The finite domains of the resulting contradictions are as follows.
+\begin{itemize}
+\item When both pivots are of type 2, the range for $s$ is
+$[.24,.708]$. The square $[.10,1]^2$ uses \code{l23split} and
+\code{l23wide}, the extension to $[.10,1.2]^2$ uses
+\code{l24broad} and \code{l24second}. The square $[1.2,1.4]^2$
+and both orders of $[.10,1.2]\times[1.2,1.4]$ use the
+\code{l26region} group. In particular the length ordering imposes
+no specified order of the two cotangents. The checks use
+$H_2(B)\le kQ<(5/4)H_2(B)$, $H_2(B)=2(1+B^2)/(\sqrt{1+B^2}+B)$,
+and $kQ/H_2(B)<6/5$ for at least one arm.
+\item With at least one pivot of type 3, take $s\in[.24,.50]$,
+$1.37\le Q\le2.4$ and $1\le R\le1.76$. The radius bounds give
+these intervals by minimizing or maximizing $A/C_i(B/A)$ on
+the two cotangent intervals. The minima occur at $1/\sqrt3$
+and $\sqrt2-1$, respectively. For type 3 an additional lower
+bound on $kQ$ comes from the predecessor as in \eqref{a:Hstar}
+below. The checks \code{l26pivot} and \code{l26second} use
+octahedron and cube subdivisions, respectively. The former
+has $311\,446$, $1\,029\,749$, $100\,082$ terminal moment boxes
+in orders $(2,3),(3,2),(3,3)$, respectively, in addition to
+$31\,728$, $25\,246$, $7\,280$ infeasible boxes. In the moment
+boxes the lower estimates for the negative to positive ratio,
+multiplied by $10^9$ and rounded down, are all at least
+$1\,000\,000\,101$. The second mesh tests its own integer
+inequalities. Both include all three orders.
+\item For $s\in[.50,1]$ with a type 3 pivot, equivalently
+$v_L\cdot v_S\in[-.5,1]$, use \code{l26angle} and
+\code{a27angle}. In the latter take the three unit weights in
+\eqref{a:simplex} with the actual root and pivots, giving
+$81/|\det(e,q_i,q_j')|$ for the upper bound on $24\int T_+$.
+For the negative moment triangulate the boundary of
+$[-3,3]^3$ into unit squares with one diagonal per square and
+use \eqref{a:tetra}. The second test is \eqref{a:meridian} with
+the lower fan on the half-circle through
+$(-(26^2-u^2),52u)/(26^2+u^2)$, $u=26,25,\ldots,-26$.
+In particular an interval including a singular spatial chart
+does not require division by its determinant.
+\end{itemize}
+These independent ranges leave only $0\le s\le.24$.
+
+\subsubsection{Small azimuth: a common scale for the two ends}
+
+Throughout this calculation $0\le s\le S=.24$, $\beta=.36$,
+$T_0=2.32$. On each arm orient $D$ locally towards its pivot.
+Put $b=b_i$, $g=\sqrt{1+b^2}$, $B=be+cD+sw$ at that pivot.
+A separate positive piecewise linear scale $P_i(b)$ is used on
+each arm, with
+\[
+                   q_i=\frac{B}{kP_i(b)},\qquad 1\le k\le1.255 .
+\]
+In this paragraph we write $P$ for $P_i(b)$. The root distance
+is still one on both arms. The choice of $k$ on one arm does
+not rescale the other arm.
+
+For a second pivot set $H_2=2g^2/(g+b)$. Use knots $.10,.15,\ldots,1.4$
+and the integer table of \code{a24grid}, \code{a25grid}. At the knots,
+$.001876\le H_2-P\le.001878$. Since $H_2''=6(g-b)^2/g\le6$,
+the error in replacing $H_2$ by its chord is at most $.001875$.
+Thus $P\le H_2\le P+.001878$ throughout and $P\ge1.535$.
+Now $H_2\le g/r_2<1.25H_2$, proving the stated range of $k$.
+
+For a third pivot put $L=1.4$, $\alpha=\operatorname{arccot}L$,
+$b_*=\cot(3\alpha/2)$ and $H_3=g/C_3(b/g)$. Then
+\begin{equation}\label{a:Hstar}
+ g/r_3\ge H_*(b)=
+ \begin{cases}
+ H_2(L)(1+b^2)/(1+Lb),&b\le b_*,\\
+ H_3(b),&b\ge b_* .
+ \end{cases}
+\end{equation}
+Indeed the upper bound $\cos^2(a/2)\cos(\theta_3-a)$ on $r_3$
+is maximized on $0\le a\le\alpha$ at
+$\min(2\theta_3/3,\alpha)$, by the log derivative used in
+\eqref{a:third66}. The pieces meet with equal first derivatives.
+With $u=\cos(\theta_3/3)$ their second derivatives are
+$2H_2(L)(1+L^2)/(1+Lb)^3$ and $4/(3g^3u^5)$.
+Use knots from $-.02$ to $.26$ in steps of $.02$, then to $1.30$
+in steps of $.04$, and knot values
+$10^{-6}(\lfloor10^6H_*\rfloor-1000)$.
+The tests in \code{e27scale} use $.745<b_*<.746$ and $u>.85$
+to bound the chord error on each interval by $.001$, including
+the interval across the junction. They give $P\ge1.393965$,
+$P\ge g$, $P\le H_*\le P+.001001$. The upper bound
+$g/r_3<1.25H_3\le1.25H_*$ proves the range of $k$.
+
+\paragraph{Positive moments.}
+The pivot gives the upper ordinate
+$y_i(x)=(kP-(b+\beta s^2)x)/c$ for $0\le x\le1$.
+It is nonnegative in both ranges. Use it up to $\rho$ and, for
+$\rho<1$, use a nonnegative preceding-pole upper line on
+$[\rho,1]$. With $f=3(1-\rho^4)/(4(1-\rho^3))$ the weighted
+mean of $x$ on that interval, it suffices to bound the latter
+line by $y$ at $f$. The resulting upper bound per arm is
+\begin{equation}\label{a:66positive}
+ m\ \ge\
+ A+4(1-\rho^3)y,\qquad
+ A=\frac{\rho^3}{c}\bigl(4kP-3\rho(b+\beta s^2)\bigr).
+\end{equation}
+For $\rho=1$ the last interval is empty. Upper bounds chosen
+this way can be added even where the actual chord is empty.
+
+For $i=2$, $1\le b\le1.4$ take $\rho=1$. The bound is increasing
+in $s^2$ since $4P>3b+6\beta$, and bilinear in $b,k$ on a scale
+interval at fixed $s$. For $.10\le b\le1$ the extra cap
+\eqref{a:caplower} is useful. In that test $n=B/g$ and
+$p\cdot n\ge2g/(kP)-b/g$. Before using it, the calculation bounds
+$p\cdot D$ below by $.095$, which also gives
+$p\cdot J\le\sqrt{(1-.095^2)(1+\beta^2S^2)}<1$.
+For example, for positive lower bounds $u_0,w_0$ on $p\cdot n,c/g$
+respectively, one may use
+$u_0w_0-\sqrt{(1-u_0^2)(1-w_0^2)}$ as the lower bound for
+$p\cdot D$.
+
+Let $Q_0$ be the midpoint tangent to $(1+b^2)/P$ on the interval
+and put $V_0=2Q_0/k-b$. The quotient is convex by the
+quadratic-over-linear inequality. Take a positive multiplier $l$
+and set
+\[
+ V=lV_0+f-2,\qquad U=f-lb,\qquad W=s(l-\beta f).
+\]
+If $V>\sqrt{U^2+W^2}$, \eqref{a:caplower} applied at $fJ+yD$ with
+$\lambda=lg$ allows $y=lc-\sqrt{V^2-U^2-W^2}$. In particular this
+is an upper bound on the height of the first-pole line. For fixed
+$s$ the expression is separately convex in $b,1/k$ on that domain.
+Indeed the map $(V,Z)\mapsto\sqrt{V^2-|Z|^2}$ is concave on
+$V>|Z|$, as follows by taking the infimum of
+$V\sqrt{1+|a|^2}-a\cdot Z$ over $a$. In $s^2$ the negative
+radical is convex and the chord error in $lc$ on a band of width
+$\Delta(s^2)$ is at most $l(\Delta(s^2))^2/28$.
+After interpolation the upper bound has the form $Ck+B(1/k)$
+at each $b$ endpoint, with $B$ affine. To compare with a budget
+linear in $k$ one multiplies by $k$ and tests a quadratic.
+The middle Bernstein condition is
+\[
+       2Ck_0k_1+k_0B(1/k_0)+k_1B(1/k_1)
+                             \le k_1m_0+k_0m_1 .
+\]
+The two checks \code{a24positive}, \code{l24pos} use 468 rectangles
+with 221 subdivisions into 187 direct and 502 cap leaves.
+The high range uses 208 rectangles in \code{a26positive} and
+\code{a26poscheck}.
+
+For $i=3$ the budget is $m=3.50+8.5(k-1)$. To see the extra
+constraint, write $q_2=ae+uD+vw$. Then
+\[
+ a\ge L\sqrt{u^2+v^2},\qquad
+ 1-a\ge\tfrac34(u^2+v^2),\qquad
+ q_2\cdot B\ge (1+b^2)/(kP)\ge V .
+\]
+For the middle inequality increase the radius to $(1+d_2)/2$
+and use $8(2+d_2)\ge3(1+d_2)^3$. The following sufficient
+conditions are checked whenever the predecessor is used:
+\[
+ \begin{gathered}
+ V>b_++\tfrac23\beta S(1+S),\\
+ V>b_++S/L\quad\text{or}\quad
+    \bigl(b>0\text{ and }3b(V-b)>S^2\bigr).
+ \end{gathered}
+\]
+They imply $u>0$ and $q_2\cdot J\le1$. If $u\le0$, then
+$q_2\cdot B\le b_++S/L$, and for $b>0$ it is also at most
+$b+S^2/(3b)$ by completing a square in $v$.
+If $q_2\cdot J>1$, then $(u,v)$ lies inside the disk of radius
+$2\beta s/3$ about $(0,2\beta s/3)$, contradicting the first bound.
+Thus the second-pole line is nonnegative. Now
+\[
+ V(1-fq_2\cdot J)\le cu-(fV-b)a+s(1-\beta fV)v.
+\]
+When $L(fV-b)>S|1-\beta fV|$, maximizing the right side subject to
+the cone on $a$ allows the choice
+\[
+     y=\frac{c-\sqrt{L^2(fV-b)^2-s^2(1-\beta fV)^2}}{V}
+\]
+in \eqref{a:66positive}. Use $V=Q_0/k$ with the midpoint tangent
+as above. Multiplying by $Q_0$ gives a separately convex cap
+term for fixed $s$. The remaining budget comparison is quadratic
+in $b$ at each $k$ endpoint. The cuts and the separate checks of
+the rectangles are in \code{e27upper}, \code{e27second}.
+
+\subsubsection{Negative times and shared directions}
+
+\paragraph{Protecting the opposite end.}
+For each arm the reverse row used at the other end is
+\begin{equation}\label{a:66reverse}
+        h=2.04-.10t,\qquad 0\le t\le2.32 .
+\end{equation}
+That is, every pole on this arm must satisfy
+$q_j\cdot(-tJ-hD)\le1$ in the local orientation. An auxiliary
+weaker row $1.75$ is checked directly for $0\le t\le2.28$.
+It suffices to test the time endpoints since the true inequality
+is affine. For example, for type 3 let $X=-tJ-hD$.
+The support from indices 3 through 6 is at most
+$C_3(b/g)|X|C_4(n_3\cdot\widehat X)$. In a tangent $a+du$
+to $C_4$ with $d\ge0$, use
+\[
+ |X|\le\sqrt{t^2(1+.36^2S^2)+h^2},\qquad
+ n_3\cdot X\le\frac{-bt-h+S^2(h/1.97-.36t)_+}{g}.
+\]
+The second estimate follows from $1-c=s^2/(1+c)$.
+The earlier points are controlled separately. For instance
+$n_3\cdot D>.59$ and $r_3>.8(.85)^3>.49$. If
+$q_2\cdot D\le-.49$ then
+$q_2\cdot n_3\le-.49(.59)+\sqrt{1-.49^2}\sqrt{1-.59^2}<.42$.
+If $q_1\cdot D\le-.49$, its diameter ball gives
+$e\cdot q_1<.60$, $r_1<.775$. Thus
+\[
+ q_2\cdot n_3\le
+ \tfrac12\bigl(-.49(.59)+\sqrt{.775^2-.49^2}\sqrt{1-.59^2}+.775\bigr)
+ <.49 .
+\]
+Both contradict comparison with $q_3$. This verifies the initial
+endpoint for the first two poles. The remaining endpoints are
+checked in \code{a27flip} and \code{e27flip}.
+
+For type 2, to check the first pole at $t=0$ use
+$p=2q_1-e$ and $p\cdot n_2\ge2r_2-d_2>.6$. If
+$q_1\cdot D\le-.49$, then $p\cdot D\le-.98$, so
+$p\cdot n_2\le\sqrt{1-.98^2}<.2$, a contradiction. At $t=2.32$
+the diameter ball suffices.
+The direct endpoint tests in the \code{a25flip} group
+leave a potential failure of \eqref{a:66reverse} at $t=0$ only for
+$b>1$ and $q_6\cdot D<-1/2.04$. In that case
+\[
+ q_5\cdot D\le2q_6\cdot D+r_5<-2/2.04+.907<0 ,
+\]
+since $r_5\le r_2\le(1+1.4/\sqrt{2.96})/2<.907$.
+Both points are absent at their own end. Use the weaker reverse row
+at the opposite end, and on the present end use the envelope from
+the second point through the fourth. With the other arm of type 2,
+\code{a25flip} and \code{c25flip} give $N-8M\ge6.363277$ and
+$N-8M\ge5.018098$, respectively. With the other arm of type 3,
+the contributions are at least $21.784210$ and $-14.574620$.
+For the latter use the four-step envelope from the third point
+with cutoff $2.28$ and step $.06$. On a cotangent interval
+$[l,u]$ bound $g/r_3$ between
+$g_{\min}/C_3(u/\sqrt{1+u^2})$ and
+$1.25g_{\max}/C_3(l/\sqrt{1+l^2})$, using \eqref{a:Hstar}
+as well for $u\le.745$. The positive contribution is bounded
+using $(4g/r_3-3l)/.97$. In both cases the sum contradicts
+\eqref{eq:eight}. This proves the reverse row for the actual pair,
+including for a type 2 arm opposite a type 3 arm.
+
+\paragraph{Rows from a second pivot.}
+Work at $Z=-tJ+hD$ with $0\le t\le T_0$. For subsequent poles
+we seek $kq_j\cdot Z\le1$ and use the scaling following
+Lemma~\ref{a:chord}. The first two rows, in physical time, are
+$1.99+.70t$ and $kP+bt$. For the first use
+$h^2+(\beta St)^2\le4+4t$ at the two endpoints. For the second
+use the pivot itself. For the third pole the ball of diameter
+$[0,q_2]$ gives the sufficient inequality
+\[
+             ch+g\sqrt{h^2+(1+\beta^2s^2)t^2}
+                              \le2P+(b+\beta s^2)t .
+\]
+The tests use band endpoints for $c,s^2$ in their respective
+directions. At a time knot, after checking the sign before squaring,
+the residual is a polynomial of degree at most four in $b$ on a
+scale interval and is checked in Bernstein form.
+
+Put $x=-\cot\theta_4$, $y=-\cot\theta_5$.
+First suppose $0\le y\le1.2$. Define
+\[
+ \begin{aligned}
+ A&=1-bx+g\sqrt{1+x^2}, & u&=1+xy,\\
+ H_4&=2P(1+x^2)/A,& H_5&=H_4(1+y^2)/u,\\
+ \Sigma_4&=A,&\Sigma_5&=A+u .
+ \end{aligned}
+\]
+Here $u>0$ follows from comparison. For $j=4,5$ write
+$\delta_j=1-v_j\cdot v_2$. We have
+\begin{equation}\label{a:radial66}
+ \frac{\sqrt{1+b_j^2}}{kr_j}
+       \ge R_j:=H_j(1+\delta_j/\Sigma_j).
+\end{equation}
+For $j=4$ apply the exact two-step factor $(1+n_2\cdot n_4)/2$.
+The denominator $A$ in the reciprocal estimate becomes
+$A-\delta_4$. For $j=5$ there is a further factor
+$u/(u-(1-v_4\cdot v_5))$ in the reciprocal estimate.
+Use $(1-t)^{-1}\ge1+t$ on $[0,1)$ and
+\[
+       \frac{\delta_4}{A}+\frac{1-v_4\cdot v_5}{u}
+                            \ge\frac{\delta_5}{A+u},
+\]
+which follows by applying weighted Cauchy--Schwarz to the two
+successive differences of transverse unit vectors. This is a joint
+restriction on two consecutive directions.
+
+For $Y=hD-\beta stw$ and $0\le o_j\le H_j/\Sigma_j$ it now
+suffices to check
+\begin{align}
+ xt+|Y+o_4 v_2|&\le H_4+o_4, \label{a:row4}\\
+ yt+(j-1)\sqrt{1+y^2}|Z|+|Y+j o_5v_2|&\le j(H_5+o_5),
+                                           \quad j=1,2 .\label{a:row56}
+\end{align}
+The second line tests poles 5 and 6, using the diameter ball of
+pole 5 for $j=2$. Indeed $v_5\cdot Y\le|Y+j o_5v_2|-j o_5v_5\cdot v_2$,
+and the remaining $j o_5\delta_5$ is paid for by \eqref{a:radial66}.
+The fourth row follows in the same way.
+
+\paragraph{Unbounded fourth and fifth parameters.}
+In $R_4-xt$ and $R_5$ one may move $x$ to the nearest point of
+$[-.45,1.55]$ for $.10\le b\le1$, or $[-.55,.80]$ for
+$1\le b\le1.4$. Here are the derivative tests justifying this
+finite reduction. Put
+\[
+ w_0=g-b,\quad z_0=\sqrt{1+x^2}-|x|,\quad U=1+z_0^2,\quad
+ L=\begin{cases}w_0+z_0&x>0,\\1+w_0z_0&x<0.\end{cases}
+\]
+Then $A=L^2/(2w_0z_0)$ and $H_4=P w_0 U^2/(z_0L^2)$.
+On the positive tail prove that $R_4-T_0x$ decreases in $z_0$,
+and on the negative one that $R_4$ decreases in $z_0$.
+These are the worst times for the derivatives. Both tests reduce
+to $ND'-N'D>0$ for the numerator and denominator of
+\[
+ \frac{2P w_0 U^2(L^2+2\delta w_0z_0)
+                -{\bf1}_{x>0}T_0(1-z_0^2)L^4}{2z_0L^4},
+\]
+where the derivatives are in $z_0$. It suffices to take
+$\delta=0,2$ by linearity and the smallest allowed $P$ on the
+positive tail. If the test holds there then the derivative of
+$R_4/P$ is negative and increasing $P$ preserves the test.
+
+On the positive tail write $J_0=2z_0+y(1-z_0^2)$,
+$C=L^2+w_0J_0$. For the fifth test take
+$N=U^2(C+2\delta w_0z_0)$, $D=L^2J_0C$, suppressing a positive
+factor independent of $z_0$. On the negative tail $A$ decreases
+in $z_0$. For fixed $u\ge0$ the log derivative of
+$H_4(1+\delta/(A+u))$ is largest at $u=0$, where the fourth
+test applies. Increasing $z_0$ also increases $u$, decreasing
+both $1/u$ and the correction. This proves the fifth test there.
+The Bernstein checks \code{c24clamptest} and \code{c25clamptest}
+use, respectively, $w_0\in[.414,.905],[.320,.415]$, positive-tail
+$z_0\le.295,.481$ and negative-tail $z_0\le.647,.592$.
+These bounds include the finite endpoints and the limiting parameter
+zero after denominators are cleared.
+
+On the two bounded ranges of $x$ just obtained, interpolate
+\eqref{a:row4}--\eqref{a:row56} on boxes in $b,x,y$. For example
+let $\bar A$ interpolate upper nodal values of $A$. By separate
+convexity it is an upper bound. For lower interpolants $\bar H_i$
+test the Bernstein coefficients of
+\[
+ 2P(1+x^2)-\bar H_4\bar A,\qquad
+ 2P(1+x^2)(1+y^2)-\bar H_5\bar A(1+xy).
+\]
+The degrees are $(2,2)$ and $(2,3,3)$, respectively.
+For $o_i$ a common upper estimate on $\Sigma_i$ over adjacent
+cells is used at the shared node. The norm product in
+\eqref{a:row56} incurs the error $|\Delta y\,\Delta h|/4$
+in the first interpolation, by \eqref{a:product}. For fixed $y$
+the remaining estimates are convex norm tests. These controls
+apply to $19\,314$ and $5800$ cells, respectively. Rechecking
+the ordinates in the stored mode of \code{c24lines} and
+\code{c26lines} gives $6\,194\,760$ and $2\,007\,720$ strict
+comparisons. The rows for the higher range use the revised sixth
+reference construction described below.
+
+When $y\le0$ or $y\ge1.2$ use the same fourth bound but obtain
+the last two rows directly from $q_2$. Take a tangent $a+d u$
+to $C_3(u)$ at $u=4z^3-3z$, $1/2<z<1$, where
+$d=z^2/(4z^2-1)$ and $a=2zd$. Thus
+$kP r_5\le ag+dB\cdot n_5$. For $j=1,2$ the comparisons through
+the fifth pole and the diameter ball give the sufficient test
+\begin{equation}\label{a:amgm}
+ ag+(j-1)\mu|Z|+
+ \max_y\frac{(\mu t-db)y+|dv_2+\mu Y|}{\sqrt{1+y^2}}
+                              <2\sqrt{j\mu P},\qquad \mu>0 .
+\end{equation}
+In fact, when $n_5\cdot Z+(j-1)|Z|$ is positive, bound its
+product with $ag+dB\cdot n_5$ by the arithmetic--geometric
+mean inequality with multiplier $\mu$. In the other case the
+support is already nonpositive. The maximum in \eqref{a:amgm}
+is the maximum of $(Ay+C)/\sqrt{1+y^2}$ on a half-line,
+$C\ge0$. Test the finite endpoint, the limit, and $A/C$ if
+$C>0$ and this argument belongs to the interval. The multiplier
+is kept fixed on a scale interval. The left side is convex in
+$b,h$ and the right side concave in $b$. The certificates
+\code{a24tailcert}, \code{a25tailcert} have $18\,720$ and $8320$
+endpoint checks in the respective tail verifiers.
+
+\paragraph{Rows from a third pivot.}
+The first three rows can use
+$1.99+.70t$, $1.89+1.31t$, $kP+bt$. For the second use
+$g_2/r_2\ge H_2(1.4)>1.89$ and $b_2-\beta S\ge1.3136$.
+The fourth row follows from the diameter ball as for the third
+row of a type 2 arm. For $j=1,2$ the last two rows now use
+$kPr_5\le(g+B\cdot n_5)/2$. Thus in \eqref{a:amgm} replace
+$a,d$ by $1/2,1/2$ and $v_2$ by $v_3$. Take the maximum over
+each of 18 consecutive fifth-angle bands, including the two
+unbounded ones. With $A_0=\mu\beta t$ one has
+\[
+ |v_3/2+\mu Y|^2
+ \le(1/2+\mu h)^2+
+      S^2\bigl(A_0^2-A_0-\mu h/d_0\bigr)_+,\quad
+ d_0=\begin{cases}
+ 2& h\ge0,\\1+\sqrt{1-S^2}&h<0 .
+ \end{cases}
+\]
+Expand the square and use $1-c=s^2/(1+c)$. The multiplier
+again covers both endpoints of the same $b$ interval.
+The $40$ intervals, two endpoints, 18 bands and $2+18$ time
+values give $28\,800$ product checks in \code{e27support}.
+The preceding fourth-row check has $1120$ comparisons.
+In particular the direction band used for the fifth row is the
+one used in estimating the sixth row.
+
+\subsubsection{Reference rows and the final integration}
+
+In the second-pivot arm keep all early rows through the fourth on
+both signs. The fifth row is kept on both signs up to a threshold
+in $y$. The two thresholds for the low and high tables are $.520$
+and $.645$. At and above the respective values it cannot be the
+reference:
+\[
+ g C_3\left(\frac{1-by}{g\sqrt{1+y^2}}\right)<.97\sqrt{1+y^2}.
+\]
+Indeed the argument decreases for $y\ge0$. At the threshold the
+left side is convex in $b$. It is the support bound obtained by
+successive diameter balls from the vector with axial component
+$b$ and transverse component of length one, projected onto the
+aligned fifth direction. Equivalently it is the maximum of the
+product of three positive parts of successive directional scalar
+products with this first vector, hence a maximum of convex
+functions of $b$. Test $b=.10,1$ for the first threshold and
+$b=1,1.4$ for the other. This proves $kPq_5\cdot D<.97<c$
+and the pivot supplies $kPq_2\cdot D=c$.
+
+At a threshold node retain the fifth row on both axes. For the
+unassigned mixed version subtract $\ell$ times the larger of
+the candidate intercept and the upper bound on the reference.
+This gives a valid lower value on both adjacent cells. Above
+the threshold the unassigned deduction uses the upper reference
+bound even if it exceeds the interpolated intercept. In the
+third-pivot case use instead a whole-band decision. For $y\ge.4$
+one has
+\[
+ kPq_5\cdot D\le
+       \frac{1-by+g\sqrt{1+y^2}}{2(1+y^2)}<.97 .
+\]
+The derivative of the fraction in $y$ has the sign of
+$b(y^2-1)-2y-gy\sqrt{1+y^2}<0$ for $-.02\le b\le1.3$.
+Check both $b$ endpoints at $y=.4$ by convexity. A band ending
+at $.4$ uses double retention. A band starting there can use
+the strict separation.
+
+For the sixth row there are 17 ordinary chords through adjacent
+knots and two reference choices as in Lemma~\ref{a:chord} and
+the paragraph following it. The knots in hundredths are
+\[
+ 0,120,155,170,180,186,191,195,199,203,207,211,215,219,223,227,230,232.
+\]
+The upper bound $H$ for the normalized initial intercept comes
+from $P/c$, rounded upwards. At time $1.20$ use the tabulated lower
+ordinate for the low second-pivot and third-pivot cases. For
+the high second-pivot case use $1.08$. To justify this last value
+one must use the reference hypothesis $q_6\cdot D\ge q_5\cdot D$.
+Set $Z=-1.20J+1.08D$, $\nu=1.28$. Then
+\[
+ 2q_6\cdot Z
+ \le q_5\cdot(Z+\nu D)+r_5|Z+\nu D|-2\nu q_6\cdot D
+ \le q_5\cdot(Z-\nu D)+r_5|Z+\nu D|.
+\]
+With the tangent to $C_3$ from $z=.92$ and a positive $\mu$,
+the arithmetic--geometric mean test is now
+\[
+ ag+\mu|Z+\nu D|+|dB+\mu(Z-\nu D)| < 2\sqrt{2\mu P}.
+\]
+This is checked on scale endpoints in \code{c26lines} and
+\code{e26ref}. It gives $kq_6\cdot Z<1$. The two additional
+choices retain the row on both signs. If a pole is in the opposite
+end, \eqref{a:66reverse} protects its actual location and a dummy
+choice may be included at the nominal end.
+
+\paragraph{Coupling the two trials.}
+For one sign let $a,b\in\{0,1\}$ indicate whether the respective
+sixth rows are assigned to it, with a dummy bit allowed for a
+retained row. Both ends use trial $a+b$ for this sign and trial
+$2-a-b$ for the other. The three plans in \code{a23weights.py}
+are built with masks $18,21,45$ and the cutting row
+$2320-1000t-2320\ell$. Their cells are ordered by increasing
+coefficient of $-\ell$ in the lower envelope. The plans have
+$5,8,4$ positive-area cells, respectively. Axis cutoffs are
+$2.32,2.32,3386297/1586407$. For the all-row correction use a
+separate axis cut at $2.13$ and take the minimum over the row
+choices. Transfer $(a-b)(7,4)$ to the first arm's axis and mixed
+lower bounds on this sign and $(b-a)(7,4)$ to the second.
+They cancel on each sign. Check positivity of all adjusted
+entries before applying Lemma~\ref{lem:records}. The local
+enumeration may fix the arm's own sixth bit by naming the signs
+from its perspective, because it still checks both choices on
+the other arm and complementary labels on the other sign.
+
+The first quadrature uses subdivisions $8,25,80$ on triangle
+sides, edges and axes, respectively. Its three mixed tables have
+$509,669,337$ nodes. A weight record contains
+$(p_0,p_1,p_2,p_3)$ for the lower weight, lower and upper
+time-weight products and upper $\ell$-weight product in units
+of $10^{-10}$. Over the three pairs of tables and the all-row
+axis, $\max(p_0+p_2+p_3)=60\,113\,069\,200$. The absolute row
+coefficients in units of $10^{-6}$ are below $50\,000\,000$.
+Thus even the sum of absolute products at one node is below
+$3.006\cdot10^{18}<2^{63}$. Sums over nodes use signed
+128-bit integers. The second calculation uses $10,32,100$
+subdivisions with independent weights and retains all the
+records. The two computations share geometric inputs.
+
+\begin{table}[htbp]
+\centering
+\caption{The last sign checks for $6+6$. The two columns headed
+by a power of ten give integer upper bounds on the maximum
+single-arm score multiplied by that power. The first program
+may discard records dominated in each lower-bound component.}
+\label{a:66scores}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Pivot and range & Nodes & Retained & $10^7$ & All in second & $10^8$\\
+\midrule
+$2,\ [.10,1]$&741&123922&$-2568$&68480256&$-35502$\\
+$2,\ [1,1.4]$&351&82825&$-3961$&22194432&$-39989$\\
+$3,\ [-.02,1.3]$&82&3718&$-4838635$&112176&$-48386606$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first two node counts in Table~\ref{a:66scores} are
+$13\cdot19\cdot3$ and $13\cdot9\cdot3$ with $k=1,1.018,1.255$.
+The last uses $41\cdot2$ with $k=1,1.255$. The factors of 13
+refer to consecutive $s$ intervals, whose endpoints in
+thousandths are
+\[
+       0,50,80,105,125,145,160,175,190,200,210,220,230,240 .
+\]
+The third-pivot bounds are uniform in this entire $s$ range.
+The ordinary chords, reference choices, geometric parameters and
+$k$ use product interpolation weights on each arm. In particular
+the two arms need not be at knots in the same cotangent interval.
+The estimates just proved bound the sum of the positive budgets
+above the required $M$, and the signed lower quantities combine
+as in Theorem~\ref{thm:coupling}. Since every single-arm score is
+negative, Lemma~\ref{lem:records} gives the contradiction. Together
+with the larger azimuth cases this proves the $6+6$ line of
+Proposition~\ref{prop:arms}. The consolidated calculation is
+\code{a27close.py} with \code{--all}.
+
+\subsection{A slope estimate for unequal arms}\label{a:slopes}
+
+Before turning to $5+7$, we derive the intercept bound used in
+the sheared sections. Let $D_i$ be $D$ on the long side and $-D$
+on the short side. Write $K_i=D_i-\epsilon J$, with
+$\epsilon=\tau,-\tau$, respectively. Put
+\[
+ a=|J|,\qquad E=J/a,\qquad
+ q_{\rm piv}=\frac{r}{k}n,\qquad |n|=1.
+\]
+Here $r$ is an upper scale for the pivot radius. Given a pole $q$
+located $j-1$ steps after the pivot, $j\ge2$, with $q\cdot K_i>0$,
+put $I=1/(q\cdot K_i)$, $v=-I q\cdot J$. A preceding pole of
+slope $u$ in the same orientation is orthogonal to
+\[
+                   V=J+uK_i=(1-\epsilon u)J+uD_i .
+\]
+This is extra information about a direction \emph{in the same
+chain}. We use it when bounding $I$ for the next row.
+
+Choose rational $X,g_X$ with $g_X>0$, $g_X^2=1+X^2$, and a
+positive rational $h$ with $\theta=\arctan h<\pi/j$. Write
+\[
+ \begin{aligned}
+ Q&=1+h^2,\quad A_l+\mathrm i B_l=(1+\mathrm i h)^l,\\
+ Y&=A_j+XB_j,\quad Z=XA_j-B_j,\quad
+ M_0=(YD_i+ZE)/(g_X Q^{j/2}),\\
+ B(v)&=Y(1-\epsilon v)-Zv/a .
+ \end{aligned}
+\]
+Then $|M_0|=1$ and $q\cdot M_0=B(v)/(I g_X Q^{j/2})$.
+The tests $jh<6$, $B_j>0$ ensure the required angular range:
+$0<j\theta<6<2\pi$ and its sine is positive.
+Check $B(v)>0$ throughout the rectangle by its endpoints in
+$v,1/a$.
+
+For $j\ge3$ put $m=j-2$, and define
+\[
+ P_0=\frac{hB_j}{B_m B_2},\qquad
+ R_0=\frac{\sin(2\theta)n+\sin(m\theta)M_0}{\sin(j\theta)}.
+\]
+These are the scalar $H$ and the stationary direction at step
+$m$ in Lemma~\ref{lem:turncost}. For any fixed real $\lambda$,
+put $\lambda_0=\lambda/Q^{m/2}$. Equations \eqref{eq:turn2}
+and \eqref{eq:turn-dual} give the lower bound
+\begin{equation}\label{a:slopeformula}
+ \frac I k\ge\frac{B(v)}{g_Xr}
+ \left[1+\frac{hA_j}{B_j}-\frac{hQ^{j/2}}{B_j}\,n\cdot M_0
+     +P_0\left(\lambda_0 R_0\cdot V
+                     -\frac{\lambda_0^2}2|V|^2\right)\right].
+\end{equation}
+Indeed the left side of \eqref{eq:turn2} is $rIg_X/(kB(v))$.
+For the last term choose the test vector $P_0\lambda_0 V$ in
+\eqref{eq:turn-dual}. The direct bound omits this entire term
+and works also for $j=2$. Since $B(v)>0$, the right side
+is concave in $u$ and affine in $v$. The same choice of a direct
+or conditional bound with the same multiplier must cover all four
+slope corners. The variables $u,v$ use the same interpolation
+weights when they recur in a neighboring row.
+
+To make the arithmetic transparent, take a second pivot with
+$n=(be+cD_i+sw)/g$, $r=(1+b/g)/2$, $g=\sqrt{1+b^2}$.
+Set $U=g-b$. Then
+\[
+ 1/r=1+U^2,\qquad 1/(rg)=2U,\qquad b/(rg)=1-U^2 .
+\]
+Use
+\[
+ \begin{aligned}
+ P_0R_0&=\frac{hQ^{m/2}}{B_m}n+\frac{hQ}{B_2}M_0,\\
+ n\cdot V&=[cu+(b+\beta z)(1-\epsilon u)]/g,\\
+ g_XQ^{j/2} M_0\cdot V&=Yu+Za(1-\epsilon u).
+ \end{aligned}
+\]
+Thus \eqref{a:slopeformula} can be evaluated in the 21 products
+of the two lists
+\begin{equation}\label{a:basis}
+          (1,U,U^2),\qquad (1,z,a,a^{-1},a^{-2},c,c/a).
+\end{equation}
+For example $z/a=(a-a^{-1})/\beta^2$. The only derivatives
+needed to control interpolation in $b,z$ are the unmixed ones.
+In the first list use $U'=-U/g$, $U''=g^{-3}$. In the second,
+putting $d=\beta^2$, the respective second derivatives are
+\[
+ 0,\ 0,\ -\frac{d^2}{4a^3},\ \frac{3d^2}{4a^5},\
+ \frac{2d^2}{a^6},\ -\frac{1}{4c^3},\
+ -\frac1{4ac^3}+\frac d{2a^3c}+\frac{3d^2c}{4a^5}.
+\]
+For a third pivot the first list can be replaced by
+$1/r,1/(rg),b/(rg)$, with $r=C_3(b/g)$ when using the angular
+scale. Here one can differentiate $4u^3-3u=b/g$, $u=\cos(\theta_i/3)$
+on its increasing branch. In either case subtract
+$(D_b\Delta b^2+D_z\Delta z^2)/8$ from the bilinear estimate,
+where $D_b,D_z$ are nonnegative upper bounds on the two pure
+second derivatives of the right side. The chord inequality in
+Section~\ref{a:common} applied twice proves the lower bound.
+In particular a change of sign in $b+\beta z$ must be allowed
+when dividing by a bounded positive denominator.
+
+Unbounded slopes can be treated by a direct norm bound at the lower
+end and a direct affine estimate in $v$ at the upper end, with a
+time cutoff as in Section~\ref{sec:interpolate}. If a predecessor
+does not have the required transverse sign, retain its actual
+constraint at the other end and require a direct estimate on the
+successor. A dummy slope used at the nominal end of such a row
+cannot supply the orthogonality premise of \eqref{a:slopeformula}.
+We will refer to these as the direct and conditional slope tests.
+
+\subsection{Five and seven}\label{a:57}
+
+The long arm contains a pole with axial component at most $-1/3$.
+In the notation of Table~\ref{tab:arms} it is $L_6$ or $L_7$.
+The initial tests \code{e28high}, \code{e28angle} and the
+\code{l26cover} group give $d_2^S>.08$, $d_2^L>.10$ and the
+following choices. Notice the different variables in the two
+cut conditions.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llcl@{}}
+\toprule
+Arm & Condition & Pivot & Cotangent range\\
+\midrule
+Short & $d_2^S\le.8$ & 2 & $[.08,1.334]$\\
+Short & $d_2^S\ge.8$ & 3 & $[-.09,1.62]$\\
+Long & $b_2^L\le.8$ & 2 & $[.10,.80]$\\
+Long & $b_2^L\ge.8$ & 3 & $[-.44,1.70]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The initial radius estimates are $C_i(d_i)/r_i<50/39$ except
+for the long third pivot, for which the preliminary bound is
+$100/67$. The azimuth calculation for the \emph{selected} pair
+gives $v_L\cdot v_S<-527/625$, that is, $s<.28$. Use
+$z\in[0,.08]$, $\beta=.6$. The scaled height of a pivot of
+cotangent $b$ is denoted by $kH$, so its pole is
+$(be+cD_i+sw)/(kH)$. For the angular scale this means
+$H=g/C_i(b/g)$ and $k=C_i(d_i)/r_i$. Throughout the main
+two-sided calculation $\tau=.07$.
+
+\subsubsection{The range of the long third pivot}
+
+We first need an improvement of its radius bound and then a sharper
+lower cotangent limit. Both tests use the \emph{unsheared}
+section ratio with measured coordinate $x$ on $xJ+yD$.
+In the first, assume $r_3^L\le.78 C_3(d_3^L)$. Use
+$k\in[1.28205,1.493]$ on the long arm, $[1,1.283]$ on the
+short arm. The second test assumes $b=b_3^L\le-.14$ after this
+radius restriction has been proved. In that event, with
+$\alpha=\arctan(5/4)$, $\theta=\operatorname{arccot}b$,
+\[
+ k\ge \frac{\cos^3(\theta/3)}
+            {\cos^2(\alpha/2)\cos(\theta-\alpha)}>1.06940 .
+\]
+Use the log derivative argument in \eqref{a:third66}, now with
+$b_2^L\ge.8$. The last bound is checked at $b=-.14$. Use the
+box $[-.44,-.14]\times[1.06940,1.283]$ in $b,k$.
+
+For both tests the root and the pivots, with the predecessor cone
+when used, give nonnegative upper ordinates as in
+\eqref{a:66positive}. For a third pivot there is a useful
+way to verify the sign of the predecessor. Write
+$B=be+cD_i+sw$ and $q_2=ae+uD_i+vw$ with
+$a\ge L\sqrt{u^2+v^2}$. The disk test gives $q_2\cdot J\le1$.
+For the certificate value $\lambda>0$ we have
+$\lambda q_2\cdot B\ge1$ and
+$A=L(f-b_1\lambda)>\sqrt z\,|\lambda-\beta f|$, where
+$b_1$ is the upper cotangent. Whenever
+\[
+          |y-\lambda c|\le\sqrt{A^2-z(\lambda-\beta f)^2},
+\]
+Cauchy's inequality gives $q_2\cdot(fJ+yD_i-\lambda B)\ge0$.
+Thus $q_2\cdot(fJ+yD_i)\ge1$. As $0<f<1$, the interval
+cannot contain zero. Its centre is positive, so $u>0$ and
+the left endpoint bounds the height from above. If $f=1$
+the last interval of integration has zero width.
+On the negative side use time chords bounded
+by the angular envelope and direct reverse rows. The two records
+\code{h39cert.txt}, \code{h39angle.txt} are checked by
+\code{h39replay.py} without and with \code{--angle}.
+The boxes are contained in the indicated domains, have pairwise
+disjoint interiors and their volumes sum to the domain volumes.
+They are closed, so an uncovered point would give positive missing
+volume. The following are numbers of boxes and lower bounds on
+the separate contributions to $N-8M$:
+\[
+\begin{array}{c|rr|rr}
+ &\multicolumn{2}{c|}{\text{radius}}&
+       \multicolumn{2}{c}{\text{angle}}\\
+ L_3 &76&-1.97858606&21&5.53341471\\
+ S_2 &134&2.24571805&118&-4.37013312\\
+ S_3 &43&7.13609186&43&2.10314937
+\end{array}
+\]
+In each case adding the long bound to the smaller short bound
+gives a positive number. Consequently $k<50/39$ and $b_3^L>-.14$.
+The upper range $[.8,1.70]$ will be excluded by the two-sided
+test as part of this proof.
+
+
+\subsubsection{Upper bounds on the positive part}\label{a:budgets}
+
+We give the details of these bounds since it is important to
+interpolate with the same weights as on the negative side. A
+pivot on side $i$ is $B/(kH)$ with $B=be+cD_i+sw$.
+In $Y=xJ+hD_i$ the coordinate being measured is
+$X=x+\epsilon h$. In particular the root condition is $x\le1$,
+not $X\le1$. Put
+\[
+    H_p(x)=A-dx,\quad A=kH/c,\quad d=(b+\beta z)/c.
+\]
+The pivot implies $h\le H_p(x)$. For $x<0$ only $\epsilon>0$
+contributes, with upper budget
+\begin{equation}\label{a:tail}
+ 12\int_{-\infty}^0\int_0^{(A-dx)_+}
+        (x+\epsilon h)_+^2\,dh\,dx=\epsilon^3 A^4/(1-\epsilon d)
+\end{equation}
+when $1-\epsilon d>0$. It is enough to interpolate this at
+parameter corners when $A,d$ are separately convex. Indeed
+the right side is increasing and jointly convex in these arguments,
+as follows by taking two derivatives. Here
+$d_{zz}=(3b+\beta(4-z))/(4c^5)>0$ on the long ranges.
+
+For $0\le x\le1$, let $h_\omega(x)\ge0$ be upper heights at the
+corners, with outward allowances as specified below. Suppose that
+$\E h_\omega$ bounds the height above zero under the product law
+on the endpoints. Integrate at the corners using
+\[
+     F_x(H)=\frac4\epsilon\{(x+\epsilon H)_+^3-x^3\}.
+\]
+This is increasing in $H$. For $\epsilon>0$ it is convex.
+For $\epsilon<0$, $F_x(H)+12|\epsilon|x H^2$ is convex, so it
+suffices to add to the integral at corner $\omega$ the correction
+\begin{equation}\label{a:variance}
+        3|\epsilon|\int_0^1 x\sum_j
+                (h_\omega(x)-h_{\omega^j}(x))^2\,dx ,
+\end{equation}
+where $\omega^j$ flips bit $j$. Indeed the Jensen error is at
+most $12|\epsilon|x\operatorname{Var} h_\omega$. For independent
+coordinates the variance is at most the sum of the expected
+conditional variances obtained by varying one coordinate at a
+time. This follows by conditioning on all but the last bit,
+applying induction to the conditional mean and using convexity
+of the square. Each conditional variance is bounded by one
+quarter of the squared difference. Piecewise linear heights
+therefore require only integration of cubics, splitting also
+at zeros of $x+\epsilon h_\omega(x)$.
+
+\paragraph{Second pivots on either arm.}
+Here $H=P(b)=2g^2/(g+b)$, with
+$P''=6((1+2b^2)/g-2b)>0$. We have $P>b+.048$ on the ranges
+in the table since $bg\le b^2+1/2$ and $g+b<3.01$.
+Thus $H_p>0$. For the $z$ interpolation on $[z_0,z_1]$ use
+\begin{equation}\label{a:curv}
+   (H_p)_{zz}=\frac{3(kH-xb)-\beta x(4-z)}{4c^5}.
+\end{equation}
+Any bound $-C$ below this derivative with $C\ge0$ allows a
+height addition $C(z_1-z_0)^2/8$ at both ends. The bounds in
+$b,k$ follow by separate convexity.
+
+For some $x$ intervals near $1$ the first pole gives a smaller
+height. Put $p=2q_1-e$ and $n=B/g$. Then $|p|\le1$ and
+\[
+ p\cdot n\ge t_0=(1-(k-1)b/g)/k .
+\]
+Where we use this test the corner with largest $b,k,z$ satisfies
+$t_0>0$, $t_0^2+c^2/g^2>1$. By monotonicity $p\cdot D_i>0$
+throughout the box. Choose $\alpha>0$ at an $x$ endpoint and set
+\[
+ V=\alpha(g-(k-1)b)+x-2,\quad U=x-\alpha kb,\quad
+ W=\alpha k-\beta x,\quad R^2=V^2-U^2-zW^2 .
+\]
+Check $V>0$, $R^2>0$ at all corners. They hold between the
+corners. Indeed $R^2$ is affine in $z$ and concave in $b\ge0$,
+as is seen by expanding the quadratic term in $\alpha$ as
+$\alpha^2[c^2 k^2-(k-1)(k+1+2b^2+2bg)]$. The term in
+$\alpha$ is $2\alpha[kx(b+\beta z)-(2-x)(g-(k-1)b)]$.
+Positivity of $R^2$ prevents a change of sign of $V$. In $k$
+use convexity of the cone $V>|(U,\sqrt z W)|$.
+
+At height $h=\alpha kc-R$ we have
+$p\cdot Y\ge\alpha kg t_0-|Y-\alpha k B|=2-x$. This bounds
+the height allowed by $q_1$. Use $h_+$ and interpolate in $x$
+on each piece using the same physical pole at both endpoints.
+For $b$ use concavity of $R^2$ and for $k$ use concavity of
+$\sqrt{V^2-|u|^2}$ on $V>|u|$. The latter follows by writing it
+as the infimum of $(V-v\cdot u)/\sqrt{1-|v|^2}$ over $|v|<1$.
+For $z$ we have
+\[
+ h_{zz}=-\alpha k/(4c^3)+W^4/(4R^3).
+\]
+Where $h\ge0$ one may replace $R$ in the denominator by $\alpha kc$
+and use $W^4\ge(\alpha k)^4-4(\alpha k)^3\beta x$. Thus for $h_+$
+one may use a curvature allowance with
+\[
+ C=\min\left\{\frac{\beta x}{c_{\min}^3},
+ \frac14\left(\frac{\alpha k}{c_{\min}^3}
+                  -\frac{W^4}{R(z_0)^3}\right)_+\right\},
+ \qquad c_{\min}=\sqrt{1-z_1}.
+\]
+In the second estimate $R$ decreases weakly with $z$. At a
+switch to the positive part the derivative can only jump upwards.
+The calculation \code{f39check.py} for the positive tables treats
+$24+34$ boxes with 64 length subintervals each. The 17 common
+length knots, in thousandths, are
+\[
+\begin{gathered}
+ 1000,\ 1001,\ 1002,\ 1004,\ 1006,\ 1009,\ 1013,\ 1018,\ 1025,\\
+ 1035,\ 1050,\ 1070,\ 1095,\ 1125,\ 1165,\ 1215,\ 1285 .
+\end{gathered}
+\]
+
+\paragraph{The short third pivot.}
+This pivot needs a different length scale. Set
+\[
+ W_0=.54+.72b,\qquad W=\begin{cases}
+ W_0 & b\le 9/13,\\
+ g C_3(b/g)& b\ge 9/13,
+ \end{cases}
+ \qquad H=g^2/W,\qquad k=W/(gr_3^S).
+\]
+Indeed $W$ is the maximum of $S_2\cdot B$ under the angular
+radius bound and $d_2^S\ge.8$. At polar angle $a$ with positive
+projection, the maximum is
+$g\cos^2(a/2)\cos(\theta_3^S-a)$. Its logarithmic derivative
+vanishes at $a=2\theta_3^S/3$ and the upper limit is
+$2\arctan(1/3)$. The change occurs at
+$\cot(3\arctan(1/3))=9/13$. Hence
+$W_0\le W\le g C_3(b/g)$ and $W\ge S_2\cdot B\ge gr_3^S$,
+so still $1\le k<50/39$. Using any $p=\tan(a/2)\in(0,1/3]$
+gives the convex upper bound
+\[
+     H\le P_p(b)=\frac{(1+b^2)(1+p^2)^2}{2p+(1-p^2)b}
+\]
+when the denominator is positive. For a box $l\le b\le u$
+use the maximum of the pivot heights with $H$ replaced by
+$P_p$ at $l,u$ up to a cutoff $\rho$ in $[0,1]$.
+
+Where $\rho<1$, use $S_2=a_0 e+u_s D_i+v w$ on the rest.
+With $q_\perp=(u_s^2+v^2)^{1/2}$ and $L=4/3$,
+\[
+ a_0\ge L q_\perp,\qquad 1-a_0\ge3q_\perp^2/4 .
+\]
+The second follows at the maximal length $(1+d_2^S)/2$ from
+$8(2+d_2^S)\ge3(1+d_2^S)^3$. If $u_s\le0$, then
+$S_2\cdot B\le b_++\sqrt{z_1}/L$ and also, for $l>0$,
+$S_2\cdot B\le b+z_1/(3l)$ by completing the square.
+The tests against $W_0/k$ exclude this possibility.
+Set $q=k/W_0$, $d_*=L(x-bq)$, $f=q-\beta x$.
+If $d_*>\sqrt z|f|$, the height
+\[
+ h_*=qc-\sqrt{d_*^2-zf^2}
+\]
+has $S_2\cdot(Y-qB)\ge d_*q_\perp-d_*q_\perp=0$. Hence it
+bounds the height above. Since $d_*=q+L(x-k/.72)$,
+$d_*-\sqrt z|f|$ increases with $q$, and $h_*$ decreases weakly:
+$(d_*-zf)^2-c^2(d_*^2-zf^2)=z(d_*-f)^2$.
+Use the smallest $q$, at $u$, and interpolate in $k$ by
+convexity. For $z$ the lower curvature bounds are
+$-\beta x/c_{\min}^3$ on the pivot piece and
+$-q/(4c_{\min}^3)$ on the predecessor piece. Apply
+\eqref{a:variance} to the two bits $k,z$.
+The 213 boxes checked by \code{s40replay.py}, 203 with
+predecessor cuts, give the common upper budget
+\begin{equation}\label{a:short3}
+      3.06+6.18(k-1)+\frac{z}{.08}\{.19+.55(k-1)\}.
+\end{equation}
+It may be sampled on any finer product grid.
+
+\paragraph{The long third pivot.}
+Write $\phi=\theta_3^L/3$, $u=\cos\phi$, $V=gu^3$,
+$H=g/u^3$. Differentiation using $4u^3-3u=b/g$ gives
+\[
+     V'=u^2(2u^2-1),\qquad V''=2u/(3g^3),\qquad
+     H''=4/(3g^3u^5).
+\]
+Use a chord $g_+$ of upper values and a chord $V_-$ of lower
+values reduced by $(\Delta b)^2/12$. For $b\ge.8$ the pivot
+alone suffices by \eqref{a:tail} and \eqref{a:curv}. For
+$-.14\le b\le.8$ we use three additional tests. In each
+$x$ interval the same pole must be used at both ends.
+
+In the first two tests set $p=\lambda k$, $W=p-\beta x$ with
+$\lambda>0$. The test pole imposes
+\begin{equation}\label{a:double}
+       R\le (U^2+zW^2+(pc-h)^2)^{1/2}.
+\end{equation}
+The formulae are as follows.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+\item For $L_1$ use $v>0$,
+$U=p(b+vg_+)-x$ and $R=4\lambda V_--pg_+/(2v)-U-2$.
+Indeed $L_2$ belongs to the ball of diameter $[0,L_1]$, so
+$2|L_3|\le |L_1|+L_1\cdot B/g$. Also
+$|L_1|\le v L_1\cdot e+1/(4v)$.
+Consequently $\alpha=2L_1-e$ satisfies
+\[
+ \alpha\cdot(B+vg_+ e)\ge 4V_-/k-g_+/(2v)-b-vg_+ .
+\]
+Here replacing $g$ by $g_+$ decreases the left side by at most
+$v(g_+-g)$, covered on the right. Multiply by $p$ and subtract
+$\alpha\cdot Y\le2-x$. This gives \eqref{a:double}.
+\item For $L_2$ use $v>1/2$, $U=pb-x$ and
+$R=((\lambda V_--1)(4-v^{-2})-U)/(2v)$.
+Indeed $L_2\cdot(pB-Y)\ge\lambda V_--1$. Bound this projection by
+the order-three angular envelope (two comparisons and a projection)
+and use
+$C_3(t)\le(2v+t)/(4-v^{-2})$, obtained from the tangent to
+$4a-3a^{1/3}$ at $a=v^3$.
+\end{enumerate}
+
+Check $R>|(U,\sqrt zW)|$ and $pc>H_p(x)$, the latter by
+$p(1-z_1)>kH_{\rm up}-x(b+\beta z_0)$. Cone convexity and
+convexity of $H$ suffice at corners. Thus use the upper ordinate
+$pc-\sqrt{R^2-U^2-zW^2}$. To justify interpolation in $x$,
+a positive transverse coefficient gives an affine upper height
+at most this value, since heights immediately above it violate
+\eqref{a:double}. If the coefficient is nonpositive, join the
+two heights $pc$ instead. Both violate the same pole inequality
+and lie above the pivot heights. The intervening segment does
+also, so there is no feasible height in this interval. In both
+tests take positive parts, use separate convexity in $b,k$ and
+use the first curvature allowance $\beta x/c_{\min}^3$ as in
+the second-pivot calculation.
+
+The third auxiliary test uses $b_2^L\ge.8$. Write
+$L_2=\rho(te+\xi)$ with $\xi$ transverse and unit, $t\ge.8$.
+Then $1/\rho\ge P(t)\ge1.57644+.3069(t-.8)$ by the tangent
+at $.8$. Take $\delta\ge0$ and put
+\[
+ p=k(1+\delta)/V_-,\quad U=pb-x,\quad W=p-\beta x,\quad
+ R=1.57644\delta-.8U .
+\]
+Check $V_-/k>\sqrt{b_+^2+z}$, $U\le.3069\delta$ and
+$R>\sqrt z|W|$. The first inequality forces $L_2\cdot D>0$
+since $L_2\cdot B\ge V_-/k$, $L_2\cdot e\ge0$ and $|L_2|\le1$.
+At $h=pc-\sqrt{R^2-zW^2}$ we have
+\[
+ L_2\cdot(pB-Y)\le\rho(tU+R)\le\rho\delta P(t)\le\delta ,
+\]
+so $L_2\cdot Y\ge1$. For the parameter tests take the largest
+$z$ and clear $V_-$, using convexity for the norm. For interpolation
+in $k,z$ use the previous argument. In $b$ it is $V_-h_+$ that
+is convex by the cone argument. Passing from that interpolation
+to linear interpolation of heights $h_0,h_1$ costs at most
+\[
+          \frac{((V_1-V_0)(h_1-h_0))_+}{4\min(V_0,V_1)}
+\]
+at both ends, where $V_i$ are the two values of $V_-$.
+Indeed the exact excess at proportion $r$ is
+$r(1-r)(V_1-V_0)(h_1-h_0)/V_-$. This calculation applies to
+each pair of corner upper bounds, before averaging in $k,z$.
+
+The positive tables are checked by \code{h40review.py} for the
+upper range and \code{s41replay.py} and \code{h41control.py} for
+the other range. The latter use 46 tables \code{a41q} with
+26 replacements \code{a41r} in the central slope calculation,
+on cotangent intervals with left endpoint from $.04$ to $.44$
+inclusive. In total there are 4608 small boxes. For clarity, the
+cotangent knots for $L_3$ in the two ranges, in thousandths, are
+\[
+\begin{gathered}
+ -140,-80,-20,40,90,130,170,200,230,260,290,320,\\
+ 350,380,410,440,480,520,560,600,650,700,750,800,\\
+ 850,900,1000,1100,1200,1300,1400,1500,1600,1700 .
+\end{gathered}
+\]
+Use $z=0,.04,.08$. On the first six intervals one may discard
+lengths below knots with zero-based indices $9,8,6,4,3,1$.
+This follows from the bound with $\alpha=\arctan(5/4)$ above
+evaluated at each right endpoint, since $\cot(3\alpha/2)>.215$.
+
+\subsubsection{Lower bounds and assignments}
+
+We explain how to read the negative rows. The height of a pivot is
+\[
+     \frac{kH+(b+\beta z)t}{c-\epsilon(b+\beta z)} .
+\]
+Use the pivot intercept rounded up as an upper bound on the
+smallest intercept. Use a lower bound for the row itself.
+If a row can be omitted for one sign at a slope knot, its
+intercept must be above the reference on the incident intervals
+where the omission is used. For example, at an endpoint where
+omission is disabled next to one where it is enabled we may
+replace $h-vt-\ell H_*$ by $(1-\ell)h-vt$ when $h\ge H_*$,
+where $h$ is a lower intercept and $H_*$ an upper reference.
+This weakens the estimate in the correct direction even with
+the original assignment fixed. Hence all predecessor choices are
+checked at both ends, including disabled ends in these comparisons.
+For the 58 second-pivot tables \code{z40flags.py} checks
+492336 such endpoint incidences. The least excess before length
+scaling is $13\cdot10^{-6}$ and the two roundings after scaling
+cost less than $2\cdot10^{-6}$. The slope test of
+Section~\ref{a:slopes} for these tables uses
+\[
+              24(37\cdot35+35\cdot15)+34(24\cdot28)=66528
+\]
+rectangles. Of these 774 use the direct test. For the 46 long
+third-pivot tables in the lower range, \code{h40mreview.py}
+checks 66010 rectangles, 1235 by direct tests. All other
+rectangles in these counts use a predecessor.
+
+For $S_3$ use knots $-.09,.20,.95,1.62$, upper intercepts
+$k$ times $2.250,1.575,2.250$ respectively and check them
+with $P_p$ for $p=1/3,1/3,1/5$. The two outer intervals use
+identical rows. For the $S_3,S_4$ heights and then $S_5$, set
+$m=|Y|$, $U=B\cdot Y$ for $Y=-tJ+hK_S$ and invoke
+\[
+        k S_i\cdot Y\le(gm/H)C_j(U/(gm)),\qquad
+        j=2\ (i=3,4),\quad j=3\ (i=5).
+\]
+Here $K_S=-D+\tau J$. The nodes scaled by $k$ are valid if
+the right side is less than one. For instance, to check this
+with $G=g^2$, take a positive affine lower bound $F$ for $H$.
+To the left of $9/13$ check $G\ge W_0 F$, and to its right
+$F<8$ and $(4G-bF)^3\ge27G^2F^2$. With $\bar U\ge U$ and
+$8F>gm$, sufficient checks are
+\[
+ \begin{array}{c|l}
+ 2&2F-\bar U>0,\quad(2F-\bar U)^2>Gm^2,\\
+ 3&(4F-\bar U)^3>27F Gm^2 .
+ \end{array}
+\]
+They follow from $C_2$ and the increasing inverse of $C_3$.
+For $ch$ use a tangent to $c$ for $h\ge0$ and a chord for
+$h<0$. The checks in \code{s40replay.py} clear denominators
+after mapping each interval $[l,u]$ by $x\mapsto(l+ux)/(1+x)$.
+The constant and leading coefficients include both ends. The
+common row is \code{Y0}, the terminal rows are \code{Y2,Y1,Y2}
+and the respective numbers of assignable terminal knots are
+$5,10,5$.
+
+\paragraph{The opposite side.}
+Here are the always retained rows for the two choices on the
+long side. Take the minimum of the rows at the given end. They
+control the prefix and reverse constraints, in addition to the
+pivot and later rows at their own end.
+\[
+\begin{array}{c|ll}
+  & L & S\\
+ L_2&1.99+.28t &1.85+.50t,\quad 2.16+.10t\\
+ L_3&1.65+.42t &1.45+.55t,\quad 1.73+.21t
+\end{array}
+\]
+For $S_3$ retain also $1.65$ on the short side. The reverse
+case $L_7\cdot K_L\le0$ requires extra rows there. For $L_2$
+take the successive chords through
+\[
+\begin{gathered}
+ (0,1.95),\ (1.4,2.202),\ (1.7,2.142),\\
+ (1.95,1.962),\ (2.1,1.602),\ (2.14,1.262).
+\end{gathered}
+\]
+For $L_3$ use the seven lines $I+dt$ given below, with the
+start times on the lower envelope.
+\[
+\begin{array}{c|rrrrrrr}
+  t&0&.4&.8&1.2&1.6&1.9&2.10\\
+ I&1.56&1.61&1.77&1.95&2.03&2.505&17.415\\
+ d&.375&.25&.05&-.10&-.15&-.40&-7.50
+\end{array}
+\]
+A common factor $1\le\lambda\le k_L$ on the intercepts and
+start times of these extra rows is permitted, to time
+$2.14\lambda$. Indeed the projection bound from the pivot is
+homogeneous in the tested point with the factor $1/k_L$.
+For the original nodes use the diameter ball for a first pole,
+the earlier angular bound for the prefix and the angular
+projection from the pivot for a successor. For example if a
+pivot has radius at most $\rho$ and the cosine to a test point
+of length at most $m_1$ is at most $d_0$, one can check
+$\rho m_1 v^j<1$, $\cos(\pi/j)<v\le1$ and $T_j(v)\ge d_0$,
+with $T_j$ the Chebyshev polynomial. Affinity of the physical
+inequality joins the nodes. See \code{a39inverse.py} and
+\code{s40inverse.py} for the reverse tests.
+
+\subsubsection{Terminal directions and outcome}
+
+For $L_2$ and for $L_3$ with $b_3^L\le.8$, split the final
+direction into reverse and positive transverse coefficient.
+For the latter put $v=-L_7\cdot J/(L_7\cdot K_L)$. The head
+$v\le.7$ uses the lower tail and all nodes through $.7$ on
+both signs. From $.7$ to $.9$ use the three nodes $.7,.8,.9$,
+on both signs for $L_2$ and with the checked assignment for
+$L_3$. The next fifteen intervals have endpoints in thousandths
+\[
+ \begin{gathered}
+ 900,\ 1250,\ 1560,\ 1750,\ 1900,\ 2050,\ 2180,\ 2310,\\
+ 2450,\ 2610,\ 2850,\ 3300,\ 4200,\ 6200,\ 9800,\ 14286 .
+ \end{gathered}
+\]
+They allow assignment to sign zero by interchanging the signs
+if necessary. Even the additional downward caps $38$ and $38.8$
+on normalized lower intercepts in the last interval leave them
+above the reference. For $v\ge14.286$ the direct affine estimate
+has slope at least $2.144185$ for $L_2$ and $2.144399$ for $L_3$
+in the normalized intercept. Use
+\[
+               T=\min(2.32,10^{-3}\lfloor2140\lambda\rfloor)
+\]
+there and in the reverse case. Here $\lambda$ is the left length
+knot of the group. The breakpoints for $L_2$ are $1,1.035,1.095,
+1.285$. For the lower $L_3$ range take indices $0,6,9,12,16$
+on the upper $z$ interval and just $0,16$ on the lower.
+A mixed trial is limited to $t\le T(1-\ell)$. Only the axis
+test on the sign omitting the last pole in the high slope tail
+can be extended to $2.32$. Its extended part is never required
+in the all-row correction.
+
+For $L_3$ with $b_3^L\ge.8$ there are 20 boxes, using a separate
+threshold $v_*$ in each. All knots through the threshold are
+retained on both signs, and the remaining knots, starting with
+the threshold itself, permit assignment to sign zero. The least
+verified tail slope is $2.327268$. Use $2.32$ for the common
+cutoff in both positive cases and $2.14$ for the reverse case.
+
+In each calculation the pair of arms has a common $z$ endpoint,
+common trial regions on each sign, and separate cotangent and
+length coordinates. There are four complementary mask choices
+per arm, thus $4\cdot4$ choices for the pair. The minimum over
+the four sign-zero axis entries on each side includes the
+choice retaining all rows. The omitted rows on the other sign
+still enter the mixed minima with the reference deduction.
+The first integration groups estimates using componentwise
+minima. The second can take a lower envelope of several early
+slopes before integrating, retaining the least dependent late
+intercept in that group. The late flag is common to the group.
+This is valid by monotonicity. The chord across skipped length
+nodes of a minimum of affine lower rows is a lower bound by
+concavity. Positive budgets still use all 17 knots.
+The grid for quadrature can change between corners because the
+trial domain, order and assignments are fixed before triangulation.
+The sign and neighboring-knot checks are collected in
+\code{s45switch.py}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Five and seven. Maximum upper bounds on the two-sided
+score times $10^7$. The two numerical columns use different
+integration rules on the same geometry. A row without a short
+pivot specified covers both choices.}
+\label{a:57scores}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Pivots & Terminal range & First & Second\\
+\midrule
+$L_2,S_2$ & reverse & $-572202$ & $-550924$\\
+ & $v\le.7$ & $-1461175$&$-1446089$\\
+ & $[.7,14.286]$ & $-331$&$-31$\\
+ & $v\ge14.286$ & $-552356$&$-513446$\\
+$L_2,S_3$ & reverse & $-1243867$&$-1239454$\\
+ & $v\le.7$ & $-4133742$&$-4128436$\\
+ & $[.7,14.286]$ & $-77541$&$-2051$\\
+ & $v\ge14.286$ & $-1181234$&$-1179469$\\
+\midrule
+$L_3$, $b\ge.8$ & reverse & $-4188561$&$-4115932$\\
+ & $v\le v_*$ & $-6083270$&$-6096618$\\
+ & $v\ge v_*$ & $-1270530$&$-1249519$\\
+\midrule
+$L_3$, $b\le.8$ & reverse & $-87942$&$-68958$\\
+ & $v\le.7$ & $-163822$&$-160961$\\
+ & $[.7,.9]$ & $-118072$&$-103116$\\
+ & $v\ge14.286$ & $-4816$&$-2659$\\
+\quad with $S_2$ & $[.9,14.286]$ & $-23$&$-106$\\
+\quad with $S_3$ & $[.9,14.286]$ & $-65854$&$-129144$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For example, in the last two lines of Table~\ref{a:57scores}
+each integration has $2\cdot2\cdot15=60$ batches of corner
+combinations. The first uses $46(34+2)=1656$ combinations
+per batch, the second $46(34+3)=1702$ because it treats the
+identical short profiles separately. With $S_2$ the numbers of
+terminal groups are $29679008$ and $30109624$.
+These are upper bounds on a necessary score, not stability
+margins. The negative signs exclude the entire pair of paths
+under the given mark condition. The calculation is collected
+in \code{a41close.py} with \code{--all}.
+
+\subsection{Four and eight}\label{a:48}
+
+In both entries the marked point is on the long arm, so
+$\min_i e\cdot L_i\le-1/3$. In this part use the angular scale
+$a_i=r_i/C_i(d_i)$ throughout, including at $S_3$.
+The $a_i$ are nonincreasing along an arm by the angle triangle
+inequality and concavity of the logarithm of cosine.
+
+\subsubsection{Choice of the two directions}
+
+The first reduction keeps a single projected direction of $L_8$
+through an entire meridian calculation. To see the improvement,
+take coordinates in the meridian of $e,L_2$, and write the
+projection of $L_8$ as $\rho v_\phi$, $v_t=(-\cos t,\sin t)$.
+If $\rho=0$, $\phi$ can be arbitrary. For $y=\rho/r_8^L$,
+$n_2^L\cdot n_8^L=-y\cos(\theta_2^L+\phi)$. Thus
+\begin{align*}
+ L_8\cdot v_t
+ &\le r_2^L\,B(-\cos(\theta_2^L+\phi))(\cos(t-\phi))_+,\\
+ B(u)&=\max_{0\le y\le1}yC_6(yu)
+ =\begin{cases}
+ C_7(-1)/(-u),& u<-\cos(\pi/7),\\
+ C_6(u),&u\ge-\cos(\pi/7).
+ \end{cases}
+\end{align*}
+Indeed with $yu=\cos(6\alpha)$ the derivative in $y$ is
+$\cos^5\alpha\sin(7\alpha)/\sin(6\alpha)$. Take the maximum
+with the bound from $L_2$ through $L_7$, then the minimum with
+the unrestricted bound from $L_2$ through $L_8$. All rays in
+the section use the same interval for $\phi$.
+
+Here is the order of the initial tests. The modules are listed
+as a group under \code{a52audit.py --prefix}.
+\begin{enumerate}[leftmargin=*]
+\item The prefix bounds are
+\[
+  d_2^S>0,\quad d_3^S<.8,\quad a_2^S,a_3^S>.78,\quad
+  a_2^L,a_3^L,a_4^L>.616.
+\]
+In the short-radius test the support in direction $v$ on that
+arm, including the root, is bounded by the larger of $C_3(e\cdot v)$
+and $.78C_5(e\cdot v)$. Thus the long arm must give the axial
+support. For $d_2^S\le0$ this last fact is a hypothesis.
+For $d_3^S\ge.8$ and $\psi=\angle(e,v)\ge1.4$ the late short
+support is bounded by
+$C_3(.8)C_2(\cos(\psi-\arccos(.8)))$ by maximizing over the
+third polar angle. For a long-radius failure at $j\in\{2,3,4\}$,
+test $v=-e\cos\delta-v_j^L\sin\delta$ with
+$\cos\delta=99/101$ or $\delta=.2$. Before $j$ use
+$C_4(-\cos\delta)$. If $\theta_j^L\ge\delta$ the total angle via
+$n_j^L$ is $\pi+\delta$, giving the bound
+$.616\cos^9((\pi+\delta)/9)$. Otherwise at most seven angular
+factors remain over an angle at least $\pi-\delta$, giving
+$.616C_7(-\cos\delta)$. All three are below $\cos\delta/3$,
+so the short arm must provide the missing support. The meridian
+tests with these restrictions are the ones recorded in
+\code{z41prefix} and \code{z41short}.
+
+\item The two-meridian bound \eqref{a:meridian} first excludes
+$-.334\le d_2^L\le.10$. The lower end suffices by
+$r_2^L\ge1/3$ and $r_2^L\le(1+d_2^L)/2$. Next exclude
+$a_i^L\in[.616,.78]$ in the order $i=4,3,2$, imposing
+$d_j^L\ge.8$ for $2\le j<i$. For $i<4$ one only needs
+$d_i^L\le.8$, since otherwise the bound at $i+1$ applies.
+In particular $d_2^L>.10$ and $a_2^L>.78$.
+
+\item Lower the predecessor cutoff on the long side to $2/3$.
+If $d_i^L\ge2/3$, then $r_i^L/d_i^L\le(3/2)C_i(2/3)$ by
+concavity. Thus for $i=2,3,4$ one may use balls with diameters
+$[0,\lambda e]$ for $\lambda=1.25,1.335,1.374$ respectively.
+The third and fourth radii use the boxes
+\[
+ \begin{array}{c|cc|l}
+ i&d_i^L&a_i^L&\text{condition}\\
+ 4&[-1,1]&[.616,.8]&d_2^L,d_3^L\ge2/3\\
+ 3&[-1,.666667]&[.616,.8]&d_2^L\ge2/3 .
+ \end{array}
+\]
+Test in this order, again using monotonicity of $a_i^L$.
+If also $d_4^L\ge2/3$ under the first condition, choose
+$L_5$ when $d_5^L\le.8$, otherwise $L_6$. The latter must
+have $d_6^L<.8$ since $C_3(-.8)<1/3$. Use $[-1,.8]$
+for the chosen cosine and $[.333333,1]$ for either radius
+or normalized radius. The exclusion uses the two meridians
+and, for the radius tests, also cones as in
+\eqref{a:tetra}. This proves
+\[
+ \begin{aligned}
+ d_2^L\ge2/3&\ \Longrightarrow\ a_3^L>.8,\\
+ d_2^L,d_3^L\ge2/3&\ \Longrightarrow\
+                  a_4^L>.8,\quad d_4^L<2/3 .
+ \end{aligned}
+\]
+The diameter for the predecessor of $L_4$ here must allow
+$d_3^L$ all the way down to $2/3$.
+
+\item When $d_2^L,d_3^L\ge2/3$, temporarily choose $L_4$.
+The large azimuth test \code{z41MN.py} uses this same weaker
+predecessor bound. It covers $s\ge.5$ and the intermediate
+test extends down to $.282$, so $z<.08$.
+Pair $L_4$ with $S_3$ when $d_2^S\ge.8$, otherwise $S_2$.
+For the latter impose also $d_3^L\ge.74$. The two section-ratio
+calculations below exclude these cases.
+\end{enumerate}
+
+\paragraph{The temporary fourth pivot.}
+The ranges for $(d,a)$ are $[-.197,.666667]\times[.8,1]$ at
+$L_4$, $[-.20,.80]\times[.78,1]$ at $S_3$ and
+$[0,.8]\times[.78,1]$ at $S_2$. The lower angular limits use
+\[
+  a_i\le C_{i-1}(\cos\alpha)
+           \cos(\theta_i-\alpha)/C_i(\cos\theta_i)
+       \quad\text{if}\quad
+  \theta_{i-1}\le\alpha,\quad \theta_i\ge i\alpha/(i-1)
+\]
+by the same maximization as in \eqref{a:third66}. For $L_4$
+take $\cos\alpha=2/3$ and evaluate at cotangent $-.20$.
+For $S_3$ take $\cos\alpha=.8$ and evaluate at cosine $-.20$.
+
+For $(L_4,S_3)$ use $(\beta,\tau,T)=(.85,.24,2.22)$,
+for $(L_4,S_2)$ use $(1,.25,2.28)$. At $X=-t$ use the strip
+\[
+       -\min(1.82,1.14+t/2)\le y\le1.75,\qquad
+       x=-t-\tau y .
+\]
+The prefix ball test is
+$1.335(\sqrt{(1+.08\beta^2)x^2+y^2}+x)<2$.
+By convexity check the boundary values at $0,1.36,T$.
+For the long arm test orders four and five from $L_4$,
+and for the short arm order two from $S_3$, or orders two
+and three from $S_2$. These give an opposite endpoint and
+a height on the nominal side at every knot, possibly negative.
+Apply Lemma~\ref{a:chord} to the last row at each end separately.
+A negative sum of endpoint heights still bounds the width below.
+
+For the upper positive budget take either the pivot or the
+predecessor on each $x$ interval. For a predecessor with
+cotangent $t\ge B$ use
+\[
+ \frac{\sqrt{1+t^2}}{C_{i-1}(t/\sqrt{1+t^2})}
+           \ge D_0+C_0(t-B).
+\]
+The triples $(B,D_0,C_0)$ are $(.8944,1.5118,.5093)$ at
+$L_4$ and $(1.333,1.8516,.6665)$ at $S_3$ for the first
+pair. At $L_4$ use $(1.100195,1.629419,.625987)$ for the
+second pair. These are lower tangents weakened at both value
+and slope, checked by \code{h42N.py} and \code{h42R.py}.
+The proof of the third auxiliary test in
+Section~\ref{a:budgets} applies with $B$ now denoting the
+lower cotangent. Equivalently, use the unit pivot $n$ and
+$p=(1+\delta)/r$, $U=p d_i-x$, $W=p\sqrt{1-d_i^2}-\beta x$.
+Require $r^2>(d_i)_+^2+z(1-d_i^2)$, $U\le C_0\delta$ and
+$R=D_0\delta-BU>\sqrt z|W|$. The upper height is
+$pc\sqrt{1-d_i^2}-\sqrt{R^2-zW^2}$. At $S_2$ one can instead
+bound $(2S_1-e)\cdot Y$ below from the cap
+$(2S_1-e)\cdot n\ge 2r-d_i$ by resolving $Y$ along $n$ and
+orthogonal to $n$.
+
+In the four successive $z$ bands of width $.02$ the first pair
+uses thresholds $37.30$, $38.15$, $39.00$, $39.85$ for the short
+contribution to $N-8M$, and their negatives for the long
+contribution. The second pair uses $35.80$, $36.23$, $36.66$, $37.09$
+in the first implementation. To see the strict signs, the sums
+of the two lower bounds in units of $10^{-6}$ are
+\[
+ \begin{array}{c|rrrr}
+  (L_4,S_3)&373&293&1229&210\\
+  (L_4,S_2)&6&322&209&1781
+ \end{array}
+\]
+by \code{h42M} and \code{h42Q}. Thus \eqref{eq:eight} is
+violated on each band.
+
+\paragraph{Returning to $L_3$.}
+We now use $L_2$ for $d_2^L<2/3$ and $L_3$ otherwise. In
+the latter case $d_3^L<.74$, and $2/3\le d_3^L<.74$ forces
+$S_2$. It would be incorrect to inherit the azimuth of $L_4$.
+For this interval \code{z41extension.py} uses
+$[.894,1.101]\times[0,1.334]$ in the \emph{new} cotangents,
+both scale orders and $.316\le s\le.5$. Larger $s$ is covered
+by the original wide-angle test for $L_3$, since $.74<.8$.
+For the lower ends the predecessor bound at $b_3^S=-.076$
+gives $a_3^S<.78$ and at $b_3^L=-.313$ gives $a_3^L<.80$.
+Hence $d_3^L>-.300$. For negative $d_3^L$ the meridian
+test \code{z41lower.py} uses $[-.300,-.05]$ paired with
+$S_2$ and $[-.300,0]$ paired with $S_3$, with transverse
+inner product in $[-1,-.5]$. These lie within the original
+third-pivot azimuth calculation.
+
+The resulting domains, enlarged outwards, are as follows.
+The short pivot is $S_2$ for $d_2^S<.8$ and $S_3$ otherwise.
+The last column counts cotangent rectangles per $z$ band.
+\[
+\begin{array}{c|ccl r}
+ & b_L& b_S&s\text{ below}&\#\\
+ L_2,S_2&[.10,.895]&[0,1.334]&.316&150\\
+ L_2,S_3&[.10,.895]&[-.076,1.334]&.300&150\\
+ L_3,S_2&[-.051,1.101]&[0,1.334]&.316&210\\
+ L_3,S_3&[0,.90]&[-.076,1.334]&.282&165
+\end{array}
+\]
+Use $z=0,.04,.08,.10$ and both $k_i=1/a_i$ in $[1,1.285]$,
+with the same 17 length nodes as before. Even at $S_3$ we
+retain the angular scale on both sides of $b=9/13$.
+For intervals with right end $b\le.692$, one can start at the
+last knot not exceeding $g C_3(b/g)/(.54+.72b)$, by the
+predecessor restriction. The alternative calculation uses
+the entire length range.
+
+\subsubsection{The terminal intercept and its competitors}\label{a:joint}
+
+We now have $\beta=.6$, $\tau=.16$. The two-sided comparison is
+sensitive to the deduction on a row assigned to the other sign.
+The bound needed is on $I-H_*$, where $H_*$ is the least physical
+intercept on this end. A large terminal intercept can force an
+intermediate one to be small. Bounding them separately can
+lose this information.
+
+\begin{lemma}[Joint intercept bound]\label{lem:joint}
+Let $P_0=n,P_1,\ldots,P_m$ be a comparison chain with $|n|=1$.
+Put $r_0=n\cdot K>0$, $x=P_m\cdot K>0$,
+$v=-P_m\cdot J/x$, and take $r\ge\max_{0\le i\le m} P_i\cdot K$.
+Take $p>0$, $w,v_0\in\R$, $\mu_i>0$ for $1\le i\le m$,
+and $\eta_i\ge0$ for $1\le i<m$, with $\eta_m=0$. Set
+\[
+ \lambda=1+w(v_0-v)/p^2>0,\qquad
+ \lambda r_0 |K| \sum_{i<m}\eta_i\le1 .
+\]
+Here and below the indices in these sums start at one. Suppose
+the symmetric tridiagonal matrix $M$ with $M_{ii}=\mu_i$ and
+$M_{i-1,i}=-\mu_i/2$ for $2\le i\le m$ is positive definite.
+With
+\[
+ \begin{aligned}
+ W_i&=\mathbf1_{i=1}\mu_1n-\eta_i K+
+      \mathbf1_{i=m}\{p^2K+w(J+v_0K)\},\\
+ F&=2p-r_0\sum_{i<m}\eta_i-
+            \frac14\sum_{i,j=1}^m(M^{-1})_{ij}W_i\cdot W_j
+ \end{aligned}
+\]
+we have
+\begin{equation}\label{a:jointbound}
+                    1/x-1/r\ \ge\ \lambda F-1/r_0 .
+\end{equation}
+If $P_j\cdot(J+uK)=0$ for an interior $j$, one may add any
+multiple of $J+uK$ to $W_j$.
+\end{lemma}
+
+\begin{proof}
+Write $d_i=P_i\cdot K$ and $d=\max_i d_i$ including $i=0$.
+Then $d\le |K|$, even if $r$ is larger, and
+\[
+ 1/r_0-1/r\ge(d-r_0)/(r_0 d)
+        \ge\lambda\sum_{i<m}\eta_i(d_i-r_0).
+\]
+By $P_{i-1}\cdot P_i\ge |P_i|^2$ and completion of squares,
+\[
+ p^2\lambda x-\sum_{i<m}\eta_i d_i
+ \le\sum_i W_i\cdot P_i-\sum_{i,j}M_{ij}P_i\cdot P_j
+ \le \tfrac14\sum_{i,j}(M^{-1})_{ij}W_i\cdot W_j .
+\]
+The optional addition does not change the linear sum. Combine
+these inequalities with $1/x\ge2p\lambda-p^2\lambda^2x$.
+\end{proof}
+
+Divide the physical chain from the pivot on by its pivot norm
+$R/k$ and take $r$ to be the greatest normalized transverse
+coefficient on the whole end. Thus the left side of
+\eqref{a:jointbound} multiplied by $k/R$ is $I-H_*$.
+The powers of $k$ are important here. The bound is affine in
+the last slope and concave in earlier slopes if the optional
+multipliers are fixed. A program for a box can therefore check
+the slope corners \emph{using the same multipliers}.
+For example, on the long side express $W_i$ in the three vectors
+$n,D,J$. If $B$ is the $3$ by $3$ matrix formed by the quadratic
+term, before taking the inner products of these basis vectors,
+then for $r'=\sum\eta_i$,
+\[
+ \begin{aligned}
+ F/R&=(A+Cz)/R+(H_0 c+U(b+.6z))/(gR),\\
+ A&=2p-\tr B,\quad C=-.36B_{33},\\
+ H_0&=-2B_{12}-r',\qquad U=-2B_{13}+.16r'.
+ \end{aligned}
+\]
+This follows from $D\cdot J=0$ and $n\cdot K=(c-.16(b+.6z))/g$.
+One can check the interpolation error in $b,z$ in the basis
+of Section~\ref{a:slopes}. For $b$ of either sign bound
+$r_0$ above using the smallest $g$ on the interval and the
+largest numerator. Positive leading minors and an exact
+matrix product test certify the matrix computation.
+
+Write $h$ for a lower value of $I/k$, $H$ for an upper value
+of the normalized pivot intercept and $D_*$ for a nonnegative
+lower value of $(I-H_*)/k$. The verifier requires one of the
+following tests across the entire slope rectangle and parameter
+box. All $D_*$ are zero, all satisfy $D_*\le h-H$, or all
+are bounded by the joint calculation of $\lambda F/R-H$,
+including its interpolation error. At a shared node take
+componentwise minima of the available bounds. With any
+positive-weight positive difference the physical row cannot
+be the reference, so it may be omitted in the unassigned axis
+test. Retaining it at zero-difference corners can only decrease
+that lower bound. The mixed lower bound there and at the other
+corners is
+\[
+                 k((1-\ell)h+\ell D_*)-vt .
+\]
+Decreasing $D_*$ to $\min(h,D_*)$ when the heights are
+nonnegative, or to zero for a small positive difference,
+is permitted. For example with integer rounding take
+$p'=\lfloor kh\rfloor$, $f'=\lceil k\max(h-D_*,1)\rceil$
+in the table units. Then $p'\le kh$ and $p'-f'\le kD_*$.
+Use $p'-f'\ell$ when enabled. The scan \code{s45switch.py}
+finds 24707 cells with zero gains, 113468 direct and 80705
+requiring the joint calculation. Among 9352 cells with both
+zero and positive entries, 1619 need the joint bound.
+
+One more consequence of \eqref{eq:turn-dual} is useful for the
+unbounded slope intervals. In \eqref{a:slopeformula} the
+orthogonality of the preceding direction $n'$ can be replaced
+by $\lambda_0 n'\cdot V\le0$. Indeed the discarded term is
+\[
+       \frac{P_0}2 |n'-R_0+\lambda_0V|^2
+                           -P_0\lambda_0 n'\cdot V .
+\]
+For $L_7$ followed by $L_8$ in the $L_2$ calculation take
+$j=7$ and $V=J+uK_L$. For a positive transverse coefficient
+and slope below $-.65$ or above $12$ use the respective
+endpoints and $\lambda_0\le0$ or $\lambda_0\ge0$. If the
+coefficient is nonpositive use the first endpoint when
+$L_7\cdot J\ge0$ and the last otherwise. Its actual constraint
+at the opposite end must still be kept. These sign checks in
+\code{z44angle.py} permit a gain at the outer columns without
+using an equality outside its valid interval.
+
+\subsubsection{Geometry and end intervals}
+
+The upper budgets for second pivots use the proof of
+Section~\ref{a:budgets} with $P(b)-b>.06$ and $|\epsilon|=.16$.
+For either third pivot use the four choices there for $L_3$,
+including the pivot itself. In the last test replace the
+tangent constants by
+\[
+ \begin{array}{c|rrr}
+ &t_0&P(t_0)\text{ lower}&P'(t_0)\text{ lower}\\
+ L_3&.8944&1.60995&.39997\\
+ S_3&4/3&50/27&2/3 .
+ \end{array}
+\]
+Thus require $U\le\delta P'(t_0)_{\rm low}$ and take
+$R=\delta P(t_0)_{\rm low}-t_0 U$. In the first test of
+this mode keep $\sqrt{b_+^2+z}$ even for negative $b$.
+On the long range $g-b>.38$, $c>.94$ and
+$.16(b+.6z)<.19$, so the upper budget including
+\eqref{a:tail} is finite. On the short range use the three
+bits in \eqref{a:variance}. The geometry verification is
+\code{a52geometry.py}, in particular the four sets of sizes
+$30,45,42,45$ for $L_2,S_2,L_3,S_3$.
+
+For the lower bounds the short fourth row uses the slope
+calculation with $j=3$ from $S_2$ or $j=2$ from $S_3$.
+The former uses the partition $1+2$ in the conditional test,
+the latter only the direct estimate. For $L_3$ the orders
+from $L_4$ through $L_8$ are $2,\ldots,6$ and the first two
+successors are retained on both signs. Keep the same physical
+$L_7$ slope in the test for $L_8$ as in its own row.
+Unbounded right tails of nonterminal slopes give at least
+$2.32$ for the normalized intercept derivative, except for
+$L_7$ where $2.25$ suffices with a reduced time limit.
+
+The permanent rows before taking any minimum are shown below.
+On the short side use $1.50+.50t$ in place of $1.69+.50t$
+when the short pivot is $S_3$.
+\[
+\begin{array}{c|ll}
+ & L_2 & L_3\\
+ \text{long end}&2.03+.47t&1.84+.50t\\
+ \text{short end}&1.69+.50t&1.69+.50t\\
+                 &1.93+.21t&1.90+.25t\\
+ L_7\text{ reversed}&1.75+.30t&1.69+.32t\\
+ \multicolumn{3}{c}{\text{also for reversed }L_7:
+           \quad 2.15-.07t,\quad 3.13-.57t,\quad 8.75-3.20t}
+\end{array}
+\]
+For $L_7$ the unscaled limit is $2.25$, for the other rows
+$2.32$. The tests use endpoint projections as before. For
+example, in the $L_3$ case $L_2$ belongs to the diameter ball
+with $\lambda=5/4$. At the short end use $L_2\cdot J\ge0$
+and
+\[
+ c L_2\cdot D\ge.8V-\sqrt{b_+^2+z}>-.1c ,
+\]
+where $V=g C_3(b/g)$ and the last strict bound is tested by
+subdivision. This gives $L_2\cdot Y\le .2704\sqrt{1.036}+
+.1(2.85)<1$ on the required row. The $S_3$ case uses the ball
+of diameter $[0,(9/8)e]$ for the two predecessors.
+
+For $L_8$ define $v=-L_8\cdot J/|L_8\cdot K_L|$. There are
+two cases.
+\begin{enumerate}[leftmargin=*]
+\item At the long end use $v\le2.25$, $2.25\le v\le18$
+and $v\ge18$. For the first interval one calculation uses the
+one-sided multiplier just proved. Alternatively split at
+$v_*$ and force the head on both signs. For $L_2$ take
+$v_*=1.05$ except on $[.85,.895]\times[.08,.10]$ in $b,z$,
+where it is $1.10$. For $L_3$ take $1.05$ for intervals with
+right endpoint at most $.9$ and $1.25$ otherwise.
+In the central range of 25 intervals the positive difference
+allows assignment to sign zero. In the upper tail use a
+\emph{direct} derivative bound $2.03$ or $2.026$ for $L_2$
+or $L_3$, respectively, with the intercept at $18$.
+
+\item At the short end the following rows $a-vt$ are valid
+as a lower envelope to time $2.03$, at unit scale.
+\[
+\begin{array}{c|rrrrrrr}
+ v\ (L_2)&-.34&-.14&.10&.40&1&3&8\\
+ a&1.67&1.77&2.01&2.46&3.54&7.44&17.44\\
+ v\ (L_3)&-.36&-.14&.10&.40&1&3&8\\
+ a&1.55&1.66&1.91&2.43&3.54&7.44&17.44
+\end{array}
+\]
+At every intersection $(T,h)$ between successive active rows,
+the test gives $I_8\ge k_L(h+vT)$. Thus between successive
+slopes we may use the corresponding convex combination of the
+intercepts. For the finite slope interval this gives a lower
+line for \emph{all} times, even beyond the end of the original
+envelope. At the left tail use $T=0$ and the smallest listed
+slope. For $v\le1$ retain the first five rows on both signs.
+For $1\le v\le3$ use the next interval, and for $v\ge3$ use
+the last interval with the terminal ray from $(2.03,1.20)$
+for $v\ge8$. From $v=1$ the smallest normalized intercept is
+$3.54$. The tests against the maximum short length $1.285$
+give excess at least $.846570$ and $1.342012$ for $S_2,S_3$.
+Importantly, when the lower intercept uses the left \emph{long}
+length $\kappa$, the deduction still uses the \emph{short}
+length $k_S$.
+
+One can also cover $v\ge3$ directly by one verified $(T,h)$
+and the bound $\kappa(h+3T)+\kappa T(v-3)$. For $L_2,S_2$
+the \code{z45support} tests use pairs
+\[
+ \begin{gathered}
+ (2.25,1.58),\ (2.19,1.37),\ (2.13,1.33),\ (2.09,1.22),\\
+ (2.06,1.20),\ (2.04,1.19),\ (2.03,1.20)
+ \end{gathered}
+\]
+on the successive intervals cut at $.10,.20,.30,.40,.50,
+.60,.70,.895$. In \code{a49joint} one can instead use
+$h=7.44-3T$ with $T=2.06,2.095,2.145,2.20$ on intervals with
+upper limit $.60,.50,.40,.30$, respectively.
+\end{enumerate}
+
+\paragraph{The two cutoffs.}
+The extra area available on just one sign is useful here.
+Suppose $I\ge I_0+A(v-v_0)$, $v\ge v_0$, $I_0>H\ge H_*$.
+Assign to sign zero, reflecting the two signs on both ends
+simultaneously if necessary. Then
+\begin{align*}
+ I(1-\ell)-vt&\ge I_0(1-\ell)-v_0t
+                      &&(t\le A(1-\ell)),\\
+ I-\ell H_*-vt&\ge I_0-\ell H-v_0t
+                      &&(t\le A).
+\end{align*}
+The second difference is at least $(A-t)(v-v_0)$.
+Thus on sign one the common mixed trial may extend to
+$t\le\min(A,T(1-\ell))$, with $T$ the limit for the other
+rows, for instance $T=\min(2.32,10^{-3}\lfloor2250\kappa\rfloor)$.
+The vertical wall contributes no $dt$ to the boundary integral.
+Sign one may also omit this row in its axis estimate. Use sign
+zero for the correction with all rows. This improvement uses
+a lower bound on the \emph{growth} of the excess in the tail.
+A bound on the excess at $v_0$ alone would not give it.
+
+\subsubsection{Checks of coverage}
+
+The positive and negative bounds now have the same weights in
+$b_L,b_S,z,k_L,k_S$ and all slope variables, using both copies
+of a shared endpoint when necessary. To change a trial polygon
+one must verify all eight $b_L,b_S,z$ corners for that new
+choice. In the first integration the kernels \code{a44group.c}
+and \code{a46group.c} group slopes and take separate minima of
+heights and gains, keeping the last predecessor index shared.
+When a coefficient is capped both height and usable gain decrease.
+In particular one may cap them both at $54$ after scaling.
+The second calculation uses \code{z43close}, \code{z44close},
+\code{z45close} for $(L_2,S_2)$, and \code{h44all},
+\code{h44duet}, \code{h44twin} for the other three pairs.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Four and eight. Numbers of terminal groups and largest
+upper scores in units of $10^{-7}$, grouped as in
+\code{a52audit.py}. The two calculations partition the
+parameters differently. Meridian tests are counted separately.}
+\label{a:48scores}
+\begin{tabular}{@{}lrr@{\qquad}lrr@{}}
+\toprule
+First & Groups & Score & Second & Groups & Score\\
+\midrule
+A44&77521289&$-97$&Z43 middle&55811373&$-1$\\
+A46&11495075&$-73$&Z44 low&6886798&$-1$\\
+A47&20681506&$-59$&Z45 outer&10024432&$-1$\\
+A48&12072172&$-88$&H32 head&7659858&$-1$\\
+A49.2&24606020&$-31$&H32 middle&11229996&$-1$\\
+A49.3&38249980&$-1369$&H32 high&7744452&$-9$\\
+A51.2&49936113&$-2007$&H32 reverse&16270120&$-5$\\
+A51.3&22888800&$-2379441$&H23&27200968&$-75$\\
+&&&H33&29755440&$-814693$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Some entries in the domain are handled by a different inequality.
+For $L_2,S_2$ the meridian tests \code{z43radius.py} exclude
+$k_L\ge1.095$ when $b_L\le.20$, and $k_L\ge1.165$ when
+$b_L\le.30$ or $b_L\le.40$, with the applicable upper endpoint
+used in each call. In the second integration the numbers of
+elementary boxes handled by the meridians and by the score
+respectively are $(1250,43750)$ in the middle, $(3018,52782)$
+in the head and $(720,8280)$ in the reverse and high cases.
+
+For $L_2,S_3$ the first calculation leaves seven trial boxes.
+The second leaves fifteen at length indices $12$ through $16$.
+The program \code{h44finish.py} checks all eight corners for
+the part from $12$ through $14$ of the latter. The remaining
+parts of both calculations are contained in
+\[
+ \begin{gathered}
+ .10\le b_L\le.20,\qquad 1.165\le k_L\le1.285,\\
+ .10\le d_2^L\le .196117,\qquad .78\le a_2^L\le.858370,\\
+ -.076\le d_3^S\le.80,\qquad .78\le a_3^S\le1,\qquad
+             -1\le v_L\cdot v_S\le-.80 .
+ \end{gathered}
+\]
+The lower cosine bound comes from the initial meridian test,
+since a cotangent of $.10$ by itself would be insufficient.
+The two meridian calculations in \code{a51radius.py} close this
+box in 37 and 43 nodes. This accounts also for the portion
+beyond index 14 when interpreting the completed lines of the
+aggregate table. The remaining two pivot pairs use the full
+score tests. Table~\ref{a:48scores} and \eqref{eq:score} give
+the contradiction, completing the $4+8$ case. The combined
+command is \code{a52close.py --all}.
+
+\subsection{Two and ten}\label{a:210}
+
+Here the root projection is minimized at $L_8$ or $L_9$.
+Write $q_i=L_i$, $(g,h)=(S_1,S_2)$.
+There are two changes in method. We compute the mixed lower
+bound by moving the right hand sides of certain constraints in
+the central plane. We then interpolate \emph{fourth roots} of
+the resulting moments. The power comes from the dimension of
+the section plus the degree of the moment.
+
+\subsubsection{Relaxing a row on one sign}\label{a:relax}
+
+Fix a sign $\sigma$ in Theorem~\ref{thm:coupling}. Use the notation
+of Section~\ref{sec:transport}. For some of the rows unassigned to
+this sign choose
+\[
+          0<\gamma_j\le 1-H_i^*/H_j\qquad(j\in\mathcal I_i).
+\]
+Use $\gamma_j=0$ on every other row. Let $N_z$ be the negative
+moment of the central section with right sides
+\[
+              c_j(z)=1+\gamma_j z/(1-z),\quad 0\le z<1,
+\]
+in the original normalization $q_j\cdot X\le1$.
+Write $N_{\rm del}$ for the negative moment after deleting
+the rows with positive $\gamma_j$.
+
+\begin{lemma}[Relaxed sections]\label{lem:relaxed}
+One can use lower bounds on $N_{\rm del}$ for $n_\sigma$ and on
+$\int N_z\,d\nu(z)$ for $l_\sigma$ in \eqref{eq:score}, where
+$\nu$ is the probability measure with tail
+\begin{equation}\label{a:tail2}
+ P_2(d)=
+ \begin{cases}
+ (1-d)^3\sqrt{(1-d)^3(1+3d)},&0\le d\le1/3,\\
+ (\sqrt3/2)(1-d)^5(1+3d),&1/3\le d\le1 .
+ \end{cases}
+\end{equation}
+The smaller tail $P_1(d)=(1-d)^6(1+3d)$ also suffices.
+Only finite lower bounds are required.
+\end{lemma}
+
+\begin{proof}
+The first assertion follows from \eqref{eq:relax-axis}.
+In the mixed calculation put $z=\ell$ and
+\[
+ f(t,z)=\sum_{i=1}^2
+     \min_{j\in\mathcal I_i}
+       \{(1-z)H_j+d_jt+z\gamma_j H_j\}.
+\]
+By \eqref{eq:unassigned} these summands are allowed trial
+integrands. Write $W_z(-r)$ for the width at $-r$ of the
+relaxed section and $R_z$ for its extent along the negative
+axis. The sections are bounded for each $z<1$, nested, and
+\[
+              f(t,z)_+=(1-z)W_z(-r),\qquad r=t/(1-z).
+\]
+Take the closure of $f>0$ in $t\ge0,0\le z<1$, truncated to
+$r\le K$ with $K>R_0$. It has initial vertical fibres because
+$f$ decreases weakly in $z$. Both ends use the same order of
+increasing $r$. In the measure of the trial the cumulative mass is
+\[
+ \eta(r)=\int_0^r 2vH(v)\,dv,\qquad
+ H(v)=12\int_{\{z:R_z>v\}}z(1-z)^2\,dz .
+\]
+Thus $H$ is nonincreasing, equal to one for $v<R_0$. The limiting
+weight in \eqref{eq:trial-parts} is $w(r)=3\sqrt{\eta(r)}/2$.
+Indeed partition $r$ into small intervals. The weights converge
+uniformly on the compact range by continuity of $\sqrt{\eta}$,
+and derivatives of the piecewise affine $f$ are bounded for
+the fixed polytope. The terminal weight is $w(K)$.
+
+The bounds $r^2H(r)\le\eta(r)\le r^2$ imply that $w$ is
+absolutely continuous, linear near zero and with derivative
+$3rH(r)/(2\sqrt{\eta(r)})$ almost everywhere. Integrate
+\eqref{eq:trial-parts} back by parts on each vertical fibre.
+At its upper endpoint the term $24tzf(w(K)-w(r))$ is
+nonnegative. After dropping it and setting $s=\sqrt{\eta(r)}/r$,
+the remaining lower bound is
+\[
+ 12\int_0^K r^2\!\int_0^1 3(1-z)^2
+       \{(1-z)s+zH(r)/s\}\, W_z(-r)\,dz\,dr .
+\]
+Indeed before the substitution $t=r(1-z)$ the integrand is
+$24t f(t,z)(w+zr w'/(1-z))$ on the trial.
+
+For fixed $r$, express $W_z(-r)$ by its positive layers. Each
+nonempty layer occupies an upper interval starting at some $d$,
+and $H(r)\ge h=(1-d)^3(1+3d)$. Since $\sqrt h\le s\le1$ the
+weight of that layer is at least
+\[
+ (1-d)^3\left[\tfrac34(1-d)s+\tfrac14(1+3d)h/s\right].
+\]
+Both $s$ and $h/s$ are at least $h$, giving $P_1(d)$. Minimizing
+the bracket gives $s=\sqrt h$ until $d=1/3$ and
+$s=(1-d)(1+3d)/\sqrt3$ thereafter, yielding \eqref{a:tail2}.
+Both tails decrease continuously from one to zero. Integrating
+over layers and taking $K\to\infty$ proves the claim by monotone
+convergence and continuity of the test for finite lower bounds.
+\end{proof}
+
+In particular masses of a partition can be placed at the left
+endpoints and rounded down, with the remainder at zero. The
+weaker rule with mass $2/7$ at zero and density
+$3(1-z)^5(1+3z)$ is also valid: its tail at $d>0$ is
+$(1-d)^6(2-9(1-d)/7)\le P_1(d)$. Deletion is used for the
+axis term only. When several rows admit relaxation, the choice
+of the sign on which each can be relaxed remains fixed
+throughout the trial.
+
+\subsubsection{Bounds from a common terminal point}\label{a:commonlast}
+
+We collect the ray tests used both to locate the pivot and to
+dispose of its final range. Let $q_j=Rn$ be a pivot and choose
+a meridian $e,f$ with $n=se+wf$, $w=\sqrt{1-s^2}>0$.
+In these coordinates put
+\[
+  D_l(V;n)=|V| C_l(n\cdot\widehat V),\qquad D_l(0;n)=0.
+\]
+For a single specified point, $l=1$, we use the signed value
+$D_1(V;n)=n\cdot V$ in this subsection, without the clipping
+in $C_1$. No shortening of the path is allowed in that case. For an upper bound on a
+support on a ray one can use upper bounds on both $|V|$ and
+$n\cdot V$, clipping the cosine above at one. For $l\ge2$
+this follows from concavity and
+$C_l(t)-tC_l'(t)\ge C_l(0)>0$. For $l=1$ it is immediate.
+
+Let $P_i=q_i/R$, $i\ge j$. All rays in one estimate share the
+same value of $Y=f\cdot P_{10}$, and can also share the slack
+in a support inequality at that point. For a closed interval
+of $Y\in[-1,1]$ take a unit direction $p=(-u,-v)$, $u>0$,
+and a bound $D_{11-j}(p;n)\le C\le1$. Write
+\[
+   P_{10}\mapsto(X,Y),\qquad
+   \delta=C+uX+vY\in[0,2].
+\]
+Subdivide $\delta$ too. Thus $X$ can be eliminated. In any
+direction $p'=(-u',-v')$ with $u'\ge0$ a valid lower bound on
+$p'\cdot P_{10}$ is
+\begin{equation}\label{a:lastL}
+ L=\frac{u'}u(C-\delta_{\max})
+                      +\min_Y\left(\frac{u'}u v-v'\right)Y .
+\end{equation}
+The minimum is on the selected interval. In particular $u'=0$,
+$v'=1$ gives $-Y_{\max}$. Even a subdivision of $Y$ alone
+gives an improvement. For $V=(x,y)$ with $x<0$, $d>0$ and any
+$b$ use
+\begin{equation}\label{a:lastY}
+   V\cdot P_{10}\le
+   [-xD_{11-j}(-de+bf;n)+\max_Y(dy+xb)Y]/d .
+\end{equation}
+This follows by resolving $V$ along $-de+bf$ and $f$.
+
+The same terminal restriction also bounds earlier rows.
+For $a\ge1$ put
+\[
+ A_a(v)=v^{a-1} U_{a-2}(v)/U_{a-1}(v),\quad
+ B_a(v)=v^{a-1}/U_{a-1}(v)
+\]
+on $\cos(\pi/a)<v\le1$, with $U_l$ the Chebyshev polynomials
+of the second kind, $U_{-1}=0$. These are the intercept and
+slope of the tangent in \eqref{eq:tangent-C}. Take $i$ between
+$j$ and $10$, $a=i-j\ge1$, $b=11-i$. For
+$v>\cos(\pi/(a+1))$, $v\le1$, set
+\[
+ c_a(v)=v^{a+1}U_{a-1}(v)/U_a(v),\qquad d_a(v)=1/U_a(v).
+\]
+If $r=|P_i|$, then $r\le C_a(n\cdot P_i/r)$, so
+\[
+ 2v^a r-v^{2a}\le r^2\le A_a(v)r+B_a(v)n\cdot P_i,\qquad
+ r\le c_a(v)+d_a(v)n\cdot P_i.
+\]
+The last step uses the recurrence for $U_a$. Consequently for
+a unit $p'$ as in \eqref{a:lastL} and a tangent parameter $\omega$
+for order $b$,
+\[
+ L\le p'\cdot P_{10}
+ \le A_b(\omega)\{c_a(v)+d_a(v)n\cdot P_i\}+B_b(\omega)p'\cdot P_i .
+\]
+This gives $B\cdot P_i\ge L'$ for a known
+vector $B$ and scalar $L'$. An error of norm $\epsilon$ in $B$
+can be paid for by lowering $L'$ by $\epsilon$. Use
+\begin{equation}\label{a:lasttube}
+      V\cdot P_i\le D_{a+1}(V+\lambda B;n)-\lambda L',
+                          \qquad \lambda\ge0 .
+\end{equation}
+Different multipliers can be used on different rays. Only the
+physical interval for the terminal point must stay fixed.
+
+\subsubsection{Locating the third point}
+
+Write $X_*=-\min e\cdot q$, where the minimum is over all
+poles, and let $j$ be the first long index with $d_j\le.30$.
+Here $d_i=e\cdot q_i/|q_i|$. By $X_*\ge1/3$ and the mark
+hypothesis we have $2\le j\le9$, since $d_1\ge |q_1|\ge X_*$.
+Also $s=d_j>-.82$, since a preceding cosine above $.30$ and a
+cosine at most $-.82$ give a mutual cosine less than $1/3$.
+At $j=9$ we would have
+\[
+ 1/3\le X_*\le(1-d_8)|q_8|/2 .
+\]
+This forces $d_8\le1/3$ and $|q_8|\le C_8(1/3)<20/21$,
+contradicting $d_8>.30$. For a box
+$s\in[a,b]$, $w\in[w_0,W]$, $R\in[l,u]$ we use
+\begin{equation}\label{a:axial}
+       R\le C_j(b),\qquad
+       1/3\le X_*\le R C_{10-j}(-a).
+\end{equation}
+The second bound keeps the mark no later than row nine.
+
+The first pair of calculations \code{s42axial}, \code{s42axialalt}
+excludes $X_*\le5/12$. Here the necessary estimate is
+$N\le8M$ in the $e,f$ plane with measured coordinate
+$T=x+\tau y$ or a positive multiple of it.
+On a negative ray $V=(x,y)$ every suffix row has upper support
+\[
+ uD_{11-j}(V+\lambda e;n)
+           +\lambda\min\{u C_{10-j}(-a),5/12\},\qquad\lambda\ge0.
+\]
+The prefix and the short rows can use $D_{\max(j,3)}(V;e)$.
+For $y<0$ use $D_3(V;e)$ for the root, first point and
+short arm. For a remaining prefix point $q_i$ with $2\le i<j$,
+obtain $n\cdot q_i\ge J_0$ from
+$l\le C_{j-2}(n\cdot q_i)$ by monotonicity, using $|q_i|\le1$
+and padding the remaining steps. Then
+\[
+ V\cdot q_i\le\max(.30l x,x)+
+         y\min\{0,(J_0-\max(0,b))/w_0\}.
+\]
+Sum the inner triangles of \eqref{eq:triangle}. On the positive
+side, for $x<0$ the pivot gives the budget
+$\tau^3/(l^4w_0^3(w_0-\tau b))$ when $w_0>\tau b$.
+For $0\le x\le1$ integrate $4(x+\tau H(x))^3/\tau$ using
+$H(x)=(1/l-ax)/w_0$ or a certified predecessor height.
+This integral includes the full interval from $-x/\tau$ to $0$.
+
+For clarity, a typical predecessor bound takes
+$A=e\cdot q_i$, $v=f\cdot q_i$, $r=|q_i|$ and $p=j-i$.
+Use $r\le c_i+d_i' A$ from the tangent calculation of
+Section~\ref{a:commonlast}, and $l\le A_p r+B_p(sA+wv)$
+for the second segment. Consequently
+\[
+ wv\ge l/B_p-(A_p/B_p)(c_i+d_i'A)-bA=:F(A)
+\]
+where $c_i,d_i'$ denote the tangent coefficients.
+For a positive right side require
+$F(A)^2+W^2(A^2-(c_i+d_i'A)^2)\le0$. Taking the upper
+envelope of the affine lower bounds gives, where positive,
+the upper height $W(1-Ax)/\max F(A)$. It suffices to try
+endpoints and breakpoints in the remaining interval for $A$.
+Alternatively subdivide $d_i$ into $[d_0,d_1]$ and use
+\[
+ wv\ge l/B_p-r(A_p/B_p+\max(bd_0,bd_1)),\qquad
+             l\le r\le C_i(d_1).
+\]
+Check compatibility with $v\le r\sqrt{1-d_0^2}$. Use the
+height estimate only when all surviving intervals justify it.
+
+Having proved $X_*>5/12$ we remove the upper restriction
+$5/12$ on the suffix support and now require
+$R C_{10-j}(-a)>5/12$. The next tests
+\code{s42window}, \code{s42windowalt} can also use
+\eqref{a:lastY}. They give
+\[
+\begin{array}{c|cc|rr}
+ j& d_j\text{ remaining}&r_j/C_j(d_j)\text{ remaining}&
+ \multicolumn{2}{c}{\text{comparison leaves}}\\
+ 2&(.20,.30]&(.90,1]&34+18&47+21\\
+ 3&(-.18,.30]&(.80,1]&42+92&58+73\\
+ 4&(-.40,.30]&(.79,1]&25+133&37+128\\
+ 5&(-.46,.30)&(.80,1]&17+139&21+136
+\end{array}
+\]
+In each column the first count excludes cosines down to $-.82$
+and the second excludes small normalized radii. The test only
+needs $d_i>.30$ before the chosen index. At index five it
+also excludes $[.30,.80]$ in 307 and 263 leaves. If $j>5$,
+then $d_5>.80$. The test at six excludes $[-.82,.82]$ in
+66 and 80 leaves, with $r_6\le.80 b+.60W$ if $b<.80$.
+For $d_6\ge.82$ one has
+\[
+ X_*\le C_6(d_6)C_4(-d_6)\le C_6(.82)C_4(-.82)<5/12.
+\]
+For the middle inequality differentiate the logarithm with
+respect to $\arccos d_6$.
+
+We describe the remaining preliminary tests before giving the
+full interpolation rule. The command \code{s42seal.py --replay}
+includes all of them.
+\begin{enumerate}[leftmargin=*]
+\item \emph{Index two.} Use $\tau=7/20$. For
+$A=e\cdot q_1$, the inequality $n\cdot q_1\ge R$ implies
+$W^2(A^2-A)+(l-bA)^2\le0$. Thus alongside the pivot use the
+upper height $W(1-Ax)/(l-bA)$, maximized at one of the endpoints
+in $A$. For the negative rays the early bound is $D_3(V;e)$,
+and from $q_2$ to $q_7$ the bound in units of $R$ is $D_6(V;n)$.
+Use \eqref{a:lastL}--\eqref{a:lasttube} for the remaining
+three rows. The two computations \code{s42two} and
+\code{s42twoalt} each use 12 angular intervals and have
+2149 and 2304 terminal boxes, respectively. In the first use
+the fourth-root chord below. In the second each ray length,
+after scaling by $R$, is bounded below by the minimum of two
+affine functions of $R$, from early and late rows. Substitute
+the lower chords into \eqref{eq:triangle}. The resulting
+quartic in local parameter $t$ is a sum of
+$c_i(1-t)^{4-i}t^i$. Take coefficientwise minima across
+terminal boxes and verify that $c_i/\binom4i$ is nondecreasing.
+This proves the lower polynomial is nondecreasing by
+differentiation. Both calculations give $N>8M$.
+
+\item \emph{Positivity at three.} Suppose $d_3\le0$. We have
+$e\cdot q_2>.30 X_*>1/8$, $1/3\le r_3\le C_3(0)<.65$,
+and $-d_3\le.86$. In the meridian of $q_3$ take measured
+coordinate $12x+4y$. For the rescaled negative moment start
+with the suffix support enlarged to $B(V)=D_8(V;n)$.
+Let $H$ denote the true support of the normalized poles and
+$H_0=\max(H,B)$. To bound the gain from replacing $H_0$ by $H$,
+use common intervals for
+$Y_i=n\cdot q_i/R$, $i=8,9,10$, $R=r_3$. For
+$T_i=|q_i|/R$ the tangent estimate gives
+$T_i^2\le A T_i+B'Y_i$. Hence
+\[
+ T_i\le \frac{J_0^2+B'Y_i}{2J_0-A},\qquad
+ \sqrt{T_i^2-Y_i^2}\le\frac{P_0 T_i-m_0Y_i}{K_0}
+\]
+for $2J_0>A$, $K_0>0$, $P_0\ge\sqrt{K_0^2+m_0^2}$.
+These give affine upper bounds in $Y_i$, also applicable to
+later rows by another tangent. On a sector use the resulting
+upper support $H_+$ and a linear lower support $B_-$ obtained
+by seven successive planar steps of the same rational tangent
+from $n$. For a nonnegative lower value $L$ of the negative
+part of the measured coordinate, the radial integrand gain
+is bounded below by
+\[
+            L^2(H_+^{-4}-B_-^{-4})
+\]
+where the supports used in the denominator are positive.
+Indeed the actual gain is nonnegative and $H_0\ge B_-$.
+Discard a negative sector integral.
+The test \code{resume_section_three_two_paths.py} uses the baseline
+bound, the short-branch cut described below with $\tau=1/3$,
+and this gain. It gives 1427 outer boxes, 66184 first-quadrant
+boxes and 22069 moment contradictions with minimum integer
+margin 90. Only the conclusion $d_3>0$ is used here.
+
+\item \emph{Index five.} If $d_4\ge.60$, take $j=5$ as pivot.
+The predecessor restriction gives
+\[
+ R\le C_4(.60)(.60s+.80w),\qquad
+ e\cdot q_4\ge 3l/(3b+4W).
+\]
+The first follows by maximizing over angles at most
+$\alpha=\arccos(.60)$ since $\cos(5\alpha/4)>.30$.
+The second follows by dividing $l\le n\cdot q_4$ by
+$e\cdot q_4$. If the denominator is nonpositive the box is
+empty. Otherwise add the upper height
+\[
+       \max_{p\in\{3l/(3b+4W),1\}}
+                           \frac{W(1-px)}{l-bp}.
+\]
+For $.30\le d_4\le.60$ use $q_4$ itself as pivot.
+On the intervals $[a,b]$ of width $.01$ first exclude
+$R\le(1+b)/2$ using the section ratio. In the two outer
+tests the counts of comparison leaves are $181,157$ and
+$178,120$ for the two calculations \code{s42split} and
+\code{s42splitalt}.
+
+On the remaining intervals use $\tau=.45$ with $2R\ge1+b$.
+We have $f\cdot q_3>0$ and $f\cdot q_2\ge0$ since
+$n\cdot q_2\ge2R-|q_2|\ge b$. Thus on rays $y<0$ use
+$D_2(V;e)$ for the root, $g$ and the first three long rows.
+For $y\ge0$ use $D_4(V;e)$. For $P_4,\ldots,P_8$ use
+$D_5(V;n)$, and for $P_9,P_{10}$ use the joint terminal test
+with $a=5$, $b=2$ in Section~\ref{a:commonlast}.
+If $B_i$ bounds the normalized support of row $i=9,10$, set
+$t_0=\tau e-f$ and use, rounded down,
+\begin{equation}\label{a:gamma210}
+ \gamma_i=\left(1-\max\left\{
+       B_i(-t_0)/(w_0-\tau b),\ u B_i(t_0)/\tau\right\}\right)_+ .
+\end{equation}
+Here $b$ again denotes the upper cosine. The denominators
+come from the pivot and the root on the two possible ends.
+
+For the short row $h$, choose $\gamma_h=\beta$ when
+$0<t_0\cdot h\le(1-\beta)t_0\cdot g$, and zero otherwise.
+Use $\beta=.058$ or $.060$. In the former case use
+$D_3(V;e)$ for $h$. In the latter case when $y<0$ take
+the larger of two upper bounds for the two alternatives.
+For $t_0\cdot h\le0$ use $D_3(V-\lambda t_0;e)$ with
+$\lambda\ge0$. For $t_0\cdot h>(1-\beta)t_0\cdot g$ use
+\[
+  2h\cdot V\le D_2(V+(2\beta-1)\lambda t_0+v E e;e)+E/(4v),
+       \quad E=|V+\lambda t_0|,\quad \lambda\ge0,\quad v>0 .
+\]
+Indeed apply the diameter ball at $g$ to $V+\lambda t_0$,
+subtract $2\lambda t_0\cdot h$ and use
+$|g|\le v e\cdot g+1/(4v)$. For $y\ge0$ the unrestricted
+$D_3$ bound suffices. Use the weaker rule after
+Lemma~\ref{lem:relaxed}, with the fourth-root computation
+below. This excludes index five.
+
+\item \emph{Upper angle restriction at three.}
+If $d_3\ge.60$ then the first crossing is at four. Repeat
+the outer calculation with
+$R\le C_3(.60)(.60s+.80w)$ at pivot four and the same lower
+bound now for $e\cdot q_3$. Here $\cos(4\alpha/3)>.30$.
+Use the section ratio for $s\in[-.40,0]$ and for
+$0\le s\le.30$, $R\le(1+b)/2$ on intervals of width $.01$.
+Use the previous mixed calculation for $R\ge(1+b)/2$ with
+the additional predecessor height. This yields $d_3<.60$.
+
+\item \emph{Excluding small third radii.} Now take $s=d_3$,
+$R=r_3$. For $0\le s\le.12$ exclude $R\le(1+b)/2+.0001$
+using the section ratio, on intervals of width $.01$. For
+$.56\le s\le.60$ do the same for $R\le.62$. In the rest of
+$[.12,.60]$ including the remaining top band use
+\[
+ \max\{5/(12C_7(-a)),.62\,\mathbf1_{a\ge.56}\}\le R
+                                     \le(1+b)/2+.0001 .
+\]
+The lower endpoint exceeds $b$ and $1/2$. For the mixed test
+use the short-row test with two choices of parameters. In
+\code{areagrid} take $\tau=.35$ for $a<.44$ and $.40$
+otherwise, with $\beta=.055$ for $a<.24$ and $.050$
+otherwise. In \code{areaalt} the cutoff for the same two
+values of $\tau$ is $.41$, with $\beta=.052$ throughout.
+Here $a$ is the lower endpoint of the current cosine interval.
+These $\beta$'s are short-row discounts, independent of the
+zero tilt in Table~\ref{a:coord}.
+For $y<0$ bound $q_2$ by $\max(0,x)$ since $f\cdot q_2>0$.
+Keep $D_2(V;e)$ for $q_1$ as we do not yet know the sign of
+$f\cdot q_1$. In the suffix use $D_5$ through $P_7$, and
+use $P_{10}$ to strengthen both $P_8$ and $P_9$. The
+relaxation tails are $P_2$ and $P_1$, respectively.
+\end{enumerate}
+
+The mixed portions of the last three tests give the following
+bounds. A combination here fixes terminal and short-arm data
+before the radius calculation. The last two columns are score
+upper bounds times $10^8$.
+\[
+ \begin{array}{l|rr|rr}
+ \text{program pair, prefix omitted}&
+       \multicolumn{2}{c|}{\text{combinations}}&
+       \multicolumn{2}{c}{\text{scores}}\\
+ \code{grid,othergrid}&43092&54864&-357&-1008\\
+ \code{third,thirdalt}&26460&37260&-403&-952\\
+ \code{areagrid,areaalt}&113022&106272&-390&-991
+ \end{array}
+\]
+All six names take the prefix \code{s42}. We conclude
+\begin{equation}\label{a:thirdwindow}
+       d_2>.30,\quad 0<s=d_3<.60,\quad
+       (1+s)/2+.0001<R=r_3\le C_3(s).
+\end{equation}
+In particular $w f\cdot q_2\ge R-s>0$ and
+$w f\cdot q_1\ge2R-1-s>.0002$ by $|2q_2-q_1|\le1$.
+
+\subsubsection{The positive budget and its short-arm deduction}
+
+Let the projections of $q_1,q_2$ in the meridian of $q_3$ be
+$P=(A,v)$ and $Q=(B,t)$. The exact projected weak comparison
+conditions through the third point are
+\[
+        |P|^2\le A,\qquad |2Q-P|^2\le A,\qquad n\cdot Q\ge R .
+\]
+Necessity follows from the comparison balls. Conversely choose
+the missing coordinates of $q_1,q_2$ to be
+$\sqrt{A-|P|^2}$ and half that value. This proves sufficiency
+for these comparisons alone. For $D_0=2R-n\cdot P>0$, allowed
+$Q$ exist precisely if $D_0\le\sqrt A$, and
+\[
+             B\ge \tfrac12(A+sD_0-w\sqrt{A-D_0^2}).
+\]
+Indeed resolve $2Q-P$ in the two unit directions $n,we-sf$.
+Its component along $n$ is at least $D_0$, and the least
+possible component along $e$ is attained at that lower limit.
+
+On a box as above take $A\in[A_0,A_1]$, $v\in[v_0,v_1]$,
+$v_0\ge.0002$. Enforce $E=2l-bA_1-Wv_1>0$, discarding
+infeasible boxes with $E^2>A_1$. Put
+\[
+       B_0=\max\{.30 l,\ (A_0+aE-W\sqrt{A_1-E^2})/2\}.
+\]
+The following upper budget $M_0$ does not yet remove any part
+of the lower right triangle:
+\begin{align}
+ M_0&=\frac{\tau^3}{l^4 w_0^3(w_0-\tau b)}
+       +\frac4\tau\int_0^1(x+\tau\min_i H_i(x))^3\,dx ,
+                      \label{a:pos210}\\
+ H_1&=(1-A_0 x)/v_0,\qquad
+ H_2=W(1-B_0x)/(l-bB_0),\qquad
+ H_3=(1/l-ax)/w_0 .\notag
+\end{align}
+Use $H_2$ only at $x\ge b/l$ and with a positive denominator.
+Indeed $t\ge(l-bB)/W$, and the fraction is then nonincreasing
+in $B$. The initial bounds $l^2\le A\le1$, $v\le1/2$ can
+be tightened by $wv\ge2l-bA-\sqrt A$ and $A^2+v^2\le A$.
+The interval test for $E$ is performed even on outer boxes
+that straddle $2l=1+b$. For an affine upper bound on
+$x+\tau H_i(x)$ with endpoint values $p,q$ the integral of
+its cube equals $\Delta x(p+q)(p^2+q^2)/4$. The first
+program uses candidate intersections only for partitioning
+and chooses a valid line on each interval. The second clips
+the interval of each minimizing line outwards and integrates
+the cube of twice the affine function, then divides by eight.
+Overlaps can only increase the budget.
+
+The short arm simultaneously limits this upper budget and
+the support used for the lower estimate. Put
+\[
+ t_0=\tau e-f,\qquad p=\max(\tau,t_0\cdot g),\qquad
+ \delta=1-t_0\cdot h/p,\qquad \xi=e\cdot g,\quad \eta=-f\cdot g .
+\]
+Then $\xi^2+\eta^2\le\xi$ and
+$\tau\le p\le(\tau+\sqrt{1+\tau^2})/2$.
+On $p\in[p_0,p_1]$ with $p_0>\tau$ we have
+\[
+     (1+\tau^2)\xi^2-(1+2\tau p_0)\xi+p_0^2\le0 .
+\]
+For $p_0=\tau$ use $0\le\xi\le1$. On $T\le0$, $y<0$,
+\begin{align*}
+ g\cdot V&\le T(V)\xi-yp,\\
+ 2h\cdot V&\le\sqrt\xi\,|V+\lambda t_0|+T(V)\xi
+                             +((2\delta-1)\lambda-y)p .
+\end{align*}
+Use $\lambda\ge y$ when $p_0=\tau$. These inequalities follow
+from $|2h-g|\le|g|\le\sqrt\xi$ and
+$g\cdot(V+\lambda t_0)=T(V)\xi+(\lambda-y)t_0\cdot g$.
+When $p>\tau$ the last scalar product is $p$. The tests maximize
+at rectangle corners in $p,\delta$ and either maximize the
+quadratic in $\sqrt{\xi}$ or use an upper tangent to $\sqrt\xi$.
+For $\delta\le0$ use only $\lambda\ge0$, for $\delta\ge1$
+only $\lambda\le0$. In both tails take $\gamma_h=0$.
+For $0\le d\le\delta<1$ one may use $\gamma_h=d$ since the
+reference intercept is at most $1/p$ on this end.
+
+For $p>\tau$ the part with
+$\tau/p\le x\le1$, $-x/\tau\le y<(\xi x-1)/\eta$ was counted
+in \eqref{a:pos210} but violates the row for $g$. Integrating
+over this triangle subtracts
+\begin{equation}\label{a:discount}
+             \frac{(p-\tau)^4}{\tau\eta^3 p}
+\end{equation}
+from $M_0$. For a lower bound on the deduction use $p_0$
+and $\min(1/2,p_1-\tau\xi_0)$, where $\xi_0$ bounds $\xi$
+below. For $p_0=\tau$ take no deduction.
+
+\subsubsection{Interpolation in two parameters}
+
+Let $n_0=(1,\sqrt{15})/4$ in the meridian and
+\[
+  D(k)=\begin{pmatrix}1&k\\-k&1\end{pmatrix},\qquad
+  U(k)=D(k)/\sqrt{1+k^2},\qquad
+  n=U(k)n_0,\qquad R=\rho\sqrt{1+k^2}.
+\]
+The local variable $k$ is now an angle parameter.
+Extend $U(k)$ to a rotation fixing the normal to the plane.
+Write $P_i=U(k)^{-1}q_i/R$ for $i\ge3$, so that $P_3=n_0$.
+Scale the meridian by $\rho$, writing $Y=\rho X$. For fixed
+assignments and a relaxation level the inequalities become
+\begin{equation}\label{a:rotate}
+ q_i\cdot Y\le\rho c_i(z)\quad\text{on the root and early rows},
+ \qquad P_i\cdot D(k)^{\mathsf T}Y\le c_i(z)\quad(i\ge3),
+\end{equation}
+where early rows include the short arm. Deleted rows are omitted.
+This transformation scales all moments by $\rho^4$.
+Fix a hypothetical actual body. Hold its early rows and its
+rotated suffix fixed when varying the auxiliary parameters.
+These other parameter values need not describe centred bodies.
+
+The cosine $s=(1+k\sqrt{15})/(4\sqrt{1+k^2})$ increases strictly
+on $[-.259,.413]$, whose image contains $[0,.60]$.
+The 14 panels have endpoints, in thousandths,
+\[
+ -259,-200,-140,-90,-50,-20,20,50,90,140,200,260,310,360,413 .
+\]
+A panel fixes $\tau=d/20$, $d\in\{8,9,10\}$. Each has a set
+of increasing positive affine radius knots $\rho_i(k)$ and
+affine budget values $p_i(k)$. At the two panel ends these
+are integers in units of $10^{-9}$ and $10^{-7}$ respectively.
+In \code{s42region_l_h.json} the strings \code{l,h} stand for
+the two integer angular endpoints. Check the following on the
+part with $0\le s\le.60$:
+\[
+ \begin{aligned}
+ \rho_{\min}(k)\sqrt{1+k^2}
+  &<\max\{(1+s)/2+.0001,\ .80 C_3(s)\mathbf1_{s\le.30}\},\\
+ \rho_{\max}(k)\sqrt{1+k^2}&> C_3(s).
+ \end{aligned}
+\]
+The first crossing is at three when $s\le.30$. The extra
+bound is used only on intervals wholly on that side. The two
+checks use lengths $.0001$ and $1/1200$ of a whole panel,
+respectively, with the first length in $k$ units. The
+additional test \code{s42reverse.py} uses 307 pieces per
+panel. There are 4289 pieces meeting the target range, with
+coverage margin at least $1044942799/10^{12}$.
+This accounts for all the radii in \eqref{a:thirdwindow}.
+
+The rotation makes a single terminal cell valid across the
+panel. Use Section~\ref{a:commonlast} at $n_0$ with $j=3$.
+Rows three through seven have upper support $D_5(V;n_0)$.
+Rows eight and nine use \eqref{a:lasttube} from the same
+tenth-row cell. The support at $D(k)^{\mathsf T}V$ can be
+bounded by a nonnegative combination of neighboring tabulated
+directions. For $\gamma_i$, $i=9,10$, compare at the two ends
+against $q_3$ or the better of $e,g$, as in
+\eqref{a:gamma210}. The coefficient of the pivot divided by
+$\rho$ is
+\[
+             (\sqrt{15}-k)/4-\tau(1+k\sqrt{15})/4 .
+\]
+It is positive at both endpoints. At this end the factor
+$\rho$ cancels in the quotient and a ratio of affine functions
+with positive denominator is extremized at an endpoint. At
+the other end take the upper scale and the upper transverse
+support against the lower value $p_0$ of the short parameter.
+All three relaxations, for $h,q_9,q_{10}$, are uniform over
+the box. Each positive one is assigned to exactly one sign for
+relaxation. Enumerate all eight sign patterns allowing repetitions
+when a relaxation is zero. Unresolved terminal cells of a
+short-arm box are passed to \emph{both} children.
+
+\paragraph{Angle interpolation.}
+On a radius knot the suffix expression in \eqref{a:rotate}
+is affine in $k$. An upper bound on an early positive support
+divided by $\rho_i(k)c_j(z)$ is convex for a fixed numerator.
+It is safe to replace a negative support by zero. Hence linear
+interpolation of the two endpoint upper supports, after division
+by the respective right sides and maximization over the rows,
+bounds the required support above on each ray.
+
+For consecutive negative rays $V,W$ let these interpolants be
+$A,B>0$ and put $u=-T(V),v=-T(W)$. The triangle with vertices
+$0,V/A,W/B$ contributes
+\begin{equation}\label{a:raytri}
+ |\det(V,W)|\left(\frac{u^2}{A^3B}+
+                  \frac{uv}{A^2B^2}+\frac{v^2}{AB^3}\right).
+\end{equation}
+Each inverse power product is log-convex and hence convex. For
+$r+s=4$ use the lower tangent
+\[
+ A^{-r}B^{-s}\ge A_*^{-r} B_*^{-s}
+                  (5-rA/A_*-sB/B_*) .
+\]
+One may round both endpoint values down, or discard the whole
+term, but one must not replace just a negative endpoint by zero.
+Sum the affine estimates over the fan. Nonnegative endpoint
+sums give affine lower bounds on the fourth root by concavity
+of that root.
+
+\paragraph{Radius interpolation.}
+For fixed $k$ all right sides in \eqref{a:rotate} are affine
+in $\rho$. In the scaled section cut by $T(Y)\le0$ attach two
+coordinates satisfying $0\le u,v\le -T(Y)$. The resulting
+four-dimensional volume is exactly one twelfth of the scaled
+negative moment. The convex combination of the two end bodies
+lies in the corresponding intermediate body, by the affine
+inequalities. By Brunn--Minkowski the fourth root of the
+moment is concave in $\rho$. In a deletion test one can insert
+a fixed large square containing the finitely many triangles
+used for the lower bounds. This ensures boundedness. The same
+argument applies to the earlier radius tests, using $R$ as
+scale when there is no rotation.
+
+Interpolate between $\rho_i(k)$ and $\rho_{i+1}(k)$ in a
+proportion $t\in[0,1]$. Thus we have a lower bound with
+the product weights of $k,t$. For mixed moments take the
+weighted sum of the fourth-root lower bounds. This is
+permitted by concavity of the fourth root and
+Lemma~\ref{lem:relaxed}. The two coarse rules put mass
+$(.40,.33,.27)$ at $(0,.125,.270)$ or $(.31,.33,.36)$ at
+$(0,.100,.220)$. Their positive tails are bounded by $P_1$
+at each positive node, hence everywhere. Finer estimates
+use the left sums for \eqref{a:tail2}.
+
+For the positive budget interpolate $p_i(k)$ to $p$ and
+check $\rho^4 M_0<p^4$ by subdivision in $k,t$ using
+\eqref{a:pos210}. The extrema of the bilinear $p,\rho$
+on each rectangle occur at corners. The two tables of budgets
+agree except on $[-.140,-.090]$ where the second program
+replaces each integer $z$ by $\lfloor999z/1000\rfloor$ in
+\emph{both} the upper and lower calculations. For a fixed
+lower deduction $B$ from \eqref{a:discount} and $v>0$ we have
+\begin{equation}\label{a:affinecut}
+ (\rho^4 M)^{1/4}
+ \le p(1-B(\rho/p)^4)^{1/4}
+ \le(1+3Bv^4/4)p-Bv^3\rho .
+\end{equation}
+Use the tangent at zero for $(1-x)^{1/4}$ and at $v$ for the
+fourth power. The two choices of $v$ are $.54,.543$. This gives
+an affine budget correction even when the radius boundaries
+are sloping.
+
+\paragraph{Scoring the panels.}
+Let $m$ be the corrected upper fourth-root budget, and let
+$v,x_+,y_+,x_-,y_-$ be the five lower fourth-root estimates
+for $N,n_+,l_+,n_-,l_-$ after rescaling. Check
+$v/m\ge1$, $x_\pm/m\ge1$ and
+\begin{equation}\label{a:score4}
+  6+\frac{10c^8-8c^5(y_++y_-)/m}{3}
+  +\sum_\pm 2(x_\pm/m)^{-4/3}
+  +G((v/m)^{4/3})<0 .
+\end{equation}
+This upper bound on the necessary score uses the tangent to
+$z^{8/3}$ at $c^3$ with $c=1.19$ or $1.185$. The expression
+is jointly convex in the five ratios on the indicated range.
+Indeed $(2-z^{4/3})_+^2$ is convex for $z\ge1$, by two
+derivatives, and the other factors in $G(z^{4/3})$ are
+nonnegative, nonincreasing and convex. Normalizing the product
+weights by their shares of $m$ therefore gives the required
+endpoint test. The univariate terms use upper chords of step
+$1/512$ to $3$ or $1/1000$ to $2.5$, then the last value.
+Integer power checks verify the 1025 and 1501 nodes and the
+rounding of the linear term.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\code{s42full.py}, argument & \code{pn} & \code{PN}\\
+\midrule
+Angular panels &14&14\\
+Radius knot pairs / strips &103 / 89&103 / 89\\
+Positive terminal rectangles&75056&95104\\
+Predecessor subboxes&104254492&136794954\\
+Short-arm boxes integrated&2278&1992\\
+Visits to short and terminal combinations&107818&132892\\
+Accepted combinations&66824&82241\\
+Largest upper bound in \eqref{a:score4} times $10^8$&$-5$&$-281$\\
+Panel attaining it&$[.020,.050]$&$[-.050,-.020]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first fan uses square rays and the second two fans from
+$(d,-20)$ through $(-20,0)$ to $(-d,20)$. They have the
+same terminal restrictions but separate partitions, supporting
+directions and arithmetic. Neither requires the maximizer of
+a different ray to have a different terminal cell.
+All upper bounds are strictly negative. This completes the
+two entries for $2+10$.
+
+\subsection{Three and nine}\label{a:39}
+
+There are three remaining marks, at $L_7,L_8,L_9$. In this
+case we can dispense with the mark altogether. The support
+of the short arm on $-e$ is at most $C_4(-1)=1/4$. Thus
+the long arm has support at least $1/3$ by the centroid
+condition.
+
+In fact its support is strictly greater than $1/3$. Otherwise
+$A=-3e\in P$. For $X$ uniform in $P$ put $Y=1-e\cdot X$.
+The homothet $A+t(P-A)$ is contained in the cap
+$Y\ge4(1-t)$ for $0<t<1$. For $t$ close to one the inclusion
+is strict in volume. Indeed a relative interior point of the
+$S_1$ facet satisfies $Y>0$, and $S_1\cdot A<1$, so the cap
+contains interior points near it missed by the homothet.
+Consequently $\E Y\ge4\int_0^1\Prob(Y\ge4(1-t))\,dt>
+4\int_0^1t^3\,dt=1$, a contradiction.
+
+Only weak projection bounds will be needed after the initial
+choice of a body. For this case alone it is also possible to
+arrange the nonzero coefficients without preserving the mark.
+Send poles to $(I+eh^{\mathsf T})q$ with $h\perp e$ and the
+body by the inverse transpose. This preserves volume, the
+centred condition and transverse projections. All prescribed
+strict comparisons persist for small $h$. For either pair
+$L_2,S_2$ or $L_3,S_2$ in which $D$ is defined, $q\cdot K$
+changes by $-.24h\cdot q$. Each nonconstant zero set is a
+line to avoid, and for an axial pole the coefficient is
+already nonzero. The general choice of Lemma~\ref{lem:generic}
+suffices for the proof here.
+
+\subsubsection{Locating the pivots}
+
+Use $a_i=r_i/C_i(d_i)=1/k_i$. The driver
+\code{a112prefix.py links first window} gives the initial
+domains by the following tests.
+
+\paragraph{The short arm.}
+Choose the first $i\ge2$ on the long arm with $d_i^L\le.63$.
+If none occurs through eight, then $L_9$ has reverse support
+at most $C_2(-.63)<1/3$. Use $2\le i\le8$, $r_i\ge1/3$,
+$r_i\le C_i(d_i)$ and $3r_i C_{10-i}(-d_i)\ge1$.
+On a unit ray $V=-xe+yD$ in this meridian with $x\ge0$,
+take $D$ toward the transverse component of $L_i$.
+Both first poles and the root use $C_2(-x)$. For $i>2$ the
+other preceding long points use
+\[
+       C_{i-1}(.63)(-.63x+\sqrt{1-.63^2}|y|)_+ .
+\]
+This follows by maximizing over angles up to $\arccos(.63)$
+as in the fourth-pivot argument above. The hypothesis
+$a_2^S\le.76$ gives $.76 C_4(-x)$ for the last two short
+rows. To test $d_2^S\le b=-.08$ or $d_2^S\ge b=.92$ use
+\[
+            (1+b)(1-bx+\sqrt{1-b^2}|y|)/4 .
+\]
+The unconstrained maximum of the product of the two
+two-step factors is at half the angle to $V$, between the
+two cutoff angles. This justifies using the threshold.
+
+The long suffix uses \eqref{a:envelope}. Where needed with
+$i\le6$, keep the projection $p$ of $n_8^L$ onto this
+meridian. The last two rows have common upper support
+\[
+        \tfrac12 r_i^L C_{8-i}(n_i^L\cdot p)(1+p\cdot V)
+\]
+by the diameter ball at $L_8$. The preceding part of that
+suffix uses $r_i^L C_{8-i}(n_i^L\cdot V)$. Subdivide the
+unit disk of $p$ and do a whole ray sum on each box. This
+also covers zero projection. The tests \code{z47prefix}
+give $-.08<d_2^S<.92$ and $a_2^S>.76$.
+
+\paragraph{The long arm.}
+Next take the first $i\ge2$ with $d_i^L<2/3$.
+If $d_2^L,d_3^L,d_4^L\ge2/3$ use $L_5$ when
+$d_5^L\le2/3$, otherwise $L_6$ if $d_6^L\le.8$, and
+$L_7$ in the remaining case. Then $d_7^L<.8$ since
+$C_3(-.8)<1/3$. The meridian tests \code{h45A,h45B} exclude
+these three auxiliary choices and give the following bounds
+at the first crossing:
+\[
+ \begin{array}{c|ccc}
+ i&2&3&4\\
+ d_i^L\text{ greater than}&.10&-.02&0\\
+ a_i^L\text{ greater than}&.73&.75&.80\\
+ v_i^L\cdot v_2^S\text{ less than}&-.5&-.5&-.8
+ \end{array}
+\]
+For the last line \code{z47azimuth}, supplemented for
+$i=4$ by \code{z47J} and \code{z47L}, tests the opposite
+inequality $v_i^L\cdot v_2^S\ge p_0$. On $y<0$ use for short
+rows two and three the maximum over $-.08\le b\le.92$ of
+$(1+b)(1-bx+p_0\sqrt{1-b^2}y)/4$. For $i=4$ keep also
+a common displacement $u$ with $|u|\le1$,
+$L_9=r_8^L(n_8^L+u)/2$. Given $u\cdot D=b'$, the support
+of $u$ on the test ray is at most $x\sqrt{1-(b')^2}+yb'$.
+Subdivide $b'$ in $[-1,1]$ inside each box of $p$ for the
+penultimate projection.
+
+\paragraph{A separated sum of triangles.}
+If $d_2^L\ge2/3$ and $d_3^L\ge.74$, we must therefore be at
+$i=4$ with $z<.10$. Use $L_4,S_2$ in the section-ratio
+test with $(\beta,\tau)=(.70,.37)$. The pairs $(d,a)$ belong to
+$[0,.666667]\times[.8,1]$ and $[-.08,.92]\times[.76,1]$.
+The positive budgets use the predecessor bounds in the
+temporary fourth-pivot step of Section~\ref{a:48} with the
+same long triple $(1.100195,1.629419,.625987)$. The prefix
+fits the diameter ball $[0,1.25 e]$ because in particular
+$C_3(.74)<.912438<1.25\cdot.74$.
+
+Use tangents $A+B u$ to orders six and two, respectively,
+at $T_6(.94)$ and at any point for order two.
+The terminal pole on either arm lies in $r(Bn+A\mathbb B)$,
+where $\mathbb B$ is the unit ball. This follows from the
+upper bound on every support. Fix the direction $\omega$ of
+the projection of its displacement from the ball centre,
+arbitrary if zero. In every test direction $V$ in the plane use
+$r(Bn\cdot V+A(\omega\cdot V)_+)$. The same $\omega$ must
+work on the whole fan.
+
+Combine this upper bound with that for the preceding part
+by taking the larger, then take the smaller with the full
+suffix bound. This introduces only one circle parameter per
+arm. To see how the two arms can still be tested independently,
+take rays $V_i$ in angular order on the negative side of the
+plane and arbitrary auxiliary radii $h_i>0$. For $U=L,S$
+let $R_{U,i}$ be a nonnegative lower bound on the reciprocal of the
+largest of $1/h_i$, the common prefix support bound and the
+upper support of arm $U$ in direction $V_i$. For
+$r=R_L\wedge R_S$ all $r_i V_i$ lie in the section. Put
+\[
+ F(r)=\sum_i |\det(V_i,V_{i+1})|r_i r_{i+1}
+             (t_i^2+t_it_{i+1}+t_{i+1}^2),\qquad
+ t_i=-r_iT(V_i) ,
+\]
+where $T(xJ+yD)=x+.37y$. Determinants use $(J,D)$
+coordinates. The projection disk uses the orthonormal basis
+$(J/|J|,D)$, so the ray for a scalar product has components
+$(x|J|,y)$. By the disjoint triangles and
+the nonnegative coefficients of $F$,
+\[
+ N\ge F(R_L\wedge R_S)
+ \ge F(R_L)+F(R_S)-F(R_L\vee R_S)
+ \ge F(R_L)+F(R_S)-F(h).
+\]
+Indeed the middle inequality for $x^p y^q$ is exactly
+$(x_2^p-x_1^p)(y_2^q-y_1^q)\ge0$ with the coordinates in
+increasing order. This supermodularity argument works with
+rounded-down radii.
+
+On each interval $z\in[j,j+4000]/10^6$ with
+$j=0,4000,\ldots,96000$ use the same $h$ at the two ends.
+With $C_j=(33800000-11j)/10^6$, check separately
+\[
+    F(R_L)-8M_L>C_j,\qquad F(R_S)-8M_S>F(h)-C_j .
+\]
+Here $M_L,M_S$ bound the contributions for $y\ge0,y\le0$.
+For $0\le x\le1$ integrate the pivot and predecessor bounds
+on 25 equal subintervals, taking the smaller integral in each.
+Use the same actual predecessor's affine row for the two ends
+of each subinterval. For $x<0$ only the long side contributes.
+Writing $d=e\cdot n$, $w=\sqrt{1-d^2}$, $p=d+.70zw$
+and $b=cw$, integration of the pivot bound gives
+$.37^3/((rb)^4(1-.37p/b))$ there. On the short side, the
+predecessor satisfies $(2S_1-e)\cdot n\ge a+(a-1)d$. The
+test uses the cap lower bound with this cosine, checking
+positivity before squaring. For $d\le.554$ on the long
+side, $r\le.912438(.74d+.672607w)$ by maximization over the
+third point with cosine at least $.74$.
+
+The rays of \code{h47A} have coordinates
+$(i^2-64^2,128i)/(64^2+i^2)$ for $-88\le i\le40$.
+For the normalized displacement use the two charts
+$(\pm(1-p^2),2p)/(1+p^2)$, $-1\le p\le1$.
+The norm of the second derivative is $4/(1+p^2)^{3/2}$
+and ray lengths are at most $1.025$. An upper correction
+$6(\Delta p)^2/8$ therefore suffices.
+The rays of \code{h47B} run along the square from $(14,-44)$
+via $(-44,-44),(-44,44)$ to $(-17,44)$ in unit steps with
+coordinates divided by 44. Its displacement charts use
+$(\pm1,p)$ or the exchanged pair normalized to length one,
+checking stationary points as well as endpoints.
+The respective numbers of integral leaves are $139390,27616$
+on the two arms of the first test and $113949,15717$ in
+the second. Adding the strict bounds gives $N>8M$, impossible.
+Hence $d_2^L\ge2/3$ implies $d_3^L<.74$.
+
+\subsubsection{Four domains after changing the pivot}
+
+Use $S_2$ throughout. Use $L_2$ if $d_2^L<2/3$, and $L_3$
+otherwise. There are three cases, since in the second choice
+we may have $2/3\le d_3^L<.74$. In that case $a_3^L\ge a_4^L>.8$
+but the azimuth of $L_4$ gives no bound on the new $z$.
+We describe the checks which include this change.
+
+For $v_L\cdot v_S\ge p$, a short-pivot cosine restricted to
+$[l,h]$, $a_S\le a$ and the negative transverse part $y<0$
+of a unit meridian ray $-xe+yv_L$, use
+\[
+        a\max_{l\le u\le h}
+       \frac{1+u}{4}(1-ux+p\sqrt{1-u^2}\,y).
+\]
+This bounds both short rows from the pivot on. The chain bound
+$C_4(-x)$ suffices for $y\ge0$. Keep the common projection of
+the penultimate long pole. For the third choice of pivot the
+first test with $p=-.5$ extends the long cosine interval to
+$[.666,.740]$. Earlier long rows still use $d_2^L\ge2/3$.
+No loss from a turn beyond that angle may be assumed at the
+selected pole. The last two tests \code{z47U,z47V} exclude
+$v_L\cdot v_S\ge-.5$ in this case as well.
+
+If $s\ge.374$ take $p=-.721$. In the first two cases the
+tests \code{z47M,z47P} require $.14<d_S<.85$ and $a_S>.87$.
+For $L_2$ and upper limits $.18,.25,.33$ on $d_S$ they
+require $a_S>.965,.935,.90$ respectively. In the third case
+the corresponding tests require $.25<d_S<.72$, $a_S>.98$,
+$a_L>.96$. Thus the ordered scales $Q,RQ$ as in
+Section~\ref{a:48} and the volume moments on $.374\le s\le.5$
+can be tested in both orders. In the first two cases the
+long cotangents use $[.10,.895]$ and $[-.021,.895]$
+respectively and the short cotangent uses $[.14,1.615]$.
+The scales satisfy $1.28\le Q\le2.565$, $1\le R\le2.8$.
+In particular the upper bound $2.565$ applies only to
+the smaller scale. The changed third pivot uses
+$[.894,1.101]$ and $[.250,1.040]$ for the long and short
+cotangents. Its two orders use $s$ cuts
+$(.374,.395,.435,.500)$ and $(.374,.420,.500)$.
+
+For completeness, the long second pivot introduces the
+tangent of order six. At $u=T_6(t)$, $\cos(\pi/6)<t\le1$,
+\[
+ C_6(x)\le
+   \frac{t^4(16t^4-12t^2+1+x)}{2(16t^4-16t^2+3)}
+\]
+by differentiation and concavity. At the third pivot use
+order five and the prefix from $L_2$ of radius at most
+$C_2(2/3)$ at the threshold, with $d_2^L\ge2/3$.
+For a query $xe+yD+\zeta w$ with $x\le0$ this gives the upper
+support $(5/6)(2x/3+\sqrt{5(y^2+\zeta^2)}/3)_+$ for $L_2$.
+For $x\ge0$ use the ball of diameter $[0,1.25e]$.
+The short terminal displacement is shared over the query
+directions, retaining both its transverse direction and
+component on $w$. The octahedron and cube calculations
+\code{z47K,z47O} with these inputs exclude both orders of
+all three cases. Thus $z<.374^2<.14$.
+
+The analogous tests at $s\ge.316$ use $p=-.801$. In the
+first two cases, after the meridian tests it remains to
+exclude $a_L\le.90$ on $.316\le s\le.374$. If the scale
+of the long pivot is $\lambda Q$ with $\lambda=1$ or $R$, add
+$\lambda Q\ge\sqrt{1+b_L^2}/(.90 C_i(d_L))$ to the volume test.
+Only the first calculation with $L_2$ first in the order
+and $.316\le s\le.329$ uses the extra bounds
+$.11<d_S<.77$, verified with the assumed length loss.
+For the changed pivot use the extended meridian test
+directly. The resulting necessary conditions at $s\ge.316$
+are
+\[
+ \begin{array}{l|cccc}
+ & d_L &a_L>&d_S&a_S>\\
+ L_2&(.25,2/3)&.90&(.055,.89)&.85\\
+ L_3\text{ at first crossing}&(.11,2/3)&.90&(.055,.89)&.85\\
+ L_3\text{ after change}&[2/3,.74)&.925&(.17,.78)&.94
+ \end{array}
+\]
+These are the three computations \code{z47middle},
+\code{z47upper} and \code{z47length}. In the first two rows
+\code{z47S} and \code{z47T} also give $d_S\le.17\Rightarrow
+a_S>.93$.
+
+Since $.316^2<.10$, the following closed boxes now suffice.
+The length entries are the upper limits on $k_L,k_S$ with
+lower limits one. The last two rows retain $d_2^L\ge2/3$.
+\begin{equation}\label{a:39domain}
+\begin{array}{cc|cc|cc|c}
+ &z&b_L&b_S&k_L&k_S&\text{replay group}\\
+ L_2 &[0,.10]&[.10,.895]&[-.081,2.35]&1.38&1.38&\code{39L2a}\\
+ L_2 &[.10,.14]&[.25,.895]&[.055,1.953]&1.13&1.18&\code{39L2b}\\
+ L_3 &[0,.10]&[-.021,1.101]&[-.081,2.35]&1.38&1.38&\code{39L3a}\\
+ L_3 &[.10,.14]&[.11,1.101]&[.055,1.953]&1.13&1.18&\code{39L3b}
+\end{array}
+\end{equation}
+For a nonnegative cotangent threshold $b_0$ we have
+$b\le b_0\Rightarrow d\le b_0$. The additional restrictions
+\code{a63prefix} used in the small $z$ boxes are
+\[
+\begin{array}{c|rrrr}
+ S_2:\ b_0&0&.10&.20&.35\\
+ a_S>&.914&.850&.800&.794\\
+ k_S<&1.095&1.18&1.26&1.26\\ \hline
+ L_2:\ b_0&.20&.30\\
+ a_L>&.848&.794\\
+ k_L<&1.18&1.26
+\end{array}
+\]
+Each column can be used only when the upper endpoint of
+the entire cotangent interval meets its threshold.
+
+\subsubsection{A common observation for two second pivots}
+
+We give the details for group \code{39L2a}. The other three
+groups use the same two-sided inequality but have different
+angle bounds and restrictions on the slopes. Here
+$\beta=.6$, $\tau=.24$, $R=C_2(d)$ and $q=Rn/k$.
+On the short side reverse $D$ and $\tau$ together, so that
+the local $K$ points out that end. Write
+\[
+ g=\sqrt{1+b^2},\qquad U=g-b,\qquad a=|J|,\qquad
+ P=2g^2U .
+\]
+Then $1/R=1+U^2$, $n\cdot D/R=2Uc$ and
+$n\cdot J/R=1-U^2+2\beta Uz$. These identities handle
+negative cotangents without changing the direction of a
+root estimate. In particular the pivot itself has
+\[
+ I/k=P/(c-\tau(b+\beta z)),\qquad
+ -v=(b+\beta z)/(c-\tau(b+\beta z)).
+\]
+Bound value and slope separately with the positive lower
+denominator. The derivatives $P'=6b(g-b)-2$ and
+$P''=6(g-b)^2/g$ also hold for $b<0$.
+Apply the second derivative corrections of
+Section~\ref{a:slopes} on each rectangle. For instance
+\[
+ (c/a)''=\frac{(1+\beta^2)(3\beta^2-1-4\beta^2z)}
+                   {4c^3a^5}.
+\]
+The independent angle calculation brackets square roots in
+units of $10^{-38}$ and evaluates the basis and coefficients
+at scale $10^{30}$.
+
+The positive estimates use the cap and variance arguments
+of Section~\ref{a:budgets} with $\tau=\pm.24$. In the cap
+test $|(bg)''|=|b|(3+2b^2)/g^3<2$, so the concavity check
+on the radical continues through $b=0$. In the old coordinates
+$xJ+yD$ the negative $x$ contribution to the positive moment
+is present only on the long side. It is at most
+\[
+    \tau^3 H^4/(1-\tau p),\qquad
+       H=kP/c,\qquad p=(b+\beta z)/c .
+\]
+The function $H^4/(1-\tau p)$ is convex for $H>0$ and
+$1-\tau p>0$, as is seen by its Hessian, and increases in
+both arguments. Here $H,p$ are separately convex in the
+parameters on the long side. On the short side the variance
+correction uses, for an affine difference with end values
+$u,v$ on $[l,r]$,
+\[
+ \int_l^r x(\Delta H)^2\,dx
+  =\frac{r-l}{12}\{l(3u^2+2uv+v^2)+r(u^2+2uv+3v^2)\}.
+\]
+Use the fourth-power primitive of a cubed positive part.
+In \code{s43positive} the original 33 long and 69 short
+tables give $1056,2208$ length subintervals respectively.
+The 30 strengthened short tables give 1440 more. For a short
+cotangent left endpoint at most $.5$ use the strengthened
+table \code{a60}, otherwise \code{a53}. Use one complete
+budget table for an entire interpolation box.
+
+\paragraph{One real scalar for the third long pole.}
+At $L_2=Rn/k$ write $L_3=RQ/k$. Then $|Q|^2\le n\cdot Q$.
+With $V=D+t_0J$ put $\xi=(Q-n)\cdot V$. The choices of
+$t_0$ are $.025,.08,.10$ according as the long cotangent
+left endpoint is $.10,.20$ or any other. Use the intervals
+cut at $.02,.04,.06$. A recorded zero outer limit denotes
+the absence of a condition at that end. All subsequent uses
+of $\xi$ in the same trial retain the same $t_0$ and interval.
+
+If $\xi\ge d_0>0$, put
+\[
+ h=\frac{k}{R(n\cdot V+d_0)},\qquad
+ d=\tfrac43(t_0+.24)h,\qquad
+ \delta=\frac{hd_0}{n\cdot K}.
+\]
+Here both denominators are positive. In $xJ+yK$ coordinates
+the point $hV$ has coordinates $(3d/4,h)$ and
+$L_3\cdot(hV)\ge1$. Check $L_3\cdot(dJ)<1$ by the diameter
+ball. Hence $L_3\cdot K>0$ and the upper height $H_3(x)$
+is positive on $[0,d]$. The pivot height $H_2$ at $3d/4$
+is $h+\delta$, whereas $H_3$ there is at most $h$. Thus
+\begin{equation}\label{a:jensen39}
+       12\int_0^d x^2(H_2(x)-H_3(x))_+\,dx
+                       \ge4d^3\delta
+\end{equation}
+by Jensen with mean $3d/4$. To subtract this amount from
+the existing budget, check that the strip between the two
+rows was counted there. If the pivot was used up to the
+old coordinate $x-.24y=r<d$, also require
+\[
+        L_3\cdot(rJ+(d-r)D/.24)\le1.
+\]
+By affinity this puts $y=(x-r)/.24$ below $H_3(x)$ from
+$r$ to $d$. The negative old-coordinate tail was included
+above. The calculation \code{s43budget} verifies $1584$
+length intervals, $3168$ budget plans and $1079$ extra
+oblique endpoint tests. For a union of intervals one may
+subtract their smallest certified saving.
+
+If $\xi\le d_1$, a single test controls the subsequent lengths.
+Take $M'=yD+xJ$ with $q_*\cdot M'>0$ at the target
+$q_*=L_7,L_8,L_9$. The order $m=5,6,7$, respectively,
+includes the final projection. Let $A+Bv$ be an upper
+tangent to $C_m(v)$. For $\kappa,p>0$ and $\nu\ge0$ put
+\[
+ W=\tfrac12 A\kappa n+BM'-\nu V,\qquad
+ F=\frac{A|M'|^2}{2\kappa}+\nu(n\cdot V+d_1)
+                 +\frac{n\cdot W}{2}+\frac{p^2+|W|^2}{4p}.
+\]
+Then $k q_*\cdot M'/R\le F$. Indeed the tangent gives
+$A|Q||M'|+B Q\cdot M'$, and
+$2|Q||M'|\le\kappa n\cdot Q+|M'|^2/\kappa$.
+Add the nonnegative $\nu(n\cdot V+d_1-Q\cdot V)$ and
+bound $Q\cdot W$ by the diameter ball. With $\epsilon$
+the actual end of the row,
+\[
+ \phi(v)=\epsilon y-(x+.24y)v>0
+ \quad\Longrightarrow\quad
+          I/k\ge\phi(v)(2a'-{a'}^2 F)/R\qquad (a'>0)
+\]
+by $q_*\cdot M'=\phi(v)/I$ and the reciprocal tangent.
+These are affine bounds in the slope, with $F$ in the span
+of $1,z,n\cdot D,n\cdot J$. For a tail the same coefficients
+must give the value at its starting point and the claimed
+slope, with the required positivity. Without a lower endpoint
+for $\xi$ there is no saving in \eqref{a:jensen39}, and
+without an upper endpoint use the unrestricted support.
+
+\paragraph{Using the eighth direction as well.}
+For a reverse ninth row let $p=L_8/|L_8|$ and
+$\alpha E\cdot p\ge0$ be an available half-space.
+With $\phi(v)=-y-(x+.24y)v>0$ and the tangent $U+Wv$
+of order five, the last diameter ball gives
+\[
+   0< k\phi(v)/(RI)
+       \le (U|Q|+WQ\cdot p)(|M'|+M'\cdot p)/2 .
+\]
+Divide the two factors by $g$ and $2h$ respectively and call
+the resulting quantities $A,B$, with $g,h>0$ here free.
+For positive $r,\lambda,s'$ and $\mu\ge0$ let
+\[
+ P=(U/(2gr)+\lambda)n-\mu V,\qquad
+ b'=W/g,\qquad Z=M'/(2h)+b'P/(2\lambda)+\alpha E .
+\]
+The simultaneous intercept inequality is
+\begin{align*}
+ \frac{I}{k}\ \ge\ \frac{\phi(v)}{Rgh}
+ \bigg(&3-\frac{1+|M'|^2}{4h}-\frac{Ur}{2g}
+          -\mu(n\cdot V+d_1)\\
+        &-\frac{|P|^2+{b'}^2}{4\lambda}
+          -\frac{{s'}^2+|Z|^2}{2s'}\bigg).
+\end{align*}
+Indeed $1/(AB)\ge3-A-B$. In bounding $A+B$ use
+$2r|Q|\le r^2+n\cdot Q$ and $2|M'|\le1+|M'|^2$.
+Add $\lambda(n\cdot Q-|Q|^2)+\mu(n\cdot V+d_1-Q\cdot V)
++\alpha E\cdot p$. Maximizing in $Q$ gives
+$|P+b'p|^2/(4\lambda)$. The remaining $Z\cdot p$ is bounded
+by the last term above. For $p\cdot K>0$, use $E=J+uK$
+with $\alpha\ge0$ if $v_8\le u$ and $\alpha\le0$ if $v_8\ge u$.
+For $p\cdot K<0$ one may take $E=K$ and $\alpha\le0$.
+The stored coefficient in \code{a87dual} is $-\alpha$.
+This bound and the separate Gram evaluation in \code{a95joint}
+use the same direction hypotheses.
+
+\subsubsection{The small-azimuth calculation with $L_2$}
+
+\paragraph{Domain and permanent rows.}
+Use the additional length bounds from \code{a67limits}
+and \code{a69limits}. On a box starting at $z_0$ the meridian
+test may require $v_L\cdot v_S\ge2z_0-1$. Let $B$ be the
+upper cotangent endpoint on the respective arm. The entries
+are lower bounds on normalized radii $a_i$, in thousandths.
+A dash means that the box has been excluded. The inequalities
+for radii are strict. Take the strongest applicable bound
+including those in the preceding subsection.
+\[
+\begin{array}{c|ccc|cccc}
+ &\multicolumn{3}{c|}{L_2}&\multicolumn{4}{c}{S_2}\\
+ z_0 & B\le.2&B\le.3&\text{all}
+ &B\le0&B\le.2&B\le.35&\text{all}\\
+ .04&914&850&&&850&&794\\
+ .08&\text{---}&914&800&\text{---}&914&850&800
+\end{array}
+\]
+Round the resulting upper length limits out to the knots
+of \code{a53data}. An empty length list requires one of
+the prior exclusions.
+
+Rows on the long end include the permanent bounds through
+$L_6$. On the short end retain the early short rows and
+the reverse long bounds. For $X=xJ-hD$ with $x=-t+.24h$
+on the reverse long test and $x=-t-.24h$ on the reverse
+short test in the respective local systems, use
+\[
+ k q_i\cdot X\le R |X| C_j(n\cdot X/|X|).
+\]
+Here $j=2,6,7,8$ includes the projection in the corresponding
+short or long suffix. For a positive $h$ in these ranges
+maximize $(x(b+\beta z)-hc)/g$ on the box. Its numerator is
+convex in $z$ at fixed $b$. The numerator of its derivative
+in $b$ after division by $g$ and multiplication by $g^3$ is
+$x+b(hc-x\beta z)$, increasing on the intervals used. Hence
+endpoints suffice. Use the norm and projection upper bounds
+with $C_j(u)-uC_j'(u)>0$. Check at the actual vertices of
+the piecewise linear bounds, including all line crossings.
+For the root and first rows use $x<1$ and
+$4x+h^2+.036x^2<4$.
+
+The first two permanent lower rows are $2.49+.65t$ and
+$1.56+.64t$ up to $2.32$. On extending to $2.95$ change
+the former to $2.45+.62t$. The first includes the case of
+$S_3$ cutting the long end. Use the reverse row through
+$L_7$ on the short end, extending it through $L_8$ when
+$L_8\cdot K<0$. For $R7,R8,R9$ the base cutoffs are
+$2.32,2.11,1.945$ respectively. One can multiply both
+intercepts and cutoffs by any common factor in $[1,k_L]$
+by homogeneity. On the eleven successive long cotangent
+intervals the following additional factors, divided by 1000,
+are certified by \code{s43guards} at 231 endpoints and corners:
+\[
+ \begin{array}{c|rrrrrrrrrrr}
+ R8&1125&1082&1052&1031&1016&1012&1008&1005&1003&1001&1000\\
+ R9&1159&1110&1073&1047&1028&1021&1015&1010&1006&1003&1001
+ \end{array}
+\]
+For a permanent row use the ordinary mixed bound evaluated
+at $t/(1-\ell)$ and multiplied by $1-\ell$, hence
+$t\le T(1-\ell)$ for its cutoff $T$. Take limits at $\ell=1$.
+
+\paragraph{Slope and reference data.}
+The variable rows at $L_7,L_8,S_3$ use the grids $X,Y,S3$.
+For a finite predecessor slope $r$ with positive denominator
+one has $u\cdot(J+rK)=0$ for its unit vector $u$.
+For the low and high outer intervals take the multiplier of
+this scalar product nonpositive and nonnegative respectively
+when the premise required is a nonpositive product. At a
+negative transverse component use the first negative knot
+if $u\cdot J\ge0$, or the last positive knot if $u\cdot J\le0$,
+for the corresponding one-sided premise. The actual row then
+remains protected at the reverse end. A dummy row can be inserted
+at the other end. In particular, when $L_8\cdot K<0$ the forward
+ninth-row estimate requiring this half-space uses $K$ in
+\code{a62}. One cannot require $L_8\cdot(J+8K)\le0$.
+When $L_8$ itself is the target, outside the grid return to
+the direct endpoints of \code{a53}. The finite improvements
+in \code{a54} and \code{a58} cannot be extrapolated.
+
+For the high tails through $L_3,\ldots,L_8$ the lower slope
+bounds before multiplying by $k_L$ are respectively
+\[
+       2.459664,\ 2.461081,\ 2.916355,\ 2.695858,\
+       2.358196,\ 2.126279 .
+\]
+For $S_3$ the corresponding bound is $3.173704$ below a
+left cotangent endpoint of $.9$. Otherwise $n\cdot J>.66$,
+$|J|<1.018$ and $-k_S S_3\cdot J<.20$ from the diameter
+ball. Thus $I/k_S>5v$ for $v\ge2.2$ and this suffices at
+the endpoint of the table and beyond.
+
+In \code{s43gap} the simultaneous intercept calculation
+of Section~\ref{a:joint} eliminates the tridiagonal form
+by completing squares. If the preceding diagonal and linear
+coefficient were $d,W$, replace the contribution $\mu$ by
+$\mu-\mu^2/(4d)$ and add $\mu W/(2d)$ to the new linear
+coefficient. Check positivity of each pivot. The subtracted
+norms expand in the same four angular functions as above.
+A lower bound on the gap must have its own proof, even
+when the intercept has been increased. Every interpolation
+rectangle uses a valid joint inequality, a direct intercept
+minus a reference upper bound, or zero. The counts of the
+latter three choices in the order zero, direct, joint are
+$7835,17720,26228$. The additional eighth-row check uses
+$48\,906$ boxes. The finite ninth-row check for $2\le v_9\le18$
+has $46\,200$ boxes, including the two outer predecessor
+ranges, with smallest recorded gap $1.103072$.
+The checks of the combined lower tables are on whole
+predecessor and target rectangles, so that a change between
+lower surfaces is permitted only when the proposed data
+admit a common justification.
+
+\paragraph{All directions at the eighth and ninth points.}
+Number the three positive-end cases of $L_8$ cut at slopes
+$3.6,4.8$ by $0,1,2$ in increasing order. Case 3 means
+$L_8\cdot K<0$. A simultaneous exchange of signs can assign
+the ninth row to sign 0. Keep permanent rows on both signs,
+and allow the other assignments at the two ends independently.
+The correction term uses a lower bound with all rows.
+
+\begin{enumerate}[leftmargin=*]
+\item For $L_9\cdot K>0$, $v_9\le2$, use \code{a78head}.
+Case 0 uses 35 intervals with the first extended over
+$(-\infty,-.7]$. In cases 1,2 use $L_8\cdot(J+uK)\le0$
+at the appropriate lower threshold and in case 3 the
+negative transverse sign. Here $0:35$ is a code for the
+whole range. The actual grid starts at zero with the
+negative tail covered by \code{s43outer}. For instance
+in case 3, $k_L L_9\cdot K\le R|K|/2$ and
+$2.32(.834)\sqrt{1+.24^2(1+.036)}<2$, so $I/k_L>2.32$.
+\item For the same end, $2\le v_9\le18$ use \code{a79}.
+Cases 0,1 can use the common observation and \code{a74}.
+Case 2 uses the restriction $v_8\ge4.8$ in \code{a66}.
+Case 3 uses a common linear inequality at 2 and 18.
+For $v_9\ge18$ use \code{a70} and the reverse-predecessor
+bound in \code{a67tail} for case 3. Pair the intercept
+and slope from one valid half-line bound.
+\item When $L_9\cdot K<0$, put $v'_9=-L_9\cdot J/(-L_9\cdot K)$.
+Up to $v'_9=1.5$ take only trial choices and proposed regions
+from \code{a84rev_a}, \code{a89} and \code{a89done}.
+For $v'_9\le0$ in cases 0 through 2 use the same diameter
+argument with $-K$. For $v'_9\le-.77$ in case 3 use the
+intercept of $R9$ at zero with the upper slope endpoint.
+In the remaining intervals use the paired directional
+bounds on the \code{a80} grid. Use a positive gap only if
+the minimum intercept for the box exceeds the maximum
+reference on all four short corners with the largest
+short length. Otherwise retain the row on both signs over
+the entire box. There are $222+265+129=616$ tests in which
+individual corners would have made different decisions.
+The only accepted integrations are \code{a102pass} and
+\code{a102check}, each repeating the whole-box decision.
+\item For $v'_9\ge1.5$ insert eighth-slope cuts at $2.57$
+in case 0 and $6.5$ in case 2, giving five forward cases
+and the reverse one. Use eight intervals from $1.5$ to 8
+and the tail above 8. The coverage test \code{a100cover}
+checks all cotangent pairs, long length intervals, predecessor
+classes, ninth slopes and observation intervals. The
+\code{a86} trials are in the original units, the other
+trials in the following common scale.
+\end{enumerate}
+
+\paragraph{A change of length on the reverse side.}
+Set $\delta=1/k_L$ and scale the body by $\delta$. All
+intercepts acquire this factor and slopes do not change.
+The second moments in the plane scale by $\delta^4$. One
+can choose a new trial in the new coordinates. For comparison,
+scaling the old trial would scale its mass by $\delta^2$,
+and the three factors $\sqrt R,t\,dt,f_i$ in \eqref{eq:trial}
+by $\delta,\delta^2,\delta$ respectively.
+
+The rows scaled by $k_L$, including $R7,R8$, now have fixed
+intercepts for fixed angle and slope. Those scaled by $k_S$
+have factor $\delta k_S$. The fixed intercepts of $C1,C2$
+instead acquire the factor $\delta$.
+If $I'_9/k_L\ge h(v'_9)$ and $H$ is an upper bound on
+the short reference divided by $k_S$, the new intercept
+and gap are at least
+\[
+         h(v'_9),\qquad h(v'_9)-\delta k_S H .
+\]
+For the positive gap check $h>\delta_{\max}k_{S,\max}H$
+at every required short angle and slope knot. If
+$h(v)\ge h(8)+a(v-8)$ on $v\ge8$, choose $A\le a$.
+Use $T\le\min(T_p,2.95/k_{L,\max})$ with $T_p$ the trial
+limit. The stronger permanent first row is permitted when
+$T k_{L,\max}\le2.32$. On sign 0 the high row requires
+$t\le A$ on the axis and $t\le A(1-\ell)$ on the mixed
+trial. On sign 1 it is removed on the axis and requires
+only $t\le\min(A,T(1-\ell))$ on the mixed trial. The
+independent cutoff from the permanent rows remains in force.
+
+On this fixed domain the lower rows are separately affine
+in $\delta,k_S$, so minima and positive path integrals
+permit interpolation by lower chords. If the established
+gap vanishes at some contributing corner, retain the row
+on the unassigned axis at that corner to weaken the estimate
+as in Section~\ref{sec:interpolate}. For a negative difference
+between a lower intercept and upper reference at some corner
+one cannot clip that difference to zero and use the other
+corner gaps. A common valid bound is required.
+
+On each original interval let $a+bk_L>0$ be the long
+positive bound after the appropriate saving. Then
+\[
+     F(\delta)=a\delta^4+b\delta^3,\qquad
+     F''(\delta)=12a\delta^2+6b\delta .
+\]
+If $b\ge0$ this is at least $12\min(a,0)$, and otherwise it
+equals $6\delta(2\delta(a+b/\delta)-b)>0$.
+Round $\tfrac32(-a)_+(\Delta\delta)^2$ up in the same
+units and add it to the two endpoint heights. At a shared
+knot take the larger correction. The second calculation
+bounds the two terms of $F''$ separately. The short upper
+bound is convex in $\delta$ and affine on each $k_S$
+interval. In both calculations use the same $\delta$
+for every pairing with the short knots, before weighting
+by the positive budget. Interchanging weights at $\delta$
+and $1/\delta$ would invalidate the conclusion.
+
+\paragraph{Coverage and values.}
+Here are integer checksums for the strict inequalities, with
+the three rows corresponding to the $z$ intervals
+$[0,.04],[.04,.08],[.08,.10]$. The columns of the first
+array are numbers of elementary tasks on the forward tail,
+middle, head and the two reverse ranges in that order.
+The grids of different columns are distinct.
+\[
+\begin{array}{r|rrrrr}
+ 0&63664&2228240&151202&111412&859464\\
+ 40&62560&2189600&148580&109480&844560\\
+ 80&51744&1811040&122892&90552&698544
+\end{array}
+\]
+For the middle range multiply the first column by 35.
+For the head keep all 35 pieces in case 0 and one group
+otherwise. For the reverse low range keep ten pieces in
+case 3 and six otherwise. Check unions as sets of indices,
+as in \code{a107local}. Here are the maximum integer upper
+bounds from the two whole-box tests of the reverse low
+range and from the two classes of the primary reverse high
+calculation. Each entry uses the native positive scale of
+its own program, so only its sign is used.
+\[
+\begin{array}{r|rr|rr}
+ &\code{a102pass}&\code{a102check}&\multicolumn{2}{c}{\code{a100cover}}\\
+ 0 &-2757&-28645&-644&-1\\
+ 40&-1947&-888&-398&-2\\
+ 80&-50&-3541&-332&-5
+\end{array}
+\]
+The primary high-range records use the first two complete
+lines of \code{a100all.log} and the third range from
+\code{a109eighty.log}, collected in \code{a112primary.log}.
+The other evaluation uses \code{a98check} and \code{a99second}
+on the near and wide cases. Each uses the full set of
+observation intervals. In the forward ranges the comparisons
+are \code{a70pass} with \code{a75audit} and
+\code{a78run}, \code{a79pass} with \code{a82check}.
+The 33 angle boxes in three groups are matched to the
+corresponding tables and the joint cuts by \code{a103link}
+and \code{h63reverse}. The command \code{a108seal.py --all}
+runs the geometry and both integrations. The historical
+\code{a81} and \code{a89audit} scores are excluded from
+the proof. This proves the first line of \eqref{a:39domain}.
+
+\subsubsection{The second pivot for $.10\le z\le.14$}
+
+\paragraph{An additional half-space.}
+The meridian test \code{z47Tiny} with $d_S\le.15$ excludes
+$a_S\le.935$, so $k_S\le1.07$ on the first short interval.
+We also need $L_8\cdot K>0$. The following test of
+\code{z47Side} uses a different section to prove this.
+
+Write $v_L=cD+sw$, $\eta=-sD+cw$ and take
+$F=g v_L+.18\eta$, $G=-.18v_L+g\eta$ with
+$g=\sqrt{1-.18^2}$. Write $n_L=ue+w_Lv_L$,
+$n_S=be+w_S v_S$ and $r=r_2^L$. Thus $b,u$ here are
+cosines. In the plane $xe+yF$ test $T=x+\nu y$.
+The root and long pivot alone give $x\le1$ and
+$y\le H(x)=(1/r-ux)/(w_L g)$, hence
+\[
+ M\le\frac{(1+\nu H(1))^4}{\nu(1-\nu u/(w_Lg))}.
+\]
+For fixed $r$, the derivative of $H(1)$ in $u$ has the
+sign of $u-r$, so use the maximum at the two endpoints.
+On $[0,1]$ subtract the restriction from $L_1$, using
+\eqref{a:caplower} or resolving $2L_1-e$ into its component
+along $n_L$ and the perpendicular vector. In both cases
+the true affine height is bounded on the entire subinterval
+by the chord $D_1$ through the two upper estimates. For
+an interval $I\subset[0,1]$, a lower bound $0\le h\le H$ and
+$D_1\ge0$, the admissible deduction is
+\[
+ \frac4\nu\left[\int_I
+      \big((x+\nu h)^3-(x+\nu D_1)^3\big)\,dx\right]_+ .
+\]
+Indeed integrating $12(x+\nu y)^2$ in height gives the cubic
+difference. The integral of the positive part dominates
+the positive part of the integral, even if the lines cross.
+
+On a ray $V=-xe+yF$ with $x\ge0$, $m=|V|$, the root and
+first poles use $(m-x)/2$. For the short pair use
+\[
+ \frac{1+b}{4}\left(m-bx+
+           w_S y(g\gamma+.18\sqrt{1-\gamma^2})\right),
+      \qquad \gamma=2z-1\in[-.8,-.72].
+\]
+On the long arm use $rm C_6(n_L\cdot V/m)$ through the
+seventh point and the order-eight bound on the complete
+suffix. Strengthen the last two rows by keeping one
+$n=n_8^L$ and
+\[
+          r_8^L\le r C_6(n_L\cdot n),\qquad
+          \max_{i=8,9} L_i\cdot V\le r_8^L(m+n\cdot V)/2.
+\]
+A further subdivision can keep the projection on $F$ of
+the same displacement $h$ in $L_9=r_8^L(n+h)/2$.
+
+Write $n=-Xe+p v_L+q\eta$. The hypothesis $L_8\cdot K\le0$
+gives
+\[
+ .24X+A p\le Bq,\qquad A=c-.144z,\qquad B=s(1+.144c).
+\]
+One implementation uses $A\in[.906,.950]$, $B\in[.316,.430]$
+with the rational circle charts in $p,q$ at fixed $X$ and
+the induced upper bound on $p$. The other writes
+$n=-Xe+tF+vG$ and uses the unit disk in $X,t$ with
+$.24X+(gA-.18 B)t\le(.18 A+gB)v$, checking both signs
+of $v$ and bounding $p=gt-.18v$. The circular fan has
+$\nu=.08,.10,\ldots,.40$ and the square fan has
+$\nu=(95+18j)/1000$, $0\le j\le16$. Their respective
+numbers of nonempty outer leaves are 1582 and 2918.
+For each inner projection box there is a choice of $\nu$
+giving $N>8M$. This choice may depend on that box but is
+common to all rays, as is the box for the last pole pair.
+This proves the extra half-space without a sign for $L_9$.
+
+\paragraph{New angle and length data.}
+Divide the following knots by 1000:
+\[
+\begin{array}{c|l}
+ b_L&250,350,450,550,650,700,750,800,850,895\\
+ b_S&55,150,250,300,350,400,450,500,550,600,700,850,1000,\\
+    &1200,1500,1800,1953\\
+ k&1000,1001,1002,1004,1006,1009,1013,1018,1025,1035,1050,\\
+  &1070,1095,1130,1180 .
+\end{array}
+\]
+The long range ends at index 13, the first short range at
+11 and the others at 14. All pairs use a single $z$ weight
+on $[.10,.14]$. Recompute the positive heights and variance
+bounds here, splitting each length interval in half. Use
+$V=D+.10J$ with the same $\xi$ as above and cuts at
+$.02,.04$. Now $d=34h/75$ in \eqref{a:jensen39}. The
+checks \code{z47Jensen} and \code{z47Index} verify the
+diameter and oblique endpoint bounds for all 14 data sets.
+
+The permanent lower lines up to time $2.75$ in physical
+coordinates are $2.49+.65t$ and $1.56+.64t$, respectively.
+The first also handles the short path on the long end.
+Use $R7$ for the reverse long rows through seven with
+normalized cutoff $2.32$. There is no reverse eighth row.
+The first-pole condition on $X=x'J\pm hD$ is now
+$x'<1,\ 4x'+h^2+.0504{x'}^2<4$ with $x'=-t\mp.24h$.
+The two checks use 475 and 288 pieces for the two $R7$
+curves including the stronger curve on $[.55,.65]$.
+For the eighth row the first and last columns revert to
+the original heights and gaps. For all $37\,962$ slope
+rectangles with the three possible observation ceilings
+one needs a uniform comparison with the old gap or a
+uniform direct proof of the new gap. Of these $21\,135$
+need the latter and 2208 have both zero and positive
+corner gaps.
+
+\paragraph{The short high-slope bound after rescaling.}
+At $S_3$ an unscaled lower slope of $2.32$ alone would
+not suffice since $2.32 k_L/k_S$ can reach $2.6216$ using
+our outer ranges. We give two explicit checks. Return to the
+common $K=D-.24J$ and write
+$b=b_S$, $g=\sqrt{1+b^2}$, $q=S_3$, $I=1/(-q\cdot K)>0$
+and $v=-I q\cdot J$. Let $H$ interpolate the endpoint
+height for $v=2.2$ in the short table. On taking
+$Z=-J+K/2$ the diameter ball gives
+\[
+ \frac{k_S(v-1/2)}{I}
+ \le\frac{1+b/g}{4}
+   \left(|Z|-\frac{1.12(b+.6z)+c/2}{g}\right).
+\]
+Bound the right side above by $B$ on each successive
+interval of width $.001$ in $b$ with $|Z|<1.253$, $c>.927$
+and $z\ge.10$. Maximize $H$ on the two ends and the two
+$z$ values. On all 1898 intervals \code{z47Tail} gives
+$1/B\ge5.725575$ and $1.7/B-H\ge.060079$, whence
+$I/k_S\ge H+2.63(v-2.2)$ above the endpoint.
+
+Alternatively put $a=11/2$, $h=H-2.2a$, $x=.24h-a$.
+Use $Z=-hK-aJ$. Then
+\[
+ \frac{k_S(h+av)}I
+ \le\frac{1+b/g}{4}
+ \left(\sqrt{h^2+(1+.36z)x^2}+
+                  \frac{ch+(b+.6z)x}{g}\right).
+\]
+Divide each short rectangle into $8\cdot8$ subrectangles.
+The extrema of $h$ are at the corners, and both $h,x$ are
+negative. Use the lower values of both and the upper $z$
+inside the radical. Use the upper values of both and the
+lower $b$ and $z$ in the negative numerator, except that
+$c$ takes its lower value. Divide by the upper $g$. The
+maximum upper bound rounded up to millionths is $.981103$
+on all 1024 boxes in \code{s46tails}. Hence the slope $11/2$
+is valid as well. There is no claimed gap at this endpoint.
+These short tables also occur with the third long pivot.
+
+
+\paragraph{The last two rows.}
+On the forward eighth row the five slope classes are separated
+at $2.57,3.60,4.80,6.50$. Taking a closed union of consecutive
+classes only removes conditions. A bound $v_8\le w$ permits
+the multiplier for $L_8\cdot(J+wK)\ge0$, and a lower bound
+has the opposite sign. All classes also satisfy $L_8\cdot K>0$.
+On the forward ninth row, for $v\le2$ use a direct inequality
+or the conditional bound with predecessor threshold $2.57$
+or $3.60$. In the conditional version the first test vector
+$yD+xJ$ has $25x+6y\ge0$, so $y-(x+.24y)v$ does not decrease
+to the left of zero. The direct test has its own negative
+endpoint and norm bound. Use all 35 intervals from $2$ to
+$18$ with main cuts at $3.8,5.6$ and an optional cut at $8.6$.
+Above $18$ keep a value and a derivative from the same test.
+
+For the reverse ninth row let $v'=-L_9\cdot J/(-L_9\cdot K)$
+and $I'=1/(-L_9\cdot K)$. For $v'\le0$ the diameter ball
+on $L_8$ gives $I'/k_L\ge 2/(R_L|K|)>2.32$. Indeed
+$R_L<(1+2/3)/2$ and $|K|^2=1+.24^2(1+.36z)$.
+Use the knots
+\[
+ 0,.25,.50,.80,1.10,1.50,2,2.50,3,3.75,4.50,5.40,6.60,8
+\]
+and a separate right tail. For a union of the first four
+eighth-row classes the reused nodes through $1.50$ require
+only $L_8\cdot K>0$ on both adjacent intervals. At the join
+with an extrapolation take the smaller value at the join.
+A derivative bound $a$ restricts the normalized vertical
+cut to $A\le\min(a,T)$. Thus use $t\le A(1-\ell)$ for
+the assigned sign and $t\le\min(A,T(1-\ell))$ for the
+other mixed integral. Its axis still runs to $T$. Require
+$T\le2.32$ and $T\max k_L\le2.75$ and respect any tighter
+eighth-row restriction.
+
+The reverse intercept in millionths is at least $2\,320\,000$,
+whereas the greatest short reference including scale is
+at most $2\,123\,459$. The least direct gaps actually used
+on assignable forward ninth rows in the low, middle, high
+groups are $164\,341,1\,008\,002,31\,791\,232$ in the same
+units. The least direct improvement used on the eighth row
+from $3.60$ up is $4\,337\,507$. An assignment requiring a
+strict direct gap uses it throughout the box. If that test
+is unavailable the row stays on both signs. The other gaps
+are covered by the joint argument of Lemma~\ref{lem:joint}.
+
+\paragraph{Completeness and sign.}
+There are $9\cdot16\cdot5\cdot3\cdot47=101\,520$ indices
+before the 13 long length intervals. The three observation
+ranges and both $z$ endpoints are common. Apply the change
+$\delta=1/k_L$ throughout. For example the reverse gap becomes
+$h-\delta k_SH$, the two fixed intercepts are multiplied by
+$\delta$ and the normalized $R7$ intercept is unchanged.
+The two implementations have slightly different vertical
+cuts on 19 of the 445 plans. Each satisfies its own derivative
+checks. The maxima in the last two columns refer to
+\code{z47Replay.py} in modes A and B:
+\begin{center}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Code&Ninth row&Plans&Pairs&$10^8$ A&$10^7$ B\\
+\midrule
+h&forward through $2$&28&311&$-2996$&$-19$\\
+l&reverse through $1.5$&18&288&$-9294023$&$-842139$\\
+m&forward $2$--$3.8$&29&314&$-24$&$-5$\\
+n&forward $3.8$--$5.6$&32&336&$-25$&$-2$\\
+o&forward $5.6$--$18$&77&585&$-3$&$-2$\\
+f&forward from $18$&69&748&$-3$&$-3$\\
+r&reverse from $1.5$&192&1156&$-12$&$-2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A pair consists of a plan and an applicable short cotangent
+interval. The 3738 pairs cover the indexed domain.
+The input to this test is seven lists of proposed plans and
+the verified geometry tables. Search results need not be trusted.
+
+\subsubsection{Both azimuth ranges with $L_3$}
+
+\paragraph{A predecessor estimate.}
+We record the two-factor version for a pivot $Rn/k$,
+$|n|=1$. Suppose its descendant at distance $m\ge2$ is in
+direction $u$, and $q$ is the next point. For $M=yD+xJ$,
+$\sigma=\operatorname{sign}(q\cdot K)$ and
+$v=-q\cdot J/|q\cdot K|$, set
+$d(v)=\sigma y-v(x+.24y)>0$ and $I=1/|q\cdot K|$. Then
+\[
+ \frac {k d(v)}{RI}\le
+         C_m(n\cdot u)(|M|+u\cdot M)/2 .
+\]
+Choose $1>w>\cos(\pi/m)$, put $s_0=T_m(w)$ with $T_m$
+the Chebyshev polynomial, and put $\alpha=m/(wT_m'(w))$.
+For $p,h>0$ and $\lambda u\cdot V\le0$ we have
+\begin{equation}\label{a:twofactor39}
+ \frac I k\ge\frac{d(v)}{Rh w^m}
+ \left(2+\alpha s_0-\frac{1+|M|^2}{4h}
+       -\frac{p^2+|\alpha n+M/(2h)-\lambda V|^2}{2p}\right).
+\end{equation}
+In fact take the factors $C_m(n\cdot u)/w^m$ and
+$(|M|+u\cdot M)/(2h)$ in $1/(ab)\ge3-a-b$. Both are
+positive. Majorize the first by $1+\alpha(n\cdot u-s_0)$,
+and use $2|M|\le1+|M|^2$. To bound the sum from above,
+subtract $\lambda u\cdot V$ and use
+$u\cdot Z\le(p^2+|Z|^2)/(2p)$ on the linear terms.
+
+For a forward predecessor with slope $y_0$ one can take
+$V=J+y_0 K$ and either sign of multiplier. For $y_0\le w_1$
+take $V=J+w_1K$ and $\lambda\le0$, and for $y_0\ge w_1$
+take $\lambda\ge0$. On a reverse predecessor take $V=K$,
+$\lambda\ge0$. In a table indexed only by forward knots it
+is also possible to use a first or last column when $u\cdot K<0$.
+If $u\cdot J\ge0$ and the first slope is negative then
+$u\cdot V\ge0$ there. For $u\cdot J\le0$ use the last
+positive slope and $u\cdot V\le0$. These endpoint columns
+must have the corresponding multiplier signs.
+
+For a fixed set of parameters the bracket is concave in a
+predecessor slope and is multiplied by a positive affine
+function of the target slope. Its angular part divided by $R$
+is a linear combination of $1/R, z/R,c/(gR),(b+.6z)/(gR)$.
+Thus we can take the lower bilinear interpolant in the slopes
+and the same angular estimates as for $4+8$. Reduce adjacent
+copies of a knot to their common minimum. When the eighth
+point is the target, restore its original height and gap at
+the first and last knots for extension. The ninth-row tails
+have their own endpoint and derivative tests. In particular,
+a finite slope estimate alone never raises the intercept
+from which a tail is extended.
+
+\paragraph{The common geometry.}
+Now $R_L=C_3(b_L/g_L)$, $R_S=C_2(b_S/g_S)$,
+$J=e+.6sw$, $K=D-.24J$. The positive estimates are the
+third-pivot and second-pivot estimates, respectively, with
+the new shear. The third-pivot estimate that uses $L_2$ has
+the same constants $.8944,1.60995,.39997$ as for $4+8$.
+On both ranges
+\[
+ c>.927,\quad .24(b_L+.6z)<.285,\quad
+ g_L-b_L>.38>.6z,\quad 3b_L+.6(4-z)>0 .
+\]
+These verify the denominator and derivative conditions.
+For example the actual negative-side limiting line from
+$L_3$ is
+\[
+           \frac{k_Lg_L/R_L+(b_L+.6z)t}{c-.24(b_L+.6z)}.
+\]
+The three early forward tables cover $L_4,L_5,L_6$.
+The tables $X,Y,V$ in \code{a53data} correspond to
+$L_7,L_8,L_9$. In the joint gap bound their distances from
+the pivot are $4,5,6$ and in \eqref{a:twofactor39} their
+predecessor distances are $3,4,5$. Use the short pivot,
+$S_3$, and reverse protection on the other end.
+
+The fixed early bounds are $2.02+.56t$ and $1.56+.64t$,
+respectively, up to $T_f=2.95$ for $z\le.10$ and $T_f=2.63$
+for $.10\le z\le.14$. The following explains in particular
+the use of the long predecessor in these tests. Write
+$L_2=\rho n_2$. Its direction cosine is at least $2/3$, so
+$\rho\le(1+e\cdot n_2)/2\le1.25 e\cdot n_2$. This puts it
+in the ball of diameter $[0,1.25e]$. Test
+$(1.6-x)^2>|xJ+hD|^2$ with $x=-t-.24h$ for the long end,
+$h=2.02+.56t$. For the short end use $L_2\cdot J\ge0$ and
+\[
+ c L_2\cdot D\ge a_L g_L R_L-\sqrt{(b_L)_+^2+z}>-.14c .
+\]
+The first inequality uses the comparison of $L_3$ with
+$L_2$. For the second, \code{h45guard} and \code{h54guard}
+use $a_L>.75$ and $a_L>.90$, respectively, on the two
+ranges. With $x=-t+.24h$ and $h=1.56+.64t$ one has
+$x<.375$, $h<3.45$ and $.375(1.025)+.14(3.45)<1$.
+In the larger azimuth range the reverse short arm test
+on the long end uses, with $x=-t-.24h$,
+\[
+ \frac{1+b_S/g_S}{4}
+ \left(\sqrt{h^2+x^2(1+.36z)}
+       +\frac{x(b_S+.6z)-ch}{g_S}\right)<1 .
+\]
+This is the support of the diameter ball, bounded at the
+two endpoints by \code{h60domain}. Convexity suffices
+between them. For the smaller azimuth use \code{a59span}.
+For the short forward tail from $v=2.2$ the low cotangents
+use direct derivative checks. If $b_S\ge.90$ on the smaller
+azimuth range then $n_S\cdot J>.66$ and $|J|<1.018$,
+whence $-S_3\cdot J<.18/k_S$. If $b_S\ge1$ on the larger
+range the corresponding constants are $.707,1.025,.16$.
+Both give $I/k_S>11$ at $2.2$ with slope greater than
+$T_f$, sufficient for the tabulated endpoint.
+
+Let $k_0$ denote the lower long length parameter of a plan.
+For $L_3$ through $L_6$, then $L_7,L_8,L_9$, the reverse
+lines are $R6,R7,R8,R9$. Their respective unscaled cutoffs
+are $2.32,2.32,2.11,1.945$ on the smaller range and
+$2.32,2.32,2.08,1.945$ on the larger one. The notation
+for a reverse line is local to its domain. The $L_2$ tests
+used \code{s43guards} or \code{z47Lift} with
+\code{z47Boost}. Here use \code{h45guard} for the smaller
+azimuth and \code{h54guard} and \code{h54guard2} for the
+larger. In the latter the intercepts are $.98$ times the
+former ones with the same slopes. For the forward eighth
+tail the $2.08$ bound uses the angular table
+\code{h53angle}. Both intercepts and cutoffs may be
+multiplied by $k_0$. This follows from \eqref{a:envelope}
+by homogeneity. A reverse eighth row ending at slope 3
+does not use the restriction for the upper tail. Retain it
+whenever the tail is included or orientation is still
+undecided. Use the corresponding restriction also for the
+forward high tail.
+
+\paragraph{Small azimuth, $0\le z\le.10$.}
+The long cotangent knots, in thousandths, are
+\[
+ -21,0,100,200,300,400,500,550,600,650,700,750,800,850,
+ 895,1000,1101.
+\]
+Each of the three $z$ bands from the cuts $.04,.08$ has
+$16\cdot23=368$ pairs of cotangent intervals. The shared
+length knots in thousandths are
+\[
+ \begin{gathered}
+ 1000,1001,1002,1004,1006,1009,1013,1018,1025,\\
+ 1035,1050,1070,1095,1130,1180,1260,1380 .
+ \end{gathered}
+\]
+The smaller short upper endpoints $0,.1,.2,.35$ allow
+$k_S$ cutoffs $1.095,1.18,1.26,1.26$, respectively, by
+the earlier radius tests. Otherwise keep the whole range.
+In \code{h49pos} each long cotangent interval is trisected
+and the length intervals bisected. Check a whole budget
+table, including all predecessor choices, by
+\code{h45v3}. The late short improvement uses the same
+domain with a finer budget checked by \code{a60budget}.
+
+On a long cotangent interval with right endpoint $r$ choose
+$v_*$ according to
+\[
+\begin{array}{c|cccc}
+ r\le\text{ (first applicable)}&.60&.85&1&1.101\\
+ v_*&1&1.2&1.4&1.5 .
+\end{array}
+\]
+The forward ninth row is retained on both signs through
+$v_*$. Its next segment ends at $2$, the next three
+use indices $0$--$15$, $15$--$27$, $27$--$35$ of $V$,
+and the last starts at $18$. The reverse ninth row is
+permanent through $1$. Its next part ends at $3$.
+Above $3$ one can either use the original support
+$7.11+1.945(v'-3)$ where certified, or the improved
+values at $3,3.75,4.5,5.4,6.6,8$ with a separate right
+tail. For a tail use $A\le1.945 k_0$ or its certified
+derivative cutoff. The test \code{h51bound} uses
+\eqref{a:twofactor39} with the same parameters for
+$d(v_0)$ and $d'=-(x+.24y)$, both positive.
+On a forward eighth row the subsidiary cuts are at
+$2.57,3.60,4.80,6.50$. For a reverse one the division
+at $3$ also permits a less restrictive test on its lower
+part. For a permanent ninth row keep both signs even
+if one assigns the eighth.
+
+Here are the results of \code{h49}, \code{h50} and
+\code{h52} in decreasing order of $k_L$. Each triple
+gives the number of accepted plans and the largest
+upper scores in units of $10^{-7}$ and $10^{-8}$.
+Length indices start at zero. The three columns cover
+the full $z$ range, including the common endpoints.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Indices&$[0,.04]$&$[.04,.08]$&$[.08,.10]$\\
+\midrule
+$13$--$16$ &$(3331,-1323,-289)$&$(3411,-2279,-546)$&$(3436,-2076,-2090)$\\
+$11$--$13$ &$(3314,-2009,-37)$&$(3384,-2112,-590)$&$(3450,-1267,-7)$\\
+$10$--$11$ &$(3474,-1120,-337)$&$(3688,-2003,-33)$&$(3962,-1243,-79)$\\
+$8$--$10$ &$(4935,-841,-17)$&$(5873,-371,-1)$&$(6647,-22,-2)$\\
+$0$--$8$ &$(9454,-25,-8)$&$(11048,-7,-2)$&$(11635,-163,-16)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the last line the final six unsplit boxes were all
+in $0\le z\le.04$, $.4\le b_L\le.5$, $v_9\ge18$,
+with a forward eighth slope at most $3.6$. The split at
+$2.57$ gives twelve plans, included in 9454. The first
+integration uses \code{a44group.c}. The second reclips
+the rational transport domains by \code{h49weights},
+checks their total weights by the polygon boundary
+formula, and uses \code{h44mini.c} and \code{h49score.c}.
+Its four weights implement the lower bound
+$h-(h-g)_+\ell+bt$ for $h(1-\ell)+g\ell+bt$ with
+both roundings of the $t$ weight. The two meshes in
+the budget share use denominators $32768$ and $65536$,
+respectively. All successful whole-angle trials, including
+refinements of previous failures, are checked in the second
+calculation. See \code{h52seal} for the interval unions.
+
+\paragraph{Larger azimuth, $.10\le z\le.14$.}
+Use the larger-azimuth short knots and the 18 long
+intervals between the following values in thousandths:
+\[
+ 110,200,250,300,350,400,450,500,550,600,650,700,
+ 750,800,850,895,950,1000,1101 .
+\]
+In this domain \code{z47Window} gives
+\[
+ \begin{array}{c|cc}
+   d_L & d_S & a_S>\\
+   {}[.11,.55] &(.10,.88)&.87\\
+   {}[.55,.635]&(.14,.82)&.91\\
+   {}[.635,.74]&(.18,.79)&.93
+ \end{array}
+\]
+using the weaker hypothesis $\gamma\ge-.801$. Thus
+$b_L\ge.70$ gives $d_L>.55$, $b_S<1.50$, $k_S<1.13$.
+For $b_L\ge.85$ use $d_L>.635$ to take $k_S<1.095$.
+The small short window $b_S\le.15$ also permits this last
+length cut by the preceding $d_S\le.17$ test.
+For $b_L\ge.8$ there is a second early table in
+\code{h55front} with candidate turns for $j=3,4$
+capped at $2.85/j$. A whole table is chosen each time.
+Use the following new thresholds on successive long
+intervals, with the first applicable endpoint:
+\[
+\begin{array}{c|rrrrrr}
+ r\le&.55&.75&.85&.95&1&1.101\\
+ v_*&1&1.2&1.3&1.4&1.5&1.6 .
+\end{array}
+\]
+
+When assigning $L_8$ instead of $L_9$ in stage 58, keep
+$L_9$ on both signs. This occurs with $v_8\ge6.5$ forward
+and $v_9\le v_*$ forward, or with $v'_8\ge3$ reverse and
+either $v_9\le v_*$ forward or $v'_9\le1$ reverse.
+For the first choice every eighth-row gap is strictly
+positive. Keep both assignments of $L_7$. For a reverse
+eighth row with $v'_8\ge3$ the last $R8$ node gives
+$I'_8/k_L\ge.98(7.84)+2.08(v'_8-3)\ge7.6832$,
+above the short reference $2.341759$. Use the short end with $A\le2.08k_0$ and
+$T\le\min(2.63,2.32k_0)$. When both rows are reverse use
+$n_8\cdot(J-3K)\le0$ in \eqref{a:twofactor39}.
+The check \code{h58edge} on $[-.5,1]$ gives $I'_9/k_L>2.5$.
+The first vector has $x+.24y>0$ so the first inequality
+extends to the left, where $-v't$ also increases.
+Starting at stage 60 a reverse ninth intercept lower bound
+$h$ may give the deduction $h-k_SH_{\rm ref}$ with the
+actual short length. Round the deduction $k_SH_{\rm ref}$
+up and the resulting difference down at length nodes.
+Affinity gives the bound at intermediate lengths.
+
+\paragraph{A check on the assignment at the join.}
+In both azimuth ranges the reverse ninth-row interval
+$1\le v'\le3$ admits in principle a fallback to a permanent
+row. Such a decision cannot be made independently at the
+corners. Let $B$ be the least available intercept in the
+band, including old rows where used, and $U$ the largest
+short reference bound after upper rounding with the largest
+allowed $k_S$. The following are in millionths, as checked
+by \code{h62link}:
+\[
+\begin{array}{c|rrr}
+ 1000z&B&U&B-U\\
+ {}[0,40]&3320000&3128734&191266\\
+ {}[40,80]&3320000&3177729&142271\\
+ {}[80,100]&3320000&3202698&117302\\
+ {}[100,140]&3357349&2341759&1015590
+\end{array}
+\]
+Since $k_0\ge1$, multiplying the integer lower bound by
+$k_0$ and rounding down cannot decrease it. The common
+positive difference extends by interpolation. Thus the
+fallback cannot occur in this interval. For $v'\ge3$
+each assignment explicitly requires a strictly positive
+difference. The low reverse range through $1$ retains
+the row. These are closed covers, and at an endpoint
+either valid proof suffices.
+
+\paragraph{Final coverage.}
+For the larger azimuth the two score units are again
+$10^{-7}$ and $10^{-8}$. The complete trials accepted
+in \code{h54} through \code{h61} are as follows.
+\begin{center}
+\begin{tabular}{@{}clrrr@{}}
+\toprule
+Group&Ninth row&Plans&First&Second\\
+\midrule
+0&forward $[2,4.25]$&2597&$-408$&$-10$\\
+1&forward $[4.25,6.7]$&2403&$-427$&$-2$\\
+2&forward $[6.7,18]$&3395&$-187$&$-1$\\
+3&forward through $v_*$&2270&$-359$&$-205$\\
+4&forward $[v_*,2]$&2989&$-126$&$-2$\\
+5&forward from $18$&2068&$-1153$&$-13$\\
+6&reverse through $1$&2523&$-2240$&$-1943$\\
+7&reverse $[1,3]$&1925&$-57$&$-101$\\
+8&reverse from $8$&3224&$-186$&$-11$\\
+9&reverse $[3,8]$&2953&$-259$&$-11$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last four boxes have $.35\le b_L\le.40$, short
+intervals $[.35,.40]$ or $[.40,.45]$, long length
+indices $0$--$5$ or $5$--$7$, and $v_8\le4.8$
+forward. Dividing at $8.6$ on $V$ gives eight accepted
+plans. These are included in the table.
+
+As a separate check, remove from $18\cdot16$ cotangent
+pairs the 14 pairs with $b_L\ge.70,b_S\ge1.50$.
+Intersect the successful plans with the remaining 274
+pairs. The program \code{nine_cells.py} checks the
+result by marking individual cells. There are
+\[
+        274\cdot13\cdot(38+2)\cdot(35+3+4)=5\,984\,160
+\]
+indices: 13 long length intervals, 38 forward and two
+reverse eighth intervals, then 35 tabulated forward,
+three other forward and four reverse ninth intervals.
+Each index occurs exactly once. Closed endpoints may
+belong to several intervals. This separate check covers
+indices and the restoration of the outer eighth knots
+in 5472 places. It does not integrate. The two numerical
+checks on the 26\,347 plans include the short length,
+the sign choices and all eight common angular corners.
+This proves the contradiction in the last domain of
+\eqref{a:39domain}. The four domains exhaust the
+$3+9$ case and complete Proposition~\ref{prop:arms}.
+
+\end{document}

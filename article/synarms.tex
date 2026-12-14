@@ -1,0 +1,384 @@
+\section{Excluding the five pairs of paths}\label{app:arms}
+
+Let $S_i,L_i$ denote the poles at depth $i$ on the shorter and longer
+paths, choosing either order for equal lengths. The two branches are
+disjoint apart from $e$. The location of the mark matters differently
+in the five cases.
+
+\begin{proposition}[Two paths, computer-assisted]\label{prop:arms}
+For a centred thirteen-facet polyhedron in the general position of
+Lemma~\ref{lem:generic}, strict comparisons towards the common unit
+root are impossible under the following hypotheses. No maximizing
+comparison is assumed.
+\begin{center}
+\begin{tabular}{@{}clcccc@{}}
+\toprule
+Lengths & Additional hypothesis & Long pivot & Short pivot &
+ $\beta$ & $\tau$\\
+\midrule
+$6+6$& none & $2,3$ & $2,3$ & $.36$ & $0$\\
+$5+7$& $\min_i e\cdot L_i\le-1/3$ & $2,3$ & $2,3$ & $.60$ & $.07$\\
+$4+8$& $\min_i e\cdot L_i\le-1/3$ & $2,3$ & $2,3$ & $.60$ & $.16$\\
+$2+10$& the mark is $L_8$ or $L_9$ & $3,4$ & --- & $0$ & $.35,.40,.45,.50$\\
+$3+9$& none & $2,3$ & $2$ & $.60$ & $.24$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+
+\subsection{How a pair of paths enters the section test}
+The following reduction and the five calculations below prove the
+proposition. For a pole $q_i$ on either path use
+\[
+ r_i=|q_i|,\quad n_i=q_i/r_i,\quad d_i=e\cdot n_i,\quad
+ b_i=d_i/\sqrt{1-d_i^2},\qquad k_i=C_i(d_i)/r_i .
+\]
+Thus $b_i$ here is a cotangent, distinct from the chord coefficient of
+Section~\ref{sec:planar}. The $k_i$ are at least one and nondecreasing
+on each path, by the angular proof of Lemma~\ref{lem:cos}.
+Given a pivot on each path put
+\[
+ J=e+\beta Y,\qquad K=D-\tau J,\qquad
+ z=|Y|^2=(1+v_L\cdot v_S)/2
+\]
+using \eqref{eq:DY} at the chosen pivots. For $2+10$ use $J=e$
+and $D=v_L$. Use all pairs $(\tau,\beta)$ in the table with
+$\tau\ne0$ and the finite cosine thresholds of the pivot tests
+in Lemma~\ref{lem:generic}. For $\tau=0$ the root row is parallel.
+It satisfies \eqref{eq:cutoff-zero} since $1+te\cdot J=1+t$
+and the mixed trials use $t\le2.32(1-\ell)$.
+
+The physical points of the central section are $xJ+yK$. For
+$\epsilon=\operatorname{sign}(q\cdot K)$ the pole $q$ restricts
+$\epsilon y$ at $x=-t$ by the affine row
+\begin{equation}\label{eq:armrow}
+ I-vt=\frac{1+tq\cdot J}{\epsilon q\cdot K}.
+\end{equation}
+There are two distinct choices here. The sign $\epsilon$ determines
+the end of the chord. The assignment $\sigma$ of
+Section~\ref{sec:assignment} concerns the unknown out-of-plane
+slope. A pole on the long path can cut off the short end, and in
+that case it must be included at the short end for each applicable
+assignment. Additional rows in a minimum weaken a lower bound.
+
+A lower ordinate $h$ at time $t$ requires $q\cdot(-tJ+\epsilon hK)\le1$.
+For the $j$th point after a pivot $r n$, at any vector $V\ne0$ use
+\[
+       q\cdot V\le r|V|C_{j+1}(n\cdot\widehat V),\qquad
+       \widehat V=V/|V|.
+\]
+If a test retains $q\cdot U\ge l$, one may use the same bound
+at $V+\lambda U$ and subtract $\lambda l$, for $\lambda\ge0$.
+This is useful with $U=J+v\epsilon K$ when a slope is prescribed.
+For upper bounds on $M$, predecessors give cuts as well. For
+example $q_2=r n$ implies $q_1=(e+p)/2$ with $|p|\le1$ and
+$p\cdot n\ge2r-e\cdot n$, hence
+\[
+ 2q_1\cdot X\ge e\cdot X+\lambda(2r-e\cdot n)-|X-\lambda n|
+ \quad(\lambda\ge0).
+\]
+If this exceeds 2 throughout a triangle, that triangle can be removed
+from an outer estimate. It suffices to check the actual affine
+inequality at its vertices, even with different multipliers.
+
+For each end take the minimum of the lower rows at time knots.
+Linear interpolation bounds the true concave minimum below. For a
+mixed trial a row becomes $(1-\ell)I-vt$ with the additional
+$\ell\Delta$ on an unassigned side if $I-H_i^*\ge\Delta\ge0$.
+A lower affine function at the vertices of a triangle bounds the
+concave envelope below on the triangle. On a monotone path integrate against the
+positive measure in \eqref{eq:trial}, retaining signed values.
+Unbounded slope intervals use the cutoffs of
+Section~\ref{sec:interpolate}. For interpolation in geometric
+parameters the assignment and trial must work on the entire
+parameter box. Take lower chords or correct them by a bound
+$D h^2/8$ for a pure second derivative bounded above by $D\ge0$
+on an interval of length $h$. Indeed subtracting $D x^2/2$ gives
+a concave function. Iterate in the parameters and apply
+Lemma~\ref{lem:records} with the common product weights.
+
+\subsection{Equal paths and the next two pairs}
+
+\paragraph{Six and six.}
+The preliminary section and support tests on either path give
+$d_2>.10$, $k_2<1.25$ and, when $b_2\ge1.2$, $k_3<1.25$.
+Use pivot 2 for $b_2\le1.4$ and 3 otherwise. In the latter case
+$-.02\le b_3\le1.3$. For example if
+$\theta_3=\arccos d_3\ge\operatorname{arccot}(-.017)$ and
+$\alpha=\operatorname{arccot}(1.4)$, the normalized radius is at most
+\[
+ \frac{\cos^2(\alpha/2)\cos(\theta_3-\alpha)}{\cos^3(\theta_3/3)}
+ <.8
+\]
+on the possible range. In fact for a positive cosine factor the
+ratio increases in the second angle up to $\alpha$ and decreases in
+the third by logarithmic differentiation. The upper cotangent bound
+uses the separate fourth-point tests excluding $d_2,d_3\ge.7926$
+simultaneously.
+
+Recompute $z$ after choosing the pivots. The inclined sections and
+volume tests in the \code{66} calculation exclude $\sqrt z\ge.24$.
+For $\sqrt z\le.24$ one can add records from separate arms, allowing
+different choices of pivot and length. For this last interpolation
+use $\kappa=\sqrt{1+b_i^2}/(r_iP_i(b_i))\in[1,1.255]$ in place
+of $k_i$. The verified piecewise affine functions $P_i$ approximate
+the lower bounds on $\sqrt{1+b_i^2}/r_i$ from the angular and
+predecessor restrictions. If $a,b\in\{0,1\}$ indicate
+the two sixth-row assignments to one sign, use trial $a+b$ on it and
+$2-a-b$ on the other. On the first sign add $(a-b)(7,4)$ to the
+first arm's contributions to $(n_\sigma,l_\sigma)$ and subtract it
+from the second arm's. Use complementary bits on the other sign.
+These transfers cancel before applying \eqref{eq:score}. All adjusted
+entries used in the interpolation are positive. The three trial
+partitions have $5,8,4$ cells and the common cutoff
+$t\le2.32(1-\ell)$. The terminal score bounds in
+Table~\ref{tab:negative} apply before adding arms, by convexity in
+the normalized records.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Upper bounds on necessary scores in the indicated terminal
+calculations, expressed as integers in the displayed units. Columns
+use separate integration rules with shared geometric input. Preliminary
+and exceptional boxes use the tests specified in the text and the
+\code{arms} module.}\label{tab:negative}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Pair & Range & Unit & First & Second\\
+\midrule
+$6+6$ & Pivot 2, $.10\le b_2\le1$ & $10^{-8}$ & $-25680$&$-35502$\\
+ & Pivot 2, $1\le b_2\le1.4$ & $10^{-8}$ & $-39610$&$-39989$\\
+ & Pivot 3, $-.02\le b_3\le1.3$ & $10^{-8}$ & $-48386350$&$-48386606$\\
+$5+7$ & Maximum over 17 groups & $10^{-7}$ & $-23$ & $-31$\\
+$4+8$ & Maximum over 8 and 9 groups & $10^{-7}$ & $-31$ & $-1$\\
+$2+10$ & Maximum over 14 panels & $10^{-8}$ & $-5$ & $-281$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Five and seven.}
+The short path uses pivot 2 up to $d_2^S=.8$, the long path up
+to $b_2^L=.8$. Above these thresholds take pivot 3. The initial
+section tests give $|Y|<.28$. On the long path with third pivot
+the extra restrictions are $b_3^L>-.14$ and
+$r_3^L>.78 C_3(d_3^L)$. For the latter, for instance, its
+negation reduces to $1.28205\le k_3^L\le1.493$. In the unsheared
+coordinates $(J,D)$, split $N-8M$ between the arms by summing
+their ordinates before integration. The closed boxes for $L_3$
+give a contribution at least $-1.97858606$, those for $S_2,S_3$
+a common lower bound of $2.24571805$.
+This contradicts Lemma~\ref{lem:eight}. In the terminal calculation
+with $S_3$, for $b=b_3^S\le9/13$ replace $k_3^S$ by
+$(.54+.72b)/(r_3^S\sqrt{1+b^2})$. This uses the largest
+admissible second angle $\arccos(.8)$ when the unconstrained
+optimum $2\arccos(d_3^S)/3$ lies above it. The two pivot pairs with
+$L_2$ give four terminal-slope ranges each, including the opposite
+end. The case $L_3$ gives three ranges for $b_3^L\ge.8$ and six
+groups otherwise. The sign test is \eqref{eq:score}.
+
+\paragraph{Four and eight.}
+A single projected terminal direction can be kept across many
+queries. In the meridian of $e,L_2$ write that projection as
+$r_8^L yv_\phi$, $v_\phi=(-\cos\phi,\sin\phi)$, $0\le y\le1$,
+and let $\theta=\arccos d_2^L$. Then
+\[
+ L_8\cdot v_t\le r_2^L(\cos(t-\phi))_+
+                \max_{0\le y\le1}y C_6(-y\cos(\theta+\phi)).
+\]
+For $yu=\cos(6\alpha)$ with $|yu|<1$, the derivative of $y C_6(yu)$
+is $\cos^5\alpha\sin(7\alpha)/\sin(6\alpha)$. Including endpoints,
+the maximum is at $y=1$ or $yu=-\cos(\pi/7)$. All rays use the same
+$\phi$ interval, including when the projection vanishes.
+
+Take pivot 2 for $d_2^L<2/3$ and for $d_2^S<.8$, otherwise 3
+on the respective path. Temporary fourth-pivot tests give
+$d_3^L<.74$ when $d_2^L\ge2/3$. The range $2/3\le d_3^L<.74$ forces $S_2$.
+Repeat the azimuth test there with $L_3$. The resulting
+four pivot pairs have $z\le.10$ and $1\le k_L,k_S\le1.285$.
+Two different integrations yield the scores in
+Table~\ref{tab:negative}. Exceptions are closed separately. For
+example with $L_2,S_3$ the first subdivision leaves seven boxes.
+The second leaves fifteen, of which the part at length indices
+12 through 14 is checked at all eight corners. The other parts of
+both lists lie in $.10\le b_2^L\le.20$, $1.165\le k_2^L\le1.285$
+with $d_2^L\ge.10$ by the initial test. The two meridian tests
+close the common enclosure in 37 and 43 nodes.
+
+\subsection{Two and ten. Why a fourth root occurs}
+
+Here $e\cdot q$ is minimized at $L_8$ or $L_9$. On a fixed sign
+in Theorem~\ref{thm:coupling} choose
+$0<\gamma_j\le1-H_i^*/H_j$ on selected unassigned rows at end $i$,
+zero elsewhere. For $0\le z<1$ let $N_z$ be the negative moment
+after replacing the right sides 1 of the central section by
+$1+\gamma_j z/(1-z)$. The value for $n_\sigma$ can use deletion
+of the selected rows. For $l_\sigma$ we use $\int N_z\,d\nu(z)$
+with the following tail:
+\[
+ \nu([d,1])=
+ \begin{cases}
+ (1-d)^3\sqrt{(1-d)^3(1+3d)},&d\le1/3,\\
+ (\sqrt3/2)(1-d)^5(1+3d),&d\ge1/3 .
+ \end{cases}
+\]
+We justify the rule because deletion in both places would give
+an unwarranted strengthening. In \eqref{eq:trial} take $\ell=z$,
+summing the minima of $(1-z)H_j+d_jt+z\gamma_j H_j$ over the two
+ends. The positive part of this sum is $(1-z)W_z(-r)$, with
+$r=t/(1-z)$ and $W_z$ the relaxed chord length. Restrict to its
+positive domain and $r\le R_0$ for a finite cutoff $R_0$. The fibres
+are initial intervals since the rows decrease weakly in $z$.
+Order by $r$ at both ends. For the measure of the trials the
+cumulative mass and its weight in \eqref{eq:trial-parts} are
+\[
+ \eta(r)=\int_0^r2vH(v)\,dv,\quad
+ H(v)=12\int_{W_z(-v)>0} z(1-z)^2\,dz,\quad
+ w(r)=3\sqrt{\eta(r)}/2 .
+\]
+Indeed partitions into small $r$ intervals approximate this weight
+uniformly, and row derivatives are bounded for the fixed body.
+Here $H$ decreases weakly, equals one near zero and
+$r^2H(r)\le\eta(r)\le r^2$. Integrating \eqref{eq:trial-parts}
+back by parts on each fibre leaves the nonnegative boundary term
+with weight $w(R_0)-w(r)$ and the interior factor
+$w+zr w'/(1-z)$. Substituting $t=r(1-z)$, $s=\sqrt{\eta(r)}/r$,
+gives the lower estimate
+\[
+ 12\int_0^{R_0} r^2\int_0^1
+       3(1-z)^2\bigl((1-z)s+zH(r)/s\bigr)W_z(-r)\,dz\,dr .
+\]
+At fixed $r$ each positive layer of $W_z$ occupies an upper interval
+starting at some $d$ by nesting. Then $H(r)\ge h=(1-d)^3(1+3d)$.
+The weight of this layer is at least
+$(1-d)^3[3(1-d)s+(1+3d)h/s]/4$.
+Minimization over $\sqrt h\le s\le1$ gives the displayed tail.
+Integrate over layers and let $R_0$ increase. Finite lower sums put
+the mass of each interval at its left endpoint.
+
+The first tests, including the preliminary use of $L_4$, leave
+\[
+ d_2^L>.30,\qquad 0<d_3^L<.60,\qquad
+ (1+d_3^L)/2+.0001<r_3^L\le C_3(d_3^L).
+\]
+For $d_3^L\le.30$ the first crossing of $.30$ is at depth three.
+Its radius test additionally gives $r_3^L>.80 C_3(d_3^L)$.
+The lower edge of the cover uses both bounds.
+In the meridian of $L_3$ rotate the long suffix from this point
+onwards by a common angle and scale the section by a radius
+parameter $\rho$. More precisely write
+$L_3=\rho D(k)(1,\sqrt{15})^{\mathsf T}/4$ with
+$D(k)=\left(\begin{smallmatrix}1&k\\-k&1\end{smallmatrix}\right)$.
+Here $k\in[-.259,.413]$ is a local angle parameter and
+$r_3^L=\rho\sqrt{1+k^2}$. Extend the rotation $D(k)/\sqrt{1+k^2}$
+by fixing the normal. Hold the early poles and the suffix normalized
+by the inverse rotation and $1/r_3^L$ fixed during interpolation.
+In scaled coordinates $\rho X$ the suffix inequalities have
+coefficients affine in $k$ and fixed right sides, while earlier
+rows have fixed coefficients and right sides proportional to $\rho$.
+
+For fixed $k$ write the scaled point as $X'=xJ+yK$, so that
+$x=(e+\tau D)\cdot X'$. Attach two coordinates in $[0,-x]$
+to each point of the scaled negative section $x\le0$. Its four-volume is the scaled
+negative moment divided by twelve. Interpolation of $\rho$ preserves
+the linear inequalities on corresponding convex combinations. By
+Brunn--Minkowski the fourth root of the moment is therefore concave
+in $\rho$. For deleted rows one can intersect with a large fixed
+square containing all inner triangles. Along each affine radius
+boundary the support bounds interpolate from the two angular ends
+by convexity of the reciprocal of a positive affine function,
+taking the positive part of the early support.
+On adjacent rays of upper supports $A,B$ the triangle integrals
+involve $A^{-i}B^{i-4}$ for $i=1,2,3$, with nonnegative coefficients.
+These functions are convex, so use lower tangents. Sum the affine
+bounds with nonnegative totals at both ends before taking fourth
+roots. A negative value at only one endpoint cannot be clipped
+to zero. For the mixed term average the resulting lower roots
+by concavity. The score in fourth-root ratios has a convex upper
+bound obtained by replacing $-x^{8/3}$ by its tangent and using
+convexity of $G(x^{4/3})$ for $x\ge1$ (differentiate
+$(2-x^{4/3})_+^2$ and use the product argument of
+Lemma~\ref{lem:records}). The two implementations check this range
+on 89 strips in 14 angular panels and give the last line of
+Table~\ref{tab:negative}.
+
+\subsection{Three and nine. Sharing information across the section}
+
+The short path supports $-e$ by at most $C_4(-1)=1/4$, so the long
+path must supply at least $1/3$. Use $S_2$ and either $L_2$ if
+$d_2^L<2/3$, or $L_3$ otherwise. The preliminary meridian tests
+first locate the crossing of $2/3$ at depth 2, 3 or 4. With
+$L_4,S_2$ the section ratio excludes $d_3^L\ge.74$ in the last
+case. When replacing $L_4$ by $L_3$, use the new transverse cosine.
+In all cases $|Y|<.374$. The necessary ranges, rounded outwards,
+are as follows. Both $k$ intervals start at 1.
+\[
+\begin{array}{cc|cc|cc|c}
+ & z & b_L&b_S&\max k_L&\max k_S&\text{group}\\ \hline
+ L_2 &[0,.10]&[.10,.895]&[-.081,2.35]&1.38&1.38&\code{39L2a}\\
+ L_2 &[.10,.14]&[.25,.895]&[.055,1.953]&1.13&1.18&\code{39L2b}\\
+ L_3 &[0,.10]&[-.021,1.101]&[-.081,2.35]&1.38&1.38&\code{39L3a}\\
+ L_3 &[.10,.14]&[.11,1.101]&[.055,1.953]&1.13&1.18&\code{39L3b}
+\end{array}
+\]
+These are ranges under the preceding hypotheses. In particular
+$d_2^L\ge2/3$ remains available in both $L_3$ calculations.
+
+Here it is costly to allow each intermediate pole to turn independently
+for each ray. In the first group, for instance, keep the scalar
+\[
+ \xi=(L_3/r_2^L-n_2^L)\cdot(D+tJ)
+\]
+with the same $t$ and interval for both sides and every corner of
+the box. The direction parameter $t$ here is fixed, unrelated to
+time on a trial. Split at $.02,.04,.06$. A lower endpoint gives
+a cut by the third pole in the positive budget. An upper endpoint
+restricts \emph{all} later points. For example if $Z=L_3/r_2^L$,
+$U=D+tJ$ and $\xi\le b$, then for $\lambda\ge0$,
+\[
+ Z\cdot V\le
+ \tfrac12\bigl(n_2^L\cdot(V-\lambda U)+|V-\lambda U|\bigr)
+                  +\lambda(b+n_2^L\cdot U)
+\]
+by the diameter ball. The later support tests propagate this
+restriction with their angular bounds. No condition is imposed at
+a missing interval endpoint.
+
+For $L_8\cdot K>0$ split its slope in \eqref{eq:armrow} at
+$3.6,4.8$ and retain $L_8\cdot K<0$ as a fourth case. On the
+positive end split the ninth slope at 2 and 18. On the opposite
+end split at 1.5. Below that value the decision to use an intercept
+gap at the ninth row is made on the entire box in the two
+\code{a102} checks. Above it a useful change of length parameter is
+$\delta=1/k_L$. Scaling both planar coordinates by $\delta$ multiplies
+moments by $\delta^4$. For an upper bound $a+bk_L>0$ throughout the interval
+one must now interpolate $F=a\delta^4+b\delta^3$.
+For $b<0$, $F''=6\delta(2\delta(a+b/\delta)-b)>0$. For $b\ge0$,
+$F''\ge12\min(a,0)$ since $0<\delta\le1$. Thus the upper chord
+error is at most $\tfrac32(-a)_+(\Delta\delta)^2$. Both arms must
+use the same $\delta$ weights. The direct and rescaled tests
+cover all slopes in this first group.
+
+For the second group the seven terminal ranges use 445 plans with
+3738 applicable pairs of plan and short-path interval. The two
+largest upper scores are $-3\cdot10^{-8}$ and $-2\cdot10^{-7}$.
+For the third group split $z$ at $.04,.08$ and use consecutive
+length intervals, passing entire unresolved boxes to the next
+refinement. For example at the last split the six remaining boxes
+have $z\le.04$, $.4\le b_L\le.5$, $v_9\ge18$ and $v_8\le3.6$
+at the positive end. Splitting at $v_8=2.57$ gives twelve successful
+trials. In the fourth group 14 of $18\cdot16$ angular rectangles
+have $b_L\ge.70$ and $b_S\ge1.50$, impossible since $d_L>.55$
+implies $d_S<.82$ in this range. The others give
+\[
+                274\cdot13\cdot40\cdot42=5\,984\,160
+\]
+cells of angle, long-path length and the two final directions.
+The $26\,347$ plans, including earlier successes, cover this set. The largest upper scores are
+$-57\cdot10^{-7}$ and $-10^{-8}$. The program \code{nine_cells.py}
+checks this coverage separately from the integrations.
+
+All four groups contradict the necessary section conditions.
+No mark was specified in this last argument, so this accounts for
+the three entries of tree 6597 at once. This finishes the
+computer-assisted proof of Proposition~\ref{prop:arms}, with the
+finite verifications described next.

@@ -1,0 +1,51 @@
+\subsection{Ordinary comparisons and the passage to 907 cases}\label{app:ordinary}
+\begin{proposition}\label{ord:result}
+An ordinary marked tree in $\mathcal D_{65}$ of a counterexample
+must belong to $\mathcal D_{77}$ (1318 orbits on 281 trees).
+If its parents maximize, it must belong to $\mathcal D_{148}$
+(907 orbits on 238 trees).
+\end{proposition}
+
+\begin{proof}
+Changing a parent preserves the poles and the true mark. If the new
+tree is excluded under the comparisons it retains and with the same
+mark, the proposed arrow $z\to y$ satisfies
+$z\cdot y\le\|z\|^2$. For its actual parent $x$ this gives
+\[
+ \|2z-x\|\le\|x\|,\qquad z\cdot(x-y)\ge0.
+\]
+Thus the first step from $x$ into a branch lies in a ball cut by all
+such halfspaces. The ordinary tests retain three anchors $e,t,s$ on
+a path. Their two free lengths and three mutual direction cosines
+determine their Gram matrix, including singular configurations.
+Closed boxes cover these variables. At each pole we take the least
+upper projection bound from its actual ancestors, propagating beyond
+the cut ball by the chain bound. These bounds test the necessary
+projection sums and section moments.
+
+To see how two tests interact, let $U_i(d)$ bound $q_i\cdot d$ above.
+For the three largest positive parts choose at most three labels,
+for the four largest signed projections exactly four. Use the
+signed values of selected entries. If label $i$ contributes to both sums in directions $d,d'$, its
+combined contribution is at most
+$\min\{U_i(d)+U_i(d'),U_i(d+d')\}$. Maximizing by the two counts of
+labels selected so far covers every choice by induction. A common
+model uses only constraints valid for every member. Its inconclusive
+boxes are reopened with the individual labels. Cap multipliers are
+verified at their actual integer numerators in $[0,256\cdot512]$
+over 512. Trial rescaling divides by the peak only if it exceeds 256.
+
+For maximizing parents write $G_{ij}=q_i\cdot q_j$. If $p$ maximizes
+at $i$ then $G_{ip}\ge G_{ij}$ and $3G_{ip}+G_{ij}\ge0$ since
+$-q_j/3\in Q$. These rows survive a change of parent with $p$ still
+denoting the original choice. Rational separators combine the rows
+with positive semidefinite forms, charging residual coefficients
+against coordinate bounds. The successive disjoint differences have
+sizes $16,135,22,238$ starting from the ordinary list of 1318.
+\end{proof}
+
+\noindent\label{ord:extra}The supplement \emph{Ordinary comparisons and
+the passage to 907 marked trees} and \texttt{ordinary.py} give the
+box covers, separations and the 888 extra comparison tests requiring
+more than a cycle or absence from the ordinary list. Their dependencies
+precede the tests of the 907 cases.

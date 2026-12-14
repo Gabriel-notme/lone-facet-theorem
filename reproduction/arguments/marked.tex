@@ -1,0 +1,2747 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[width=162mm,top=24mm,bottom=26mm,headheight=14pt,headsep=6mm]{geometry}
+\usepackage{microtype}
+\usepackage{mathtools,amssymb,amsthm,bm}
+\usepackage{booktabs,array,graphicx,xcolor,longtable}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[inline,shortlabels]{enumitem}
+\usepackage{fancyhdr}
+\definecolor{ink}{RGB}{24,59,79}
+\definecolor{sea}{RGB}{0,97,101}
+\usepackage[unicode,draft]{hyperref}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{3}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\Mtitle}{The Lone Facet Theorem}
+\newcommand{\pdfrunning}{The Lone Facet Theorem}
+\setlist{topsep=4pt,itemsep=2pt,parsep=1pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.3em}
+\setlength{\arraycolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\abovecaptionskip}{7pt}
+\setlength{\belowcaptionskip}{4pt}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.68}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{ink}\pdfrunning\enspace / \enspace Verification notes}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% References to statements in the other manuals. Local labels are set by LaTeX.
+\expandafter\def\csname r@ord:extra\endcsname{{B.13}{}{}{}{}} % ordinary.tex
+\begin{document}
+{\small\noindent\textbf{Kexin Jiang}\hfill\texttt{marked.tex}\par\noindent Numbers refer to the verification notes. Sections 1--5 are in \code{principles}, 6--7 and Appendix E in \code{registers}. Appendices A--D are in \code{front}, \code{ordinary}, \code{marked} and \code{arms}, respectively.\par}
+\setcounter{section}{0}
+
+\appendix
+
+\setcounter{section}{2}
+
+\section{Marked paths, local obstructions and the ten remaining cases}\label{app:marked}
+
+Here we prove the reduction used between the ordinary tree census and
+the final two-branch calculations. A key $(i,m,j)$ consists of a rooted
+tree number, the representative of a marked orbit and the zero-based
+index of a path in the labelled path table. The index matters even when
+the path happens to coincide with the path in the displayed tree.
+We use the following conventions throughout the appendix.
+The volume centroid of the solid $P$ is zero, $Q=P^\circ$,
+$e$ is the unit root, $f=q_m$ is the actual marked pole, and
+\[
+  H=h_Q(-e)=-e\cdot f,\qquad h_i=-e\cdot q_i.
+\]
+A child $q$ compares to its parent $p$ if $p\cdot q>\|q\|^2$.
+Paths in formulas are listed from root to descendant. The adjective
+\emph{ordinary} imposes only the comparisons, whereas a maximizing
+parent also attains $\max_{v\in Q}q\cdot v$. No uniqueness is needed.
+The symbols for positions on a path always refer to its local order.
+
+\begin{proposition}\label{mar:main}
+Under the hypotheses of the marked census, the $907$ keys of the
+maximizing table reduce to the following ten.
+\[
+\begin{array}{rll}
+\toprule
+ i &\multicolumn{2}{l}{(m,j)}\\
+\midrule
+5888 &(10,193),\ (11,279)\\
+6597 &(10,192),\ (11,267),\ (12,298)\\
+7077 &(11,239),\ (12,274)\\
+7509 &(11,208),\ (12,273)\\
+7719 &(6,40)\\
+\bottomrule
+\end{array}
+\]
+\end{proposition}
+
+The proof is computer assisted. We give the continuous implications,
+the organization of the finite tests and the rule matching their
+domains to the keys. In particular, we first establish two results
+using ordinary comparisons. They can be used earlier in the proof of
+the census itself. Their numerical proofs use the groups
+\texttt{short5} and \texttt{6530} of \texttt{marked.py}.
+The references to groups and jobs below give exact entry points via
+\texttt{--list}. Receipt numbers $1,\ldots,147$ refer to positions in
+the array \texttt{full\_receipts}. They are distinct from job numbers.
+Terminating decimals denote rationals.
+
+\subsection{Common section estimates}\label{mar:sections}
+
+For a pole $a$, let $D(a,d)$ consist of $a$ and all descendants within
+$d$ edges. Use
+\[
+ G_j(t)=\cos^j(\arccos(t)/j),\qquad
+ F_j(N,t)=N G_j(t/N),\qquad F_j(0,0)=0.
+\]
+For $a=Ru$ with $\|u\|=1$ the angular comparison lemma gives
+\begin{equation}\label{mar:ang}
+ v\cdot V\le R F_{d+1}(\|V\|,u\cdot V)
+ \quad(v\in D(a,d)).
+\end{equation}
+Indeed each edge multiplies the length by at most the cosine of the
+turn. Include the last angle to $V$ when the projection is positive,
+apply the spherical triangle inequality and concavity of $\log\cos$,
+and allow stationary steps. We use $d\ge1$ in upper envelopes.
+For $j\ge2$, $G_j$ is increasing and concave, and its tangents have
+nonnegative intercept. For instance, at $t=\cos(j\alpha)$ its slope
+is $\cos^{j-1}\alpha\,\sin\alpha/\sin(j\alpha)$. The logarithmic
+derivative of this slope in $\alpha$ is
+$\cot\alpha-j\cot(j\alpha)-(j-1)\tan\alpha\ge0$.
+After multiplication by $\sin\alpha\sin(j\alpha)\cos\alpha$ the
+claim is $\sin((j-1)\alpha)\cos\alpha\ge
+(j-1)\sin\alpha\cos((j-1)\alpha)$. This follows from convexity of
+the tangent on $[0,\pi/2)$ when $(j-1)\alpha<\pi/2$ and otherwise
+from the signs. The tangent intercept is
+$\cos^{j-1}\alpha\sin((j-1)\alpha)/\sin(j\alpha)$.
+Thus increasing the norm with scalar product
+fixed is safe. In the equivalent tangent formulation, coefficients
+of both arguments are nonnegative. Each rational tangent in the
+tests is evaluated on the branch $t=T_j(u)$ with
+$\cos(\pi/j)\le u\le1$, where $T_j$ is the Chebyshev polynomial.
+For $j=2$ use $(N+t)/2$ directly. No division by a vanishing
+endpoint derivative is required.
+
+By the centroid inclusion $-Q/3\subset Q$, $H\ge1/3$.
+One useful sharpening of \eqref{mar:ang} is
+\begin{equation}\label{mar:shift}
+ v\cdot V\le R F_{d+1}(\|V+\eta e\|,u\cdot(V+\eta e))+\eta H .
+\end{equation}
+It holds for $\eta\ge0$ at every pole in this subtree and for every
+real $\eta$ at $v=f$ if $f$ belongs to it. In particular a shift of
+the latter kind may be used separately at the mark, while bounding
+all the other poles by shorter paths or by nonnegative shifts.
+Other axial directions are used after rescaling all poles by the same
+factor. Their extreme poles must be determined afresh.
+
+In any central plane take linear coordinates $X=xA+yB$, with $A,B$
+independent, and any linear functional $L$. Write
+$I_\pm=\int_{X\in P}(\pm L(X))_+^2\,dx\,dy$ in these coordinates.
+The same Jacobian multiplies both integrals. The central-section
+moment inequality of the paper implies
+\begin{equation}\label{mar:moment}
+ I_-\le 8 I_+ .
+\end{equation}
+All comparisons in one addition of two half-plane bounds must use
+the same plane and functional. If $g_i>0$ bounds $h_Q(V_i)$ above
+at consecutive rays, then $0,V_0/g_0,V_1/g_1$ span an inner
+triangle. For a negative sector put $d_i=-L(V_i)/g_i\ge0$.
+It contributes at least
+\begin{equation}\label{mar:sector}
+ \frac{|\det(V_0,V_1)|}{12g_0g_1}
+              (d_0^2+d_0d_1+d_1^2)
+\end{equation}
+to $I_-$. Here determinants use plane coordinates. This follows by
+integrating the square of an affine function on a simplex.
+Disjoint open angular sectors may be added, and omitted negative
+sectors cost nothing. For an upper bound on $I_+$ a pole must bound
+both rays of a sector from below by positive projections if its
+line is used for the entire sector. The resulting outer triangle
+has the same formula with $d_i=L(V_i)/g_i$. One can minimize
+separately over such choices on each sector. Taking unrelated lower
+bounds for the two endpoint supports would in general be invalid.
+
+Here are details on the other implementation of the positive cost.
+Take $A=e+\tau h$, $B=w$ with $e,h,w$ orthonormal, and
+$L=x+ky$. On $y\ge0$ a pivot $Ru$ with $E=u\cdot w>0$ and
+$D=u\cdot A$ gives the upper ordinate
+$Y=\max(0,(1/R-Dx)/E)$. Write $p$ for its predecessor and suppose
+$\|p-Te\|\le\rho$. With $b=R-Tu\cdot e>0$, $U=Dx+Ey\ge0$,
+\begin{equation}\label{mar:pred}
+ p\cdot X\ge Tx+bU-\sqrt{\rho^2-b^2}\sqrt{\|X\|^2-U^2}.
+\end{equation}
+Resolve $p-Te$ along $u$, noting that its parallel component is
+at least $b$. A lower bound exceeding one excludes that point.
+If it exceeds one also at the old upper ordinate then linearity
+excludes every intermediate ordinate. An affine upper bound between
+two abscissae can use the pivot alone or the same predecessor at
+both ends. For the latter, the excluded chord and the portion up
+to the pivot line are excluded by the same linear inequality.
+With a nonpositive transverse coefficient for $p$, exclusion at the
+pivot already excludes the whole positive fibre at that abscissa.
+The tests preserve the corresponding supporting inequalities on
+the interval. If $y=0$ is admitted by both constraints throughout
+a bin, the true upper ordinate for the pair is concave, being the
+minimum of affine bounds. In that case $\int x^2Y(x)\,dx$ on a
+positive bin is at most $W_2Y(W_3/W_2)$ for $W_i=\int x^i\,dx$.
+Otherwise one may always integrate a constant upper bound on the bin.
+
+For $k\ne0$, the pointwise upper cost before multiplication by eight
+is $((x+kY)_+^3-x_+^3)/(3k)$. On a linear bound for $Y$, interpolate
+the positive parts before cubing for $k>0$. For $k<0$ the first
+cube is subtracted. Use Jensen or the exact mean of the positive
+cube of a chord with sorted endpoints $a\le b$,
+\[
+ \begin{cases}
+ 0& b\le0,\\
+ b^4/(4(b-a))& a<0<b,\\
+ (a+b)(a^2+b^2)/4 & 0\le a.
+ \end{cases}
+\]
+Another bound for $k=-\kappa<0$ uses the concave increasing function
+$g(v)=\int_0^v(1-\kappa t)_+^2\,dt$. On a positive bin with the above
+concave ordinate, Jensen gives
+\[
+ \int x^3 g(Y(x)/x)\,dx
+ \le W_3 g\left(\frac{\int x^2Y(x)\,dx}{W_3}\right)
+ \le W_3 g\left(\frac{Y(W_3/W_2)}{W_3/W_2}\right).
+\]
+For $k>0$ and $E>k(D+1/(3R))$ there is no positive contribution at
+$x<-3$. Indeed at $y>-x/k$ the pivot inequality fails there.
+An alternative estimates $y$ by $A_0(1-x)+B_0x$ on $[0,1]$ and
+by $(A_0+D'x_{\rm abs}/E)_+$ on the negative axis, $D'\ge D$,
+$x_{\rm abs}=-x$. Here $A_0\ge1/(RE)$ and
+$B_0\ge\max(0,A_0-D/E)$. For $E>kD'$ the addition to eight times
+the $x^2$ cost on $[0,1]$, including the entire negative tail, is at most
+\[
+ \frac{2k}{3}(A_0^2+2A_0B_0+3B_0^2)
+ +\frac{2k^2}{3}(A_0+B_0)(A_0^2+B_0^2)
+ +\frac{2(kA_0)^4}{3k(1-kD'/E)} .
+\]
+This is obtained by integrating $2kxy+k^2y^2$ on the positive bin
+and the positive cube of $kA_0-(1-kD'/E)x_{\rm abs}$ on the tail.
+Reflect $w,k$ together for the other half-plane.
+
+\subsection{An ordinary test for a mark within five steps}\label{mar:shortsetup}
+
+\begin{proposition}\label{mar:short}
+In the ordinary table of $1318$ marked orbits, all $35$ placements
+in \texttt{z48orbit.json} are impossible. They include $(7461,4)$
+and $(7509,5)$. The latter gives receipt 147.
+\end{proposition}
+\begin{proof}
+The following description is also an independent specification of
+the finite placement test. Choose paths $e,p_1,p_2$ and
+$e,q_1,q_2,q_3,q_4$ with $p_2\ne q_2$ and
+$f\in D(p_2,3)\setminus D(p_2,1)$. For each $j=2,3,4$ require
+\begin{equation}\label{mar:cover}
+ D(e,2)\cup D(p_2,2)\cup\{f\}\cup D(q_j,7-j)\cup E_j
+ \quad\text{to contain every pole},
+\end{equation}
+where $E_2=E_3=\varnothing$, $E_4=\{q_3\}$. It suffices to test the
+last condition at $j=4$ since $q_3,q_4$ are successive descendants
+of $q_2$. Write
+\[
+ \begin{gathered}p_2=r(ce+su),\quad q_j=R_j(C_je+s_jv_j),\\
+ b_j=R_js_j,\quad L_j=-u\cdot v_j,\quad
+ Z_j=(1-3R_jC_j/4)/b_j .\end{gathered}
+\]
+The transverse components use nonnegative sines and transverse
+unit vectors. Put $Z_j=+\infty$ if $b_j=0$, allowing any unused
+transverse direction. We first assume $R_2\ge C_2$ and $R_3\ge C_3$.
+
+The marked path implies
+\[
+ \tfrac13\le H\le G_6(-1)=27/64,\qquad
+ H\le rG_4(-c),\qquad r\le (1+c)/2 .
+\]
+Thus $s>0$ and $0<r-c/2\le1/2$. For the lower bound use
+$r\ge1/3$ when $c<2/3$, and $G_4(-c)\le1/2$ otherwise.
+For $j=2,3$ subdivide in $C_j,R_j-C_j/2$. Imposing
+$z\le Z_j\le z'$ amounts to
+$R_j(3C_j/4+zs_j)\le1\le R_j(3C_j/4+z's_j)$, omitting the
+second inequality for $z'=+\infty$.
+
+For clarity, consider how the numerical test of one closed box can
+disprove all its realizations. Take $A,B,L$ as above and the rays
+$V=-e-\tau h+zw$, retaining $1-kz\ge0$ on the negative part.
+A recorded choice of basis expresses the first of $u,v_j$ as
+$Xw+Yh$ with
+\[
+ (X,Y)=\frac{(1-t^2,2t)}{1+t^2}.
+\]
+The other direction has coordinates
+$(-L_jX-\sqrt{1-L_j^2}Y,\sqrt{1-L_j^2}X-L_jY)$.
+The choice of handedness is free, including at $L_j=\pm1$.
+One may exchange the arms and reflect the basis. In a bisector test
+$X^2=(1+L_j)/2$, $Y^2=(1-L_j)/2$ and the directions have opposite
+$w$ components. Orient $w$ towards the short side and split the rays
+at the stored $z_*$. In each portion keep the local pivot variables
+and use the maximum upper bound over the other pivot's box.
+For $D(e,2)$ use $F_3$. For $D(p_2,2)$ use the minimum of the
+order-three bound and the shifted order-four bounds in
+\eqref{mar:shift} with $\eta\ge0$. For the mark use order four
+with either sign, and for $D(q_j,7-j)$ use order $8-j$ with
+$\eta\ge0$. Take the maximum over the classes. This construction
+works for arbitrarily many descendants and for coinciding classes.
+The extra pole of $E_4$ needs no new bound when $C_3\ge.8$, since on
+$V=-e+W$ with $W\perp e$,
+\[
+ q_3\cdot V\le-.64+.6\|W\|
+ \le -3/8+(3\sqrt3/8)\|W\|\le F_3(\|V\|,-1).
+\]
+The last comparison uses two turns of $30$ degrees towards $W$.
+
+Use \eqref{mar:sector} for the retained negative integral and
+\eqref{mar:pred} and the positive costs of
+Section~\ref{mar:sections} on each side. The predecessors of $p_2,q_2$
+lie in the diameter ball of $e$. When $C_2\ge7/8$, the predecessor
+of $q_3$ is in the ball about $.7e$ with squared radius
+$(15/16)^2+.49-1.4(7/8)(15/16)$. Indeed maximize
+$R_2^2-1.4C_2R_2+.49$ first at $R_2=(1+C_2)/2$ and then at
+$C_2=7/8$. If $C_3\le.72$, also use
+\[
+ R_3\le (15/16)((7/8)C_3+(\sqrt{15}/8)s_3).
+\]
+For $\theta=\arccos C_2$, $\phi=\arccos C_3$, maximize
+$\cos^2(\theta/2)\cos(\phi-\theta)$ at $\arccos(7/8)$.
+On the feasible part its logarithmic derivative is nonnegative
+since $\phi\ge(3/2)\arccos(7/8)$. All inequalities permit equality.
+In particular these arguments apply when $p_1=q_1$.
+The two estimates may relax their common predecessor separately
+since each bounds a contribution in the very same plane.
+
+Here is the cover used by the $23$ numerical data files. Unless
+narrowed explicitly, $H$ ranges from $.333333$ to $27/64$.
+\begin{enumerate}[leftmargin=*]
+\item For $C_2\le7/8$ use $j=2$. The first panels cover
+$Z_2\ge7/4$ and the part of $Z_2\le7/4$ with $L_2\ge.85$.
+In the latter $Z_2$ range one has $b_2>.42$. For $C_2\le0$
+use $b_2\ge4/7$, for $0<C_2\le1/2$ use
+$b_2\ge(7/4+\sqrt3/4)^{-1}$, and on $[1/2,7/8]$ use the endpoint
+minimum of $C_2\sqrt{1-C_2^2}$. The other second-pivot panels have
+endpoints $-1,.35,.50,.61,.85$ for $L_2$, with $H\le.39$ on the
+last interval. At $H\ge.39$ this last interval is split at $.70,.78$.
+\item For $C_2\ge7/8$ and $C_3\ge.97$ go directly to $j=4$, using
+$R_4\le1$ and also $R_4\le.97C_4+\sqrt{1-.97^2}s_4$ when
+$C_4\le.97$. Otherwise use $j=3$ for $C_3\le.97$. The first
+panels cover $Z_3\ge7/4$ and $Z_3\le7/4,\ L_3\ge.85$.
+Eight further files cover $Z_3\le7/4,\ L_3\le.85$ except possibly
+$C_3\ge.875,\ L_3\le.35$. Their union and this residual rectangle
+are checked by inclusion, disjoint interiors and equality of volumes.
+A missing point in the complement of finitely many closed boxes
+would have a relatively open neighbourhood of positive volume.
+\item In the last rectangle use $j=4$ without a $Z_3$ restriction.
+For $l\le L_4\le h$ take $\beta=.875$ on $[-1,0]$ and $[.5,1]$,
+and $\beta=.8$ on $[0,.5]$. Set
+\[
+ K=\begin{cases}1&l\le.35,\\
+ .35l+\sqrt{(1-.35^2)(1-l^2)}&l>.35 .
+ \end{cases}
+\]
+Resolving along $-u$ gives $v_3\cdot v_4\le K$.
+With $N=(C_4^2+K^2s_4^2)^{1/2}$,
+$\phi=\operatorname{atan2}(Ks_4,C_4)$ and $\theta=\arccos C_3$,
+\[
+ R_4\le G_3(C_3)N\cos(\phi-\theta)\le F_4(N,C_4).
+\]
+A nonpositive comparison factor gives an empty box. For
+$6C_4\le5Ks_4$ the first bound is at most
+$G_3(\beta)(\beta C_4+\sqrt{1-\beta^2}\,Ks_4)$, by differentiation
+on $0\le\theta\le\arccos\beta$.
+Indeed $\arctan(6/5)>(4/3)\arccos(.8)$, as follows from
+$5/\sqrt{61}<.65$ and $T_3(.65)<T_4(.8)$ on the decreasing
+cosine arc. For the preceding ball use centre $.7e$ and squared
+radius $U^2+.49-1.4\beta U$, $U=(2+\beta)/3$, by the same
+monotonicity as before and $R_3\le G_3(C_3)\le(2+C_3)/3$.
+\end{enumerate}
+
+The computation \texttt{panels} verifies the partitions with
+$1676,175,475$ outer records in groups of $12,8,3$ files.
+For each common set of parameters it proves infeasibility or gives
+lower bounds for the two differences $I_--8I_+$ restricted to their
+respective integration regions, with strictly positive sum.
+Separate arm bounds are added only within the specified common box.
+The seven \texttt{trap} runs repeat the integer work with signed
+overflow, division and array checks. Thus \eqref{mar:moment} fails.
+
+Finally, if $R_i<C_i$ for $i=2$ or $3$, replacing just the parent
+of $q_i$ by $e$ gives an ordinary marked tree of the same body.
+The two tests \texttt{orbit} and \texttt{orbit-check} check the
+placements and compare the resulting rooted marked trees up to
+isomorphism. For each of 28 first-layer placements both replacements
+leave the ordinary census. For the next seven each replacement
+leaves the census or gives a first-layer placement. Thus both weak
+inequalities used above hold in succession. Nineteen placements
+share their first point. In particular $(7509,5)$ uses $(2923,6)$
+from the first layer and one exit. No maximizing hypothesis, and
+no exclusion from the $907$-key stage, has been used.
+\end{proof}
+
+\subsection{An angular integral with a prescribed number of poles}\label{mar:euler}
+
+We give the continuous comparison behind the eight-step calculation
+and several later tests. In a plane through a pivot of norm $R$,
+let $\theta$ measure increasing angular distance from its direction,
+up to $\pi$. Sort the spherical distances of the $n$ subsequent
+poles from that direction. Insert these distances between $0$ and
+$\pi$. If the ordered list, translated by $a$ and clipped at $T$,
+is $a=\alpha_0\le\cdots\le\alpha_{n+1}=T$, put
+\[
+ M(\theta)=\prod_{j=1}^{n+1}
+ \cos\bigl(\min(\theta,\alpha_j)-\min(\theta,\alpha_{j-1})\bigr).
+\]
+Stop the product at zero if a traversed gap reaches $\pi/2$.
+The support of the pivot and these poles at angular distance
+$\theta-a$ is at most $RM(\theta)$ when the support is positive.
+Indeed append the target direction to the comparison path to any
+contributing pole. Each turn is at least the absolute difference
+of the two distances from the initial direction. Split each difference
+at the listed endpoints. Subdivision increases the cosine product
+and every gap up to the target must be crossed. This also proves
+the assertion for a forest below the pivot. The product is
+nonincreasing. It may be used only where competing poles are covered
+or estimated separately.
+
+For a weight $w$ positive and log-concave on a final interval ending
+at $T$, zero earlier, set
+\[
+ B_n(a)=\inf_{\alpha_1,\ldots,\alpha_n}
+   \int_a^T w(\theta)M(\theta)^{-4}\,d\theta .
+\]
+We use translates and positive multiples of the square of the
+positive part of a sine on its positive arc, possibly truncated
+from the left. The weight has a positive left limit at $T$.
+The power four comes from radial integration of a squared linear
+function in dimension two.
+
+\begin{lemma}\label{mar:shot}
+If $0<T-a<(n+1)\pi/2$, the optimum is unique. At the optimum let
+$\mu_n(a)$ be the mean of
+$\tan(\min(\theta,\alpha_1)-a)$ under the integrand, normalized to
+have mass one. Then $\mu_n$ is nonincreasing in $a$, and
+\begin{align*}
+ B_n'(a)&=-w(a)-4B_n(a)\mu_n(a),\\
+ \tan(\alpha_1-a)&=\mu_{n-1}(\alpha_1)\qquad(n\ge1).
+\end{align*}
+One-sided derivatives apply at a cutoff. Consequently, if a backward
+calculation gives a start $a_*\ge a$, then
+\begin{equation}\label{mar:affine}
+ B_n(a)\ge B_n(a_*)\bigl(1+4\mu_n(a_*)(a_*-a)\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Equal gaps give a finite competitor. A gap approaching $\pi/2$
+forces divergence, by persistence of its secant factor or by
+integration just before its right endpoint if this tends to $T$.
+A repeated angle cannot be optimal since subdivision of a positive
+gap strictly improves the cost on a set of positive weight.
+Existence follows by compactness. For $n=0$ differentiate the
+integral directly. Increasing $a$ and writing $s=\theta-a$ shortens
+the support on the right. On the common positive interval the ratio
+$w(a'+s)/w(a+s)$ for $a'>a$ is nonincreasing in $s$.
+Pairing $s<s'$ in the cross products of the two means shows
+that the mean of $\tan s$ cannot increase.
+
+For the induction, minimize in $b=\alpha_1$ the expression
+\[
+ C(a,b)=\int_a^b w(\theta)\sec^4(\theta-a)\,d\theta+
+          \sec^4(b-a) B_{n-1}(b).
+\]
+Its derivative in $b$ is
+$4\sec^4(b-a)B_{n-1}(b)(\tan(b-a)-\mu_{n-1}(b))$.
+The endpoint terms cancel even at a cutoff. By induction there is
+only one minimizer, it varies continuously, and its gap $d=b-a$
+is nonincreasing with $a$. Holding the optimizer fixed in the two
+difference quotient bounds gives the derivative of $B_n$.
+
+To check monotonicity of the new mean, first hold $d$ fixed.
+The distribution in $s$ is the density $w(a+s)\sec^4s$ on
+$[0,d)$ and an atom $Z=\sec^4d\,B_{n-1}(a+d)$ at $d$.
+The same ratio argument works for the atom because
+$B_{n-1}(b')/B_{n-1}(b)\le w(b')/w(b)$ for $b'>b$ and $w(b)>0$.
+Translate the old optimal gaps, clip at $T$, and apply the weight
+ratio pointwise. If $w(b)=0$ the old measure is concentrated at
+the atom. If $a+d\ge T$, clip at $T$ with no continuation.
+For fixed $a$ the derivative of this mean $U$ with respect to $d$
+before clipping is
+\[
+ \frac{Z}{C(a,a+d)}
+ \left(\sec^2d+4(\tan d-\mu_{n-1}(a+d))(\tan d-U)\right).
+\]
+It is positive at and above the minimizing gap. Increase $a$ first,
+then decrease $d$ to the new minimum. Neither operation increases
+the mean. Integrating the derivative of $B_n$ now gives
+\eqref{mar:affine}.
+\end{proof}
+
+For a rational terminal ray one can prescribe the last internal ray
+and reconstruct all previous rays by the second identity. A gap with
+tangent $\mu$ takes a ray $(x,y)=(\sin b,\cos b)$, up to scale, to
+$(x-\mu y,y+\mu x)$. On each interval set $t=\tan(\theta-b)$
+with $b$ now its left endpoint. The weight
+$3(u\sin\theta-v\cos\theta)_+^2$ times $\sec^4(\theta-b)\,d\theta$
+becomes
+\[
+ \frac{3((ux-vy)+(uy+vx)t)_+^2}{x^2+y^2}\,dt.
+\]
+Use an extra factor $t$ for the mean numerator. The remaining mass
+is multiplied by $(1+t^2)^2$ at the right endpoint.
+Only the choice of the trial last ray requires a guess. The
+interval evaluation proves the sign and position of the reconstructed
+start and hence a lower bound for \emph{every} intervening choice.
+
+An angle convention in this computation is important. Put
+$L_0=10^6$, $D_0=10^{12}$,
+$w_j=\lfloor\sqrt{L_0^2-j^2}\rfloor+1$,
+$\beta_j=\arctan(j/w_j)$. The integer rotation is
+$(x,y)\mapsto(w_kx+ky,w_ky-kx)$, with the weight divided by
+$w_k^2+k^2$. For $0\le k\le a<L_0$ the shift used by
+\texttt{delta} satisfies
+\[
+ 0\le\mathrm{delta}(a,k)/D_0\le\beta_a-\beta_k
+       \le\arcsin(a/L_0)-\beta_k .
+\]
+Its reference angle is $\beta_k$. Replacing that reference by
+$\arcsin(k/L_0)$ could invalidate the inequality. To check the
+rounding, reduce the smaller-to-larger coordinate ratio to its
+half-angle tangent, at most $1/2$. In units of $1/D_0$ rounding
+the square root up and the quotient down loses at most $5/4$.
+Successive odd powers at this rounded input lose at most
+$\sum_{j\ge0}4^{-j}=4/3$ each. Including the alternating remainder
+and doubling gives error less than 25 units before subtracting 40.
+The two branches for an angle then have errors in $[-65,-15]$
+and $[-35,115]$. Subtraction of 300 units after differencing
+suffices, and clipping below at zero is legal since $\beta_j$
+increases. The job \texttt{z49delta} checks the scale, rotations,
+angle bounds and the inherited implementations of this correction.
+
+\subsection{A principal path of eight steps}\label{mar:eightsec}
+
+\begin{proposition}\label{mar:6530}
+An ordinary comparison path $e=q_0,\ldots,q_8$ together with an
+exterior path of three edges from $e$ and a single extra leaf of
+$q_2$ is impossible. This includes the ordinary case $(6530,10)$.
+Without the extra leaf the same conclusion holds if every off-path
+pole is in $D(e,2)$ or in $D(a,2)$ for one common child $a$ of $e$.
+\end{proposition}
+\begin{proof}
+The exterior poles and the leaf have reverse support at most
+$G_4(-1)=1/4$. For a selected $q_m=R(se+wu)$, $w=\sqrt{1-s^2}$,
+use the plane through $e,u$. The required pole of reverse support
+at least $1/3$ lies on the principal path at or after $m$ whenever
+the preceding poles have nonnegative axial coordinate. Thus
+\begin{equation}\label{mar:switch}
+ R\le G_m(s),\qquad RG_{9-m}(-s)\ge1/3 .
+\end{equation}
+Start at $m=2$ and use the following closed ranges of $z=-s$,
+advancing to the next row only below the left endpoint.
+\[
+\begin{array}{c@{\quad}c@{\quad}c@{\qquad}l}
+\toprule
+m& \text{preceding cosine at least}&z &\text{additional angular range}\\
+\midrule
+2&0 &[0,.334]&[-.69,0]\\
+3&.69 &[0,.60]&[-.65,0]\\
+4&.65 &[-.82,.68]&\\
+5&.82 &[-.99,.30]&\\
+\bottomrule
+\end{array}
+\]
+The first right endpoint follows from \eqref{mar:switch}. Given
+the preceding cosine bound $\gamma$ and $z\ge0$, comparison gives
+$R\le\sqrt{1-\gamma^2}-\gamma z$. This gives the other right
+endpoints. The last left endpoint follows from $3G_4(-.99)<1$.
+In particular a pole with zero transverse component is passed
+over or excluded by the radius test.
+
+In the third column use the section estimates above with the
+order-four cap from the root for all exterior poles and the order
+$9-m$ cap from the pivot for its subtree. Preceding positions are
+bounded individually by their root distances and the preceding
+cosine information. For instance, in a box $R\ge l$ with an upper
+bound $X$ on the cosine to the preceding position, its norm is at
+least $l/X$, its axial projection at least $\gamma l/X$, and its
+transverse coordinate $y$ satisfies $wy\ge l-sx$ where $x$ is
+its actual axial projection. These inequalities give simultaneous
+positive bounds in \eqref{mar:sector}. The archived general call
+also admits an earlier pole in
+$[1,1.666667]\times[-1.333334,1.333334]$. Here it may be taken
+to be $e$ itself. Its negative transverse magnitude and any extra
+positive loss are zero.
+
+We detail the two remaining angular tests. Use the functional
+$12X+3Y$ in the coordinates of $e,u$, and multiply each moment by
+$12R^4$. On the negative half-circle the direction is
+$V=(-\sin\theta,\cos\theta)$ for
+$\theta_0\le\theta\le\pi+\theta_0$, $\theta_0=\arctan(3/12)$.
+Before scaling by $R^4$ the negative angular weight is
+$3(12\sin\theta-3\cos\theta)^2$. The positive sector in the fourth
+quadrant is bounded by the triangle $0\le X\le1$,
+$-4X\le Y\le0$. Eight times its moment in the factor-12 convention
+is $4608$. An exterior first pole with projection $(p,-q)$,
+$0\le p\le1$, $q^2\le p(1-p)$, gives a guaranteed deletion
+\[
+ J(p,q)=\frac{8D_+^4}{3(D+3)q^3},\qquad D=12q-3(1-p)
+ \quad(q>0).
+\]
+Put $J=0$ otherwise. Intersect the triangle with $pX-qY>1$
+and integrate the square on the cut-off triangle to obtain this
+formula. It increases in $p,q$ when positive. On the positive sector
+$X<0$, the pivot alone gives the cost
+$3^3/((12w-3s)w^3)$ after the $12R^4$ multiplication, before
+multiplying by eight. The positive first quadrant uses the
+individual pole bounds of \eqref{mar:sector}.
+
+On a band $j\le J\le K$, for $V_Y\le0$ use the exterior envelope
+\begin{equation}\label{mar:band}
+ F_K(V)=\max\left\{G_3(V_X),\
+ \sup_{\substack{0<p\le1,\ 0\le q\le\sqrt{p(1-p)}\\ J(p,q)\le K}}
+ \sqrt p\,G_3((pV_X-qV_Y)/\sqrt p)\right\}.
+\end{equation}
+Here $V$ is unit. The projected first norm was increased to $\sqrt p$,
+and a negative $q$ can be increased to zero. Every such pair can be
+lifted to a root child of that norm. The order-four root bound can
+therefore be used throughout. The tests use 1000 intervals in $p$,
+bounding $q$ by bisection using the smaller $p$ in the loss test.
+One may also include the old-pole rectangle with negative transverse
+magnitude at most $3K/(12(4608-K))$ for $K<4608$. This follows
+by inserting $p=1$ in the loss formula and using the largest single
+deletion. In the present case there is no extra loss. Both envelopes
+are nondecreasing on $[\pi/2,\pi]$ and start at most at $1/4$.
+
+For the principal poles use $RM(\theta)$ from
+Section~\ref{mar:euler}, with start $-\arcsin s$ and $8-m$
+subsequent poles. Up to the reverse ray its value is at least
+$RM(\pi/2)\ge1/3$. If $q\ge0$, on this initial side the exterior
+bound is at most
+\[
+ \max_{0\le r\le1}r G_3(-r\sin\theta)
+       \le(4\sin\theta)^{-1}.
+\]
+Indeed maximize $-\cos(3\psi)\cos^3\psi$ on
+$[\pi/6,\pi/3]$ at $\pi/4$. Thus start the ordered comparison
+at or after the ray $(\sin\theta,\cos\theta)\parallel(48,42)$.
+If $q\le0$, use the later ray $(48,12)$ and
+$G_4(-\sin\theta)<1/3$. Before the start the ordinary order-four
+and pivot caps suffice.
+
+For the additional leaf one needs the following refinements,
+verified by \texttt{early} and \texttt{shadow} in the extra-leaf
+calculation. Before $\pi/2$ in the chart $m=2$ its support is at
+most $Z=R(1-s\sin\theta+w\cos\theta)/2$ by the diameter ball.
+Splitting a gap at the target and bounding the remaining at most
+seven factors gives
+\[
+ \tfrac13\le RM(\pi/2)\le RM(\theta) G_7(\sin\theta).
+\]
+Choose a start so that $3Z G_7(\sin\theta)\le1$ on every subsequent
+mesh interval up to $\pi/2$, bounding $Z$ at the left end and $G_7$
+at the right end. For $m=3$ replace $s$ by the preceding cosine
+$c\ge.69$, $w$ by $\sqrt{1-c^2}$, and $R$ by $(1+c)/2$ in $Z$.
+Use a start with this bound at most $1/3$. The starts lie between
+the two rays just specified, subject also to the later cutoff if
+$q\le0$.
+
+After the reverse ray, at $V=(-x,-y)$ with $x,y\ge0$, $x^2+y^2=1$,
+the two shadow tests are
+\begin{align*}
+ \frac{1+s}{4}(1-xs-yw)&\le
+ \max\left(G_3(-x),\ x/3-y\sqrt{(1+s)^2/4-1/9}\right),\\
+ \frac{(1+c)(1-xc)}4+\frac{yW(c)}2
+     &\le \max(G_3(-x),\ x/3-y),\\
+ W(c)&=\max_{0\le s\le.65}
+ \frac{(sc(1+c)/2-1/(3G_6(-s)))_+}{\sqrt{1-s^2}} .
+\end{align*}
+In the first line use the norm bound $(1+s)/2$ on a principal
+pole of reverse projection at least $1/3$. In the second, $W(c)$
+bounds the negative transverse component of $q_2$ because
+$w(q_2\cdot u)\ge R-s(e\cdot q_2)$ and $RG_6(-s)\ge1/3$.
+Thus the right sides are already available in the principal and
+root estimates. The calculation subdivides $y$ at spacing $.005$,
+$s$ or $c$ at $.01$, and the inner maximization at $.50,.60$.
+For the small remaining arc with $0\le V_X\le1/4$ it checks
+$(1+V_X+\max W)/2\le G_3(V_X)$ for the third chart. The second
+uses $G_2(V_X)$ directly. These lower comparisons use the lower
+root of the isolating interval for $4t^3-3t=V_X$ on $[1/2,1]$,
+cubed. This proves that the leaf does not require a further term
+in \eqref{mar:band}.
+
+For $a\le s\le b$ take the last square-grid ray at or before
+$\pi-\arcsin b$, with square radius 48. Up to it the maximum of
+the decreasing principal and increasing exterior bounds has at
+most one required switch after $\pi/2$. Enumerate its containing
+sector, allowing the endpoint. Use Lemma~\ref{mar:shot} up to the
+left boundary, ordinary triangles across the sector, and
+\eqref{mar:band} to the specified last ray. Beyond this ray use both
+the exterior and the ordinary pivot cap. Throughout the tail take
+the \emph{same} loss band, add $j-4608$ before minimizing over the
+bands, and multiply by $R^4$ using the lower endpoint for a
+nonnegative result and the upper endpoint for a negative one.
+This proves a lower bound on negative moment less the fourth-quadrant
+cost. In particular the exterior maximum and the triangle deletion
+are never optimized at incompatible values in the favourable direction.
+
+The long-axis part of job \texttt{14-01} verifies the ordinary
+ranges and the two basic angular tests. Job \texttt{15-03} verifies
+the shadow bounds and repeats the two angular ranges with the new
+starts and loss bands. Each initial cosine strip of width $.01$ is
+paired with $1/3\le R\le1$ rounded outwards. After the radius cuts
+the longer interval is bisected until the node is empty or has
+strictly positive moment difference. Both signs of the exterior
+projection must pass. This contradicts \eqref{mar:moment}.
+The location of a particular marked label is immaterial here.
+\end{proof}
+
+\subsection{Order of the exclusions}\label{mar:order}
+
+We use the ordinary marked census, the two four-step lemmas of
+the paper, and the earlier ordinary shape tests with their stated
+hypotheses. Let $\pi$ be the original maximizing parent array.
+For an extra strict comparison $q_i\to q_j$, change only the
+parent of $i$. A cycle is impossible by strict norm increase.
+Otherwise this produces another ordinary rooted tree on the
+\emph{same} poles, with the same $e,f$ and the same original
+maximizations. The edge to $j$ need not maximize. One can use
+both original and changed paths in a support bound, since both
+sets of comparisons hold. One cannot apply the maximizing
+inequalities with the changed parent substituted for $\pi(i)$.
+
+For clarity we record the dependency test for all the competing
+parents used by the marked kernels. Encode a rooted tree by the
+recursively sorted child encodings at each vertex, retaining the
+colour of the mark and, when required, the ordered colours of
+the original maximizing path. Equality of these encodings is
+equivalent to the requisite rooted isomorphism, by induction
+from the leaves. The jobs \texttt{z48edges}, \texttt{h69order}
+and \texttt{z49route} check the incidences. Of $88464$ prohibited
+strict comparisons, $39896$ form a cycle and $47680$ leave the
+ordinary marked census. For the remaining $888$ one sufficient
+order is as follows.
+\begin{center}
+\begin{tabular}{rl}
+\toprule
+Uses & Sufficient obstruction\\\midrule
+628 & five-step roles in groups of $134,214,199,79,2$\\
+97 & four steps with the first jump from the mark maximizing\\
+27 & four steps with the second jump maximizing\\
+10 & nine original placements and one change to $(7509,5)$\\
+73 & the ordinary $3785$ obstruction\\
+32 & the prior quadratic and angular tests\\
+4 & $12119$ with marked position five\\
+7 & ten-step tests with a direct comparison\\
+4 & $(7507,5),(7508,5),(10460,5)$ with multiplicities $1,2,1$\\
+6 & the ordinary eight-step result of Proposition~\ref{mar:6530}\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the 27 cases only the marked pole changes parent. Its new
+parent still uses its old maximizing edge. In the 628 role tests
+the three ordinary roles only use the specified ordinary paths.
+For the last two roles the five main edges are original maximizing
+edges. For every one of the $628$ chosen five-step paths, test
+the four possible shortcuts by one step. Of the $2512$ changes,
+$2408$ leave the ordinary census and $104$ retain the original
+maximizing first jump. A larger shortcut gives a path of at most
+three steps to the mark, impossible by $G_4(-1)=1/4<1/3$.
+This establishes the weak reverse inequalities required in the
+role tests. The seven ten-step models use 118 additional exclusions
+which all leave the ordinary table. In the last row, three original
+trees are of type 6530 and two changes from 6961 and one from 7413
+give the same ordinary configuration. None requires the general
+exclusion of an arbitrary ordinary four-step mark.
+The full derivation of these additional comparisons is in
+Section~\ref{ord:extra}. It uses Propositions~\ref{mar:short}
+and~\ref{mar:6530}, proved above on the earlier ordinary list.
+
+Only after these tests may one write
+$q_i\cdot q_j\le\|q_i\|^2$ for a prohibited parent or omit it
+in the stronger maximum-parent weight test. As a redundant check,
+in receipt 57 removing the proposed $7\to1$ prohibition in the
+$12390$ component still preserves the 372 common rows with
+$12407$. The replacement individual rows are weaker but all rows
+actually used in the common argument remain justified.
+
+\subsection{Quadratic separation and projected sections}\label{mar:gram}
+
+Write $G_{ij}=q_i\cdot q_j$, $a_i=G_{0i}$, $z_i=q_i-a_i e$,
+$A_{ij}=a_i a_j$ and $T=G-A$. A physical configuration provides
+positive semidefinite matrices $G,A,T$. In particular
+$G_{00}=1$, $|G_{ij}|\le1$. All homogeneous row systems below
+are relaxed by dropping rank. At an original maximizing position
+we have, for every $j$,
+\[
+ G_{i,\pi(i)}\ge G_{ii},\quad
+ G_{i,\pi(i)}\ge G_{ij},\quad
+ 3G_{i,\pi(i)}+G_{ij}\ge0 .
+\]
+The last inequality uses $-q_j/3\in Q$. In this section $a_m=-H$
+and $a_i\ge a_m$. The path length $d$ is measured from $e$ to $f$.
+The height estimates from the paper used in the marked calculations
+are as follows, with the corresponding marked-chain hypotheses.
+\[
+\begin{array}{c|rrrrr}
+d&5&6&7&8,9&10,11\\\hline
+10^5H\ \text{at least}&33822&33766&33751&33718&33714
+\end{array}
+\]
+A chain of length $d$ starting at $a$ has absolute transverse
+projection at most $\|a\|G_{d+1}(0)$ and reverse projection at most
+$\|a\|G_{d+1}(-1)$ relative to its initial direction. If its
+angles must sum to at least $\pi/2$ on the shorter of two parts
+of the $d+1$ factors, the largest product subject to total angle
+at least $\pi$ occurs at two angle sums $\pi/2$.
+This follows by reducing the total to $\pi$, equalizing within each
+part and optimizing the two sums by concavity. These rows include
+the limiting case of a single factor on one side.
+
+The endpoint inequalities of \texttt{z49cone} have the form
+$A_0\|q_0\|^2+B_0 q_0\cdot q_d+C_0\|q_d\|^2\ge0$ on a comparison
+chain with a locally relabelled start. For all 78 choices through
+length twelve, add a positive multiple of
+$\sum_{j=1}^d r^{j-1}(x_j^2-x_{j-1}x_j)$ to the scalar endpoint
+form. The internal Schur pivots are positive. The chosen multiple
+cancels the remaining cross term, and the two diagonal terms are
+nonnegative. Thus the adjusted form is nonnegative. Summing over
+coordinates and using the comparisons proves the original row.
+
+At the first nonpositive projection $a_b$, put $k=b-1$,
+$D=\|z_k\|^2$, $u=\|q_b\|^2$, $\delta=-a_ka_b\ge0$.
+Then
+\[
+ z_k\cdot z_b\ge u+\delta>0,\qquad
+ D\ge\frac{(u+\delta)^2}{\|z_b\|^2}
+ \ge u\ge1/9,\qquad D\ge4(a_b^2+\delta).
+\]
+The last inequality follows by writing
+$u=\|z_b\|^2+a_b^2$ and using the arithmetic-geometric mean
+inequality. Consequently $R=D-2\delta\ge u^2/\|z_b\|^2$.
+The artificial transverse predecessor
+$X=\sqrt R\,z_b/\|z_b\|$ satisfies $X\cdot q_b\ge u$. It is used
+only for paths. At a descendant $q_i$ at distance $l$ from $X$,
+\[
+ a_i^2\le R G_{l+1}(0)^2,\qquad a_i^2\le l(R-G_{ii}).
+\]
+For the latter, sum
+$\|p-q\|^2\le\|p\|^2-\|q\|^2$ over edges and apply
+Cauchy--Schwarz. The endpoint rows with $B_0\ge0$ may replace
+$X\cdot q_i$ by $(\eta R+T_{ii}/\eta)/2$ for any $\eta>0$.
+All these arguments include $a_b=0$.
+
+\paragraph{Weights and common positions.}
+We use two distinct consequences of the volume-centroid formulas in
+the paper. For $w_{ij}$ defined by integrating $1-q_i\cdot X$ on
+facet $j$, with denominator $3\operatorname{vol}(P)\|q_j\|$, one has
+\[
+ w_{ii}=0,\quad 0\le w_{ij}\le .37,\quad
+ \sum_j w_{ij}=1,\qquad q_i+3\sum_j w_{ij}q_j=0.
+\]
+If $S$ contains all possible strict parents of $q_j$, the mass of row
+$i$ on these parents is at most $c=\min(1,.37|S\setminus\{i\}|)$.
+The remaining scores are at most $G_{jj}$. Hence
+\[
+ G_{ji}+3cG_{j,\pi(j)}+3(1-c)G_{jj}\ge0.
+\]
+For the second weights $B_{ij}$ the needed identities are
+$B_{ii}=0$, $0\le B_{ij}\le1$, $\sum_j B_{ij}\le3$,
+$q_i+\sum_j B_{ij}q_j=0$. In a homogeneous cone $\mathcal C$
+of valid constraints on $G$, the products $X_j=B_{ij}G$ satisfy
+\begin{equation}\label{mar:lift}
+ X_j,\quad G-X_j,\quad 3G-\sum_{j\ne i}X_j\in\mathcal C,\qquad
+ G\varepsilon_i+\sum_{j\ne i}X_j\varepsilon_j=0 ,
+\end{equation}
+where $\varepsilon_i$ are coordinate vectors. The analogous
+first-weight lift uses $.37G-X_j$ and the corresponding sum
+and vector identities. Keeping a subset of the replicated rows
+is permissible. For one second-weight source there are
+$91+12\cdot91=1183$ scalar variables and 26 Gram blocks.
+In particular two descendants sharing a parent have their parent
+relations on \emph{every} copy. Choosing different numerical
+weights for different source indices never gives different base
+matrices.
+
+To share an exclusion over a family, align columns by actual roles,
+put the mark in the common marked column, and take the intersection
+of valid rows. For differing lengths use common ancestry and pad
+only by stationary edges in the endpoint inequalities. If a maximum
+for row $i$ occurs in positions $u,\ldots,v$, total variation of
+the scalar products yields
+\[
+ 2G_{ij}-G_{iu}-G_{iv}
+ \le\|q_i\|\sum_{t=u}^{v-1}\|q_{t+1}-q_t\| .
+\]
+Indeed travel from $u$ to a maximizing position and then to $v$.
+For a translated row $q_i-\lambda q_t$ the subtracted part requires
+its own maximizing comparison, checked in the common data.
+The shape and stem tests separately verify the role alignments.
+
+\paragraph{Ranking and separation.}
+In a direction $u$ rank the nonnegative scores $-u\cdot q_j$,
+padding by zeros. The top three have sum at least $u\cdot q_i$
+for each $i$, by the second weights. Enumerate zero through three
+actual indices and allow equality at ties. A proposed set can
+be dropped by score bounds only if the sum of the three upper
+bounds, each diminished by $u\cdot q_i/3$ including on padding,
+is strictly negative. Otherwise impose the ordering, signs and
+all thirteen lower bounds on the sum.
+
+The verifier recombines nonnegative integer multiples of the
+specified linear rows and integral quadratic evaluations $t^tMt$
+of the indicated positive semidefinite blocks. Off-diagonal
+entries occur twice. After clearing denominators the result is a
+linear form with integer coefficients $c_j$. If the first 91
+columns are the packed Gram entries and the others have absolute
+bound three, the terminal condition is
+\begin{equation}\label{mar:dual}
+ c_0+\sum_{1\le j<91}|c_j|+3\sum_{j\ge91}|c_j|<0.
+\end{equation}
+This is an upper bound for a necessarily nonnegative expression.
+In particular, neither a solver status nor a numerical eigenvalue
+is used for that implication. Products in \eqref{mar:lift} are
+bounded by one. Where a last row varies with a trial bound it
+is added with its own denominator before the absolute values
+are taken. The early jobs use \texttt{z48cones} for this arithmetic.
+
+\paragraph{The transverse section.}
+In coordinates $X=xe+y z_k/D$, projections of the poles on the
+two basis vectors are $(a_i,T_{ki}/D)$. The scaled ray coordinates
+have $|x|+|y|=1$. The support $g$ in these coordinates satisfies
+\[
+ g(x,y)\ge\tfrac13\max(|x|,|a_kx+y|)\ge1/9 ,
+\]
+using $e,q_k$ and their opposite thirds. This justifies the two
+artificial coordinate cuts at 128 in the angular wedges.
+Upper endpoint support bounds interpolate to inner triangles.
+Lower bounds for individual linear forms, including the opposite
+thirds, give valid exterior cuts. Clip at the sign line before
+integrating. Weighted improvements on a subinterval use affine
+bounds $\ell\le g\le u$ with $0<\ell$, and
+$A=\max\ell$, $B=\max u$. By convexity,
+\[
+ \ell^{-4}-g^{-4}\ge(g-\ell)
+ \frac{A^{-4}-B^{-4}}{B-A}
+\]
+with the limiting derivative convention. Indeed the magnitude of
+the negative secant slope decreases as either endpoint increases.
+For the positive part the weighted mean of the support dominates
+the support of the mean direction. For the negative part use the
+chord above the support and a tangent below $x^{-4}$.
+A correction can be replaced by zero when the uncorrected lower
+bound is better. The normalized improvements use the lower
+support bound and are at most one. Also $Dg$ and $D$ times a
+convex-combination coefficient have absolute bound one on these
+rays, since $D\le1$ and $|T_{ki}|\le1$. These justify the residual
+allowance in \eqref{mar:dual}. The moments of the quadratic weight
+against affine functions use polynomials of degree at most three.
+
+\subsection{The first 53 receipts}\label{mar:first}
+
+For the path to the mark, let $l_i$ be the largest distance from
+position $i$ through a child off the path and $d_i$ its full
+subtree height. Empty maxima are zero. Concatenating digits
+$l_0l_1l_2l_3d_4$ specifies a shape, without any assumption
+about the number of leaves. The driver's \texttt{early\_shapes}
+test reconstructs the following allocation from the parent arrays.
+
+\begin{enumerate}[leftmargin=*]
+\item At marked depth six, $73$ keys have $l_i\le1$ for $i<4$
+and $d_4\le6$. Of these, 67 use the basic test and six have
+$l_0=1$, $d_4=6$ with one common parent at the last level.
+The last six use both signs of the terminal projection.
+There are ten further keys with $l_3=2$, the other three heights
+at most one and $d_4\le6$, two with shape $0020d_4$, $d_4\le6$,
+and 18 with $l_0=0,l_1=2,l_2,l_3\le1,d_4\le5$.
+The first nonpositive projection can occur at any position 2
+through 6. The call \texttt{six-first} covers 2 through 4 for
+all $103$ keys. The continuation uses four ordered cases and
+the $36$ files of \texttt{six-last} for the other $99$ keys, with
+the transverse predecessor above at positions 5 and 6.
+\item At depth seven the shape $00015$ contributes eight keys and
+$00006$ contributes seven. The three crown groups contribute eight
+with shape $00016$, and nine have $l_0=l_1=0$, $l_2=1$,
+$l_3\le1$, $d_4=5$. The fifth-position test is authorized on
+$l_0=l_1=0$, $\max(l_2,l_3,l_4)\le1$, $d_5\le5$, a set of 183
+keys of the original 907. It includes all eight crown keys and
+eight of the last nine. For $(11306,10,89)$ the fifth position
+must be tested separately, before passing to position six.
+\item At depth nine all thirteen have shape $00005$.
+Eleven use the fifth-position test. The remaining
+$(12340,12,77),(12341,11,97)$ have $l_4=2$.
+The last two depth groups, including the prerequisites at the
+fifth position, are checked by \texttt{seven-nine}.
+\end{enumerate}
+
+For the two exceptional depth-nine keys, the first ranking along
+$u=q_4$ leaves $S=\{8,9,12\}$ in local order.
+For $k=3,4$ put $R=q_k+\sum_{i\in S}q_i$ and
+$\delta=-u\cdot R\ge0$. Distribute masses $1-B_{ki}$ from
+$i\in S$ to the outside indices with demands $B_{kj}$ and to
+an added zero vector with demand $3-\sum_j B_{kj}$.
+The totals agree, say $b$. Products of marginals divided by $b$
+give a coupling $\pi_{ij}$ when $b>0$, and the zero coupling
+works when $b=0$. Then $D_{ij}=q_i-q_j$ and
+$t_{ij}=-u\cdot D_{ij}$ satisfy
+$\sum\pi_{ij}D_{ij}=R$, $\sum\pi_{ij}t_{ij}=\delta$.
+The 66 exchange checks, including the zero vector and allowing
+$j=k$, verify $\|D_{ij}\|^2\le20(t_{ij}-\delta)$.
+Consequently
+\[
+ \|R\|^2\le20b(1-b)\delta\le5\delta .
+\]
+This gives a linear Gram row even when $\delta=0$. A second ranking
+along $q_5+q_4/2$ completes these cases. The allocation is
+$103+32+13=148$, with the two crossing tests of a key counted once.
+
+\subsection{The middle allocation and its section switches}\label{mar:middle}
+
+We state explicitly which computations are required. In the tables,
+each count belongs to the receipt in the corresponding position in
+the indicated consecutive range. The batch is the two-digit suffix
+of a \texttt{mid-} group. These numbers specify local finite assertions,
+each on the exact list of keys in the indicated receipts.
+
+\begin{center}\small
+\begin{tabular}{@{}rllp{64mm}@{}}
+\toprule
+Batch&Receipts&Counts&Test\\\midrule
+00&54--61&9,6,1,2,5,1,1,1&Stem projections and joint Gram copies\\
+01&62--71&8,7,4,2,2,1,2,5,6,2&Seventh, ninth and four-edge tails\\
+02&72--77&2,1,45,21,23,15&Rank paths and a common turn\\
+03&78--80&5,22,10&Two-edge side branches\\
+04&81&15&Fifth pivot and late crossings\\
+05&82&4&Third-pole arm on 12119\\
+06&83&2&Two-edge arm on 11533\\
+07&84--86&2,44,3&First and second changes of axis\\
+08&87&14&One deepest pole at depth ten\\
+09&88&15&Marked fifth position at height six\\
+10&89--90&32,12&Two final poles and a root branch\\
+11&91--94&30,27,4,6&Common ancestor, doubled level, outlet\\
+12&95--96&29,5&Exterior arm and earlier pole\\
+13&97--98&4,7&Two earlier poles and a terminal fork\\
+14&99--102&6,4,12,17&Common angle, eight-step path, acute case\\
+15&103--105&8,14,3&Prior descendants, tall path, 6530\\
+16&106--108&14,5,5&Extra pole on the principal path\\
+17&109--111&17,4,5&Interior or terminal fork and joint angle\\
+18&112--113&3,2&Old root or two-step branch\\
+19&114--115&54,1&Inclined reverse ray and attached leaf\\
+20&116--117&5,9&Third axis and inclined sections\\
+21&118--119&4,6&Unequal arms\\
+22&120&4&Height eight on 4640\\
+23&121&1&Marked Schur bound\\
+24&122&6&Two depth-five branches\\
+25&123&12&Seven and four, exterior leaf\\
+26&124&10&Seven and four, interior leaf\\
+27&125--126&1,5&Earlier parent and old axis\\
+28&127&4&Leaf at the fifth position\\
+29&128&2&Two forks on 7507\\
+30&129--130&1,3&Sibling and penultimate restrictions\\
+31&131--132&1,4&Single path and two inclined sections\\
+32&133&3&Disk estimate on 7461\\
+33&134&3&Sibling arms\\
+34&135&2&Interior minimum and terminal split\\
+35&136&3&Two forks and weighted sections\\
+36&137&3&Two-child terminal integral\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Batches 00--02.}
+A branch bound for $q_i$ with $i$ before the mark has exponent
+$1+d-i$ for the projection of the mark itself, and exponent
+$1+d_i$ for arbitrary descendants. These are distinct if the
+mark need not be deepest. The projection groups used at depth
+nine have $l_i\le1$ for $i<4$, $d_4=5$. At depth ten the
+corresponding bounds are $l_i\le1$ through $4$, $l_0=l_1=0$,
+$d_4=6$, $d_5=5$. In the depth-nine cases with a leaf at the
+root or the first point, the prior lower bounds on $a_2,a_3,a_4$
+are $.12,.10,0$. The stronger rows for the remaining lists are
+\[
+\begin{array}{ccl}
+d&\text{extra child of }q_2& (a_2,a_3,a_4)\text{ lower bounds}\\
+9&\text{allowed}&(.32,.30,.10)\\
+10&\text{absent}&(.23,.20,.10)\\
+10&\text{allowed}&(.23,.18,.05).
+\end{array}
+\]
+The two short-prefix tests in \texttt{early}, the fifth-position
+test and job \texttt{00-00} supply these rows. Use the weakest
+applicable bounds on a union. The direction pair $q_4$ and
+$q_5+q_4/3$ illustrates why retaining all ranking alternatives
+matters. On 12312 four routes end at $(9,10,12)$ in local order.
+A lift at index 5 with the second order suffices on each.
+For 12416 the single source 5 suffices even without the ranks.
+On 12417 four of seven routes again end at $(9,10,12)$.
+The other three begin there and end respectively at
+$(1,2,12),(1,9,12),(1,10,12)$. Keep both orders and use sources
+$5,5,4$ respectively in \eqref{mar:lift}.
+
+In batch 01 the depth-seven unions contribute $8+11+2$, the
+last two with an extra two-edge branch. For the five depth-nine
+tests rank along $q_4+q_3/3$. Positions $8,9,10$ suffice for
+11267, 11284 and 11163, and the additional set $9,10,12$ is needed
+for 11290 and 11306. Condition on the first nonpositive projection
+at $5,\ldots,9$. The last three receipts have a four-edge
+marked tail after position 4 or 5. Its allowed height is five.
+The extra descendant cannot be removed from the support calculation.
+
+For receipt 72 the same direction leaves $\{9,12,i\}$ with
+$i=7,8,10,11$ or a zero. At crossings $6,7,8$ this gives
+15 subproblems, ten closed by direct separation and five by a
+section. Of seven routes for 12313 in receipt 73, five close
+directly. For the other two, the second-weight lift at position
+5 bounds
+\[
+ a_{10}\ge-.38,\quad a_4\ge.45,\quad .13\le a_5\le.65,\quad
+ G_{55}\ge.31,\quad G_{44}\ge.55.
+\]
+Each bound has a separation of the opposite closed half-space.
+These rows permit section tests at crossings 6--9 and direct
+separation at 10.
+
+For a pivot $q_i=R(-ze+wu)$, $w=\sqrt{1-z^2}$, the basic conditions
+on the marked path are
+\begin{equation}\label{mar:known}
+ R\le G_i(-z),\qquad \tfrac13\le H\le R G_{d-i+1}(z).
+\end{equation}
+Use the last upper bound for the common shifts in \eqref{mar:shift}.
+At position five the depth-eight tests have $z\le0$ and exclude
+$z\le-.99$ by $3G_4(-.99)<1$. For depth nine and height four
+after position five, switch to position six when $z<-.944$.
+Indeed $a_6\le0$ would imply $\|q_6\|\le Rw<1/3$ there.
+At height five below position five, when $a_6\le0$ and
+$g\le z\le h\le0$, $w\le W$, write $s=-a_6/\|q_6\|$.
+Retaining the same $s$ in both factors gives
+\[
+ \frac{H}{R}\le\max_{0\le s\le1}(W+hs)_+G_{d-5}(s).
+\]
+For a tangent $(A+Bs)/C$ and $h<0$, an upper bound is
+$(AW+(Ah+BW)_+^2/(-4Bh))/C$ for $B>0$.
+For $h=0$ use $W(A+B)/C$. Alternatively subdivide $s$ and use
+opposite endpoints for the two factors. For $a_6\ge0$ switch
+to position six at depth nine. The depth-ten late cases require
+the separate checks below.
+
+\paragraph{Batches 03--10.}
+Two-edge forks at the fourth or third position produce the three
+groups 78--80. For the third-position fork with mark at depth
+nine, split the fifth cosine at $.900$ and $.925$.
+Above $.925$ use the sixth chart on $[.020,.990]$.
+The same issue occurs with threshold $.90$ for the coupled
+depth-nine group 89. For either switch put $s=a_6/\|q_6\|$.
+For $s\le0$ the comparison gives
+$\|q_6\|\le A+.9s$ with $A=.436>\sqrt{.19}$.
+For $0\le s\le.02$ use $A+.02$. Since
+$G_4(t)\le G_4(0)+G'_4(0)t$, with intercept
+$a=(3+2\sqrt2)/8$ and slope $b=(1+\sqrt2)/8$,
+$.9a>Ab$ and $3a(A+.02)<1$. In the first range
+$(A+.9s)(a-bs)\le Aa$. Both ranges contradict
+$1/3\le\|q_6\|G_4(-s)$. The upper cutoff follows from
+$3G_4(-.99)<1$. This switch includes the case of a fifth pole
+parallel to $e$.
+
+The fifth-pole computations 81, 87 and 89 use the first four
+nonnegative projections, with $a_2\ge.12,a_3\ge.10$.
+In 81 the two additional leaves attach no later than position
+eight on a ten-edge path. For $z\ge0$,
+$w(q_4\cdot u)\ge R+za_4$ implies $w\ge1/3$.
+At crossing six, $a_6\le0$ gives $w\ge\|q_6\|/R\ge1/3$.
+For 87 the mark is two steps below $q_5$ and
+$3G_3(-.90)<1$ gives the negative cutoff. There is a unique
+depth-ten pole. On a band of its transverse coordinate $S$
+after division by $R$, its opposite axial coordinate $X$ obeys,
+for $N>0$,
+\[
+ NX+kS\le F_6(\sqrt{N^2+k^2},Nz+kw).
+\]
+The other descendants use order five. This needs no unique
+depth-nine pole and no ancestry between the mark and the terminal
+pole apart from their specified common path.
+
+In 89 there is one pole on each of levels nine and ten.
+Denote them after division by $R$ by $p,q$, with projections
+$(-X,S),(-Z,T)$ respectively. For $N>0$, testing towards the
+component of $p$ perpendicular to $u$ gives
+\[
+ N\|p-Su\|+kS\le F_5(\sqrt{N^2+k^2},N|z|+kw).
+\]
+Let $A(S)$ be an affine upper bound on that norm and $C(S)$
+the chord of $A(S)^2+S^2$ on a band. The diameter inequality
+$\|2q-p\|^2\le\|p\|^2$ implies for $\mu>0$ and real $\lambda$
+\[
+ 4\mu Z\le2\mu A(S)+\mu^2+C(S)+\lambda^2-2\lambda(2T-S).
+\]
+This follows by completing squares in the axial and transverse
+coordinates. The same $S,T$ and interpolation weights are used on
+every ray. In an endpoint elimination a rotation of a unit normal
+$n$ to $n'$ costs at most $\|n-n'\|$ against any pole of norm
+at most one. If both projected coordinates of the tested pole
+are nonnegative one may use $\|(n-n')_+\|$.
+Job \texttt{a143planes} checks the angular branches for 451
+tangents, the quadrant grids and rotation bounds. The numerical
+eliminations reconstruct the nonnegative multipliers in the
+$5842$ and $7664$ rows and the additional $1989$ leaf bounds.
+Both ends of a positive sector require the same convex combination
+of actual poles.
+
+For 77 and 81 the late-crossing union for positions 7 through 10
+must be unpacked. Relabel the ten-edge stem as $0,\ldots,10$.
+The two remaining parents $(i,j)$ have $i\le j$. For 77 one has
+$i\in\{2,3\}$, $j\le9$, and for 81 one has $i\in\{0,1\}$,
+$j\le8$. Each list has 15 distinct pairs. The extra batch
+\texttt{mid-77} supplies the component runs behind the seventh and
+eighth crossing lists. The driver matches all 30 pairs separately
+at both crossings and checks membership at the last two.
+
+For the four marks on 12119, positions seven through ten of the
+minimum require the third-pole computation and the complementary
+prefix tests in \texttt{mid-80}. For the two-edge arm of 11533
+switch from the fourth to the fifth pole above cosine $.625$ in
+83. In 84 the second position becomes the new axis if its norm
+is at least $.83$ or $a_2\ge.75$. Scale by $1/\|q_2\|$. Both old
+poles then have axial coordinate in $[.75,1.333334]$ and transverse
+norm at most $.906$. For the old root this follows from
+$\|q_2\|\le(1+a_2/\|q_2\|)/2$ and
+$\sqrt{\|q_2\|^2-a_2^2}/\|q_2\|^2\le1/(2a_2)$.
+For $q_1$ use comparison. The other branch keeps $e$ and
+$.23\le a_2\le.75$, $\|q_2\|\le.83$. In 85 the off-path heights
+at positions zero through five are bounded by $0,2,1,1,1,1$,
+and $d_6\le3$. In 86 keep the extra child of $q_4$ before
+the switch, then use the root order-four cap on the new axis.
+On the original axis, if $n\cdot q_4\ge v$ and $\|q_4\|\le r$,
+use $q_4\cdot V\le r\|V+\lambda n\|-\lambda v$, $\lambda\ge0$,
+and the child's diameter ball. In all changes of axis the only
+required lower reverse support on a unit pole is $1/3$. A mark
+does not automatically transfer to the new axis.
+
+In 88 the covering sets are $D(e,2),D(q_1,4),D(f,1)$ with
+marked depth five. The transverse iteration at height at most
+six gives $H>17/50$ in this application, and the two independent
+section calculations then use $H\le27/64$. The supporting jobs
+of batch 10 separate the two-terminal case above from the
+height-nine case with a two-step root arm.
+
+\paragraph{The height-six iteration used in the preceding tests.}
+We spell out the feedback step because it is stronger than the
+height bound on a marked path alone. Assume $H\le M=17/50$.
+In the slice $t=e\cdot X$ divide transverse coordinates by $1+Mt$
+to obtain $D_t$, $t>-1/M$. These sets decrease by inclusion as
+$t$ increases, since $-e/M\in P$. Let a pole have axial coordinate
+in $[a,A]$, $a>0$, and transverse component $b'u$, $b'\ge b>0$.
+Choose $k>0$ with $b>k(A+M)$, $b+k(3M-2a)\ge0$.
+The linear form $t+k(u\cdot X)$ is negative on $t<-1/M$ by the
+pole inequality. Let $I$ be the integral of its positive part
+over $0\le t\le1$, and $y$ the $u$ coordinate in a rescaled slice.
+By the centroid identity and nesting, for $0<s<1/M$,
+\begin{align*}
+ I&\le\int_{D_{-s}} g(y)\,dY,\\
+ g(y)&=\int_0^1(1+Mt)^2[t+k(1+Mt)y]_+
+       \mathbf 1_{\{b(1+Mt)y\le1-at\}}\,dt,\\
+ I&\ge\int_0^{1/M}(1-Ms)^2\int_{D_{-s}}
+                 (s-k(1-Ms)y)\,dY\,ds .
+\end{align*}
+Take a cutoff $s_*$ for which
+$\int_0^{s_*}(1-Ms)^2[s(1-kA/b)-k/b]\,ds\ge0$.
+This makes the initial contribution nonnegative, since the bracket
+changes sign once and the slice area is nondecreasing.
+In the rest set $d=k(1-Ms)/s$, $p=(1-a)/(b(1+M))$.
+Take $Ru\in D_{-s}$ with $R\ge p$. For
+$-1/(k(1+M))<x\le p$ test
+\[
+ c=\frac{1-dx}{g(x)}>0,\qquad
+ \int_x^R(R-y)(1-dy-cg(y))\,dy\ge0 .
+\]
+Indeed $g$ increases to $p$ on its initial positive interval,
+is convex on $[p,1/b]$, and vanishes beyond.
+For convexity integrate to $(1-by)/(a+bMy)$ and differentiate
+twice, using $5(1-ka/b)\ge4-3k(a+M)/b$.
+The difference $1-dy-cg(y)$ can therefore be negative only on
+one interval starting at $x$. Beyond $1/b$ the actual upper
+ordinate $(1+As)/(b(1-Ms))$ gives $1-dy\ge0$.
+The displayed test implies the integrated comparison on every
+ray from $Ru$, whose area element is proportional to distance
+from $Ru$. In particular $\int_{D_{-s}}(1-dy)\,dY\ge cI$.
+Use a common $R$ on a band, test the two endpoint values of $d$
+and take the smaller $c$. Interpolate the ray integrals on the
+decreasing rays and the pointwise inequalities up to $1/b$ on
+the increasing rays. Beyond that use the actual $d$.
+The test integral is rational, by exchanging its order and using
+$v=(1+Mt)y$. The bounds on $v$ are the larger of $x(1+Mt),-t/k$
+and the smaller of $R(1+Mt),(1-at)/b$.
+
+If the sum of $c\int s(1-Ms)^2ds$ over the retained bands exceeds
+one this pole range is impossible. Thus at polar angle $\theta$
+in the first quadrant a removed range with $A=1$ gives the
+radius cap $\max(a/\cos\theta,b/\sin\theta)$, with the infinite
+endpoint convention. Propagate a radius cap from one angular
+interval to the next by multiplying by the positive part of the
+cosine of their minimum separation. Take the maximum over possible
+preceding intervals and intersect with the caps. These radii give
+new inner transverse disks at $-s$ by the inequalities of the
+poles, hence new common $R$ values. Padding allows the last layer
+to cover all smaller depths. Job \texttt{06-03} uses 512 angular
+intervals per quadrant and four rounds of 19 tests in the
+height-six case, ending with $H\le332731575447350/10^{15}<1/3$.
+The height-five run at $M=.34657$ ends with
+$H\le330967431408980/10^{15}<1/3$.
+
+\paragraph{Batches 11--14.}
+For receipt 91 all level-six vertices have a common level-three
+ancestor and the root has only one child. The changed-axis
+calculations are repeated with extra root leaves for 94.
+Receipts 90, 92 and 93 give $12+27+4$ cases with a two-edge
+root arm. In 92 there are seven further poles below the third
+position in six layers, five of which have one edge each.
+For a subtree of height $d$ with $j$ such layers denote those
+edge angles by $\psi_i$. Put
+\[
+ L(t)=-\log\cos t,\qquad
+ A(\lambda)=\lambda\arctan\lambda-\tfrac12\log(1+\lambda^2).
+\]
+For $\lambda\ge0$ a support at angular distance $\phi$ relative
+to the initial pole is bounded, in units of its norm, by
+\[
+ M(\phi)=\inf_{\lambda\ge0}
+ \exp\left((1+d-j)A(\lambda)-\lambda\phi+
+        \sum_{i=1}^j(\lambda\psi_i-L(\psi_i))_+\right).
+\]
+Use the conjugate bound for all other factors, including the
+projection. A fixed edge either occurs or is absent. For a weight
+$w$, piecewise constant $\lambda,c\ge0$ and $p=e_0w$ with
+$0<e_0\le\exp(4c)$,
+\begin{align*}
+ \int w M^{-4}
+ &\ge\int p(1+4\lambda\phi-4c-4(1+d-j)A(\lambda))\\
+ &\hspace{8mm}-4j\max_{b:P_b>0}P_b A(H_b/P_b),\\
+ P_b&=\int_{\lambda\ge b}p,\qquad H_b=\int_{\lambda\ge b}p\lambda .
+\end{align*}
+Indeed the exponential majorizes its affine tangent with the stated
+reduced factor wherever the latter is positive, and the support
+of each positive part in the sum is an upper level set of
+$\lambda$. This charges a common edge only once over the angular
+interval. The duplicated level may occur at any of the six
+positions. The tests for the remaining root branch apply this
+argument or the ordered prefix calculation.
+
+In 95 and 96 the first norm thresholds for changing the axis are
+$.69$ and $.65$ respectively. On the changed axis the old root
+is included among the competing poles. For 97 the two old poles
+have axial projections at least $.60$, so the largest negative
+transverse magnitude supplies both a support bound and one
+guaranteed positive deletion. For 98 keep the path to position
+eight and allow the entire terminal subtree within two steps
+and the indicated direct leaves. In 99 use the common cosine
+$c$ of the unit directions of $q_4,q_8$. With $n=q_4/\|q_4\|$,
+$A=n\cdot V$, $B=\sqrt{\|V\|^2-A^2}$, the normalized support of
+the last subtree obeys
+\[
+ G_4(c) F_3\bigl(\|V\|,cA+\sqrt{1-c^2}B\bigr).
+\]
+This is an upper bound by Cauchy--Schwarz in $n^\perp$.
+Earlier descendants use $F_4$. If affine bounds for the two
+nonnegative factors have endpoint pairs $(a,b)$ and $(p,q)$,
+use the chord from $ap$ to $bq$ increased by
+$\max(0,(a-b)(q-p))/4$. This follows by expanding the product
+at a common interpolation parameter. Batch \texttt{mid-81}
+checks the fourth and later charts. For 100, when
+$\|q_1\|\ge.60$, divide by that norm and take its direction
+as axis. The old root lies in the rectangle of
+Proposition~\ref{mar:6530}. Otherwise use the initial three-step
+test for this shape and pivots at 4, 5, 6 with successive
+cosine cutoffs $.68,.76,.99$. The eight-step theorem at the
+original axis applies to 101, and with the extra leaf to 105.
+For 102 the two deepest poles are separated. Retain one axial
+coordinate of the other branch on the whole meridian and test
+both transverse signs.
+
+\paragraph{A shared loss and interpolation rule.}
+We make precise an operation used for 89, 99 and the terminal
+branches. For a functional $Nx+ty$, $N,t>0$, consider a pole
+$(X,-B)$ in the section with $X\le1$. Put $W=tX+NB$.
+If $W>t$ then $B>0$, and the relative fourth-quadrant deletion
+is $(W-t)^4/(N^3WB^3)$ by the triangle computation above.
+Take $\delta$ equal to the largest fourth root of these losses
+and zero if none occurs. For $\delta\le s$,
+$W-t\le s(W+3NB)/4$ by the arithmetic-geometric mean inequality.
+Thus $((4-s)t,-4(1-s)N)$ has support at most $4t$.
+When $W\le t$ or $B\le0$ the same bound follows directly.
+In a band of $\delta$, use its lower end for the cost deletion
+and its upper end for this common support cap.
+
+The inner triangle sum $I$ in the endpoint supports is decreasing,
+convex and has nonnegative mixed derivatives. Each summand is a
+nonnegative combination of $x^{-3}y^{-1}$,
+$x^{-2}y^{-2}$ and $x^{-1}y^{-3}$. Hence, writing the lattice
+operations coordinatewise,
+\[
+ I(U\wedge V)+I(U\vee V)\ge I(U)+I(V).
+\]
+When $F\le U$, $I(V)-I(F\vee V)$ is a lower bound on the
+gain over $I(U)$ from the second cap. The fixed background must
+satisfy $F\le U$ even in the presence of any conditional axial
+cut. In a tangent lower bound at $v>0$ the intercept is $5I(v)$
+by homogeneity. Round this intercept down and the magnitudes of
+the negative slopes up for the actual nonnegative supports.
+Then minimize the completed affine expression over the common
+parameter rectangle. The corners need not themselves represent
+physical supports. This is why independent rounding decisions at
+different rays cannot replace a common-parameter bound.
+
+\paragraph{Batches 15--20.}
+In 103 the minimum is penultimate at depth five. Its children
+satisfy the diameter ball intersected with the axial half-space
+of the mark. For 104, consider an eleven-edge path and a leaf
+at position $1,8$ or $10$. The split is at $\|q_1\|=.65$.
+In the shorter branch use the height $11-m$ at pivot $q_m$,
+and only $10-m$ steps to the minimum while the mark remains
+in the subtree. On the longer branch divide by $\|q_1\|$.
+For pivots $v_m=q_{m+1}/\|q_1\|$ at $m=3,4,5$ the common last
+parent $q_{10}$ is $d=9-m$ steps away. A leaf of $q_8$ is within
+$d-1$ steps. A leaf of $q_{10}$ shares its diameter ball with
+$q_{11}$. Later tests allow full height. In 106--108 an additional
+leaf must be charged after its attachment is passed. A parent of
+norm at most $r$ and cosine at least $\beta$ contributes a child
+of reverse support at most $r(1-\beta)/2$. For attachments at
+$5,6,7$ use $.65,.78$ on the original short branch before it
+ends and $.71,.79,.87$ on the new axis. A candidate mark passed
+this way is impossible if it was required to supply the support.
+
+For 111 with a second child of $q_9$ the support term for prior
+positions must increase from order $d$ to $d+1$. For the
+third-pivot part requiring correlation, write $\phi$ for the
+angle of $q_9$ from the pivot direction $n$ and $\lambda$
+for its signed transverse cosine. Use one pair $(\phi,\lambda)$
+on the whole arc. For components $A,B$ of the test ray along
+$n$ and the meridian transverse direction, the normalized upper
+bound is
+\[
+ \max\{F_5(\|V\|,A),\
+  \cos^5(\phi/5)F_3(\|V\|,A\cos\phi+\lambda B\sin\phi)\}.
+\]
+With $z=\tan(\phi/5)$ the complex factor $(1-iz)^{-5}$ has second
+derivative of modulus at most 30. For tangent $(p+qt)/m$ the
+resulting second term has second derivative bounded in modulus
+by $30(p+q)\|V\|/m$ using also $(1+z^2)^{-5/2}$. Add this bound
+times the squared grid width divided by eight to its chord.
+
+For 109 the terminal attachment accounts for three cases, and
+the interior attachments at positions 3 through 6 for fourteen.
+The doubled interval argument below is needed for the latter.
+The principal path is constructed independently of the mark when
+the mark is on the extra child. In 110 use the norm split on
+12314. In 112 and 113 use respectively the old-root leaf and the
+two-edge attachment at position four on 12342, with the mark at
+9 or 10. Over the successor charts use the actual attachment
+height rather than the distance to the marked pole.
+
+For the six-layer case of 114 let $n$ be the new root, with
+all earlier poles of axial coordinate at least $.60$ and
+transverse norm at most two. All deeper-than-fourth positions
+are in the designated fourth subtree. There is at most one
+competing third parent with children at level four. Use the test
+$V=-n-.07u$, $u$ in that parent's transverse direction, choosing
+any completion if needed. Write $E=\|V\|$. Old poles are bounded
+by $-.6+.14$, and the first three levels by $F_4(E,-1)<1/3$.
+For the children of the competitor with cosine $a$, the grid
+of spacing $.0005$ verifies
+\[
+ \tfrac12 G_3(a)(E-a-.07\sqrt{1-a^2})<1/3.
+\]
+Use the upper endpoint for $G_3$, the lower endpoint for $a$ in
+the loss and the smaller endpoint square root. Since $-n/3\in Q$,
+the main subtree must supply $1/3$. If its third cosine exceeds
+$.75$, even its direct children give at most $(1-.75)/2+.07$,
+so the deeper subtree must do so. This permits a common section
+even if the tilted direction lies outside that section. The
+tests use two old poles for fourteen keys and one for forty.
+Receipt 115 concerns only the indicated sixth-depth mark on 4765.
+
+For 116, the stem $e,q_1,q_2,q_3$ ends in arms of lengths three
+and six. Use only the two-step part of the long-chain prior,
+$a_2>1/8$. The third section excludes cosines through $.73$.
+Writing $q_3=Rn$ gives $RG_7(-e\cdot n)\ge1/3$, hence $R>.503$.
+The old poles after scaling lie in $[.35,2]\times[-2,2]$
+in any such section. Indeed if $n\cdot q_1/R\le.35$, the two-step
+bound $2R\le\|q_1\|+n\cdot q_1$ gives $\|q_1\|\ge1.65R$
+and axial cosine to $n$ at most $7/33$. Its cosine to $e$ is
+at most $.73(.213)+.684(.978)<1.65(.503)$ by the spherical
+triangle inequality, impossible at a root child. For the other
+two old poles use $e\cdot n>.73$ and comparison at $q_3$.
+The short arm cannot supply reverse support $1/3$.
+The unperturbed tilted test with the stated enlarged rectangle
+and three switches applies. The nine cases of 117 use the short
+marked arm, first the two second poles and then the third long
+pole, with the same inclined plane on both sides.
+
+\paragraph{Batches 21--24.}
+There is a height distinction in this calculation. For 118 use
+only the first fork of the leaf test, namely 4001, with leaf depths
+$1,5,7$ and a single common edge of the two longer paths. For 119,
+trees 9851 and 9938 have one root child $Rn$. The inequality
+$3RG_8(-R)\ge1$ gives $R>.43$ by bounding the first factor at
+the upper endpoint and the second at the lower endpoint of cells
+of width $.0001$. After rescaling, $e/R$ is in the rectangle
+$[1,2.33]\times[0,2.11]$ of axial component and transverse norm.
+The off-path poles have depth at most three from $n$ or are within
+two steps of the second pole. The successive cosine tests cover
+$[-.334,.645],[-.71,.74],[-.48,.99]$.
+For $s\ge .645$ the two-step side branch at the second pole is
+insufficient, since $G_2(s)G_3(-s)<1/3$ by the $.001$ grid.
+
+For 120 use the separate height-eight test on 4640. Its leaves
+have depths $1,6,8$. The second and third pivots have remaining
+heights six and five, with cosine tests $[-.334,.42]$ and
+$[-.81,.75]$. Beyond them the third pivot $Rn$ has $R>.55$
+and $e\cdot n>.75$. The argument of 116 now puts all three old
+poles at axial coordinate at least $.35$ and norm at most $1.82$.
+Use arms of lengths three and five from $n$. On the isolated old
+child use $(\|V\|+e\cdot V)/(2R)$, rounding the reciprocal after
+combining the terms. In particular the shorter second fork in
+the historical leaf program contributes no keys here.
+
+In 121, $q_7$ supplies the minimum on 4765. At a pivot
+$q_m=Rn=R(se+wu)$ set $p_i=q_{m+i}/R$, $k=7-m$, $j=11-m$.
+Use any nonnegative $\lambda_i,\mu_i$. An upper bound on every
+$V\cdot p_i$ for $k\le i\le j$ is the supremum in the free vectors
+$p_1,\ldots,p_j$ of
+\[
+ V\cdot p_j+\sum_{i=1}^j\lambda_i
+ (p_i\cdot p_{i-1}-\|p_i\|^2)
+ +\sum_{i=k+1}^j\mu_i e\cdot(p_i-p_k).
+\]
+Repeat $p_i$ to the end of the path to see this, and use
+$F_k(\|V\|,n\cdot V)$ before $k$. Eliminate the variables backwards
+by completing squares. At a scalar pivot $d>0$ add $\|v\|^2/(2d)$
+for a linear coefficient $v$. At the last elimination the pivot and
+coefficient have the form $2(\lambda_1-\kappa)$ and
+$\lambda_1 n+A e+B V$. Besides positive pivots, for $V=-xe-\rho u$
+with $\rho>0$ one may set $\lambda_1=\kappa$ and multiply all
+$\lambda$ and $\mu$ by
+\[
+ \tau=B\rho/(\kappa w),\qquad
+ \sigma=(B/A)(x-\rho s/w),
+\]
+respectively. Require $\kappa,B>0$, $A\ne0$, $\sigma\ge0$ throughout.
+All previous pivots scale by $\tau$, leaving elimination ratios
+unchanged. Thus the last pivot and coefficient vanish identically.
+The earlier square terms sum to $p w+q s+r/w$ with $r\ge0$.
+In the third-pivot test $-.8\le s\le .65$, so flooring each
+coefficient and adding nine units to $p$ is safe since
+$w+|s|+1/w\le4<9w$.
+
+Two refinements to the positive cost here use $X_2=e\cdot q_2>.01$.
+For $V=i e+j'u$ in the first quadrant use
+$w(u\cdot q_2)\ge R-sX_2$ on the third chart. The minimum over
+the endpoint reciprocals of $w$ of the affine lower bounds is
+concave in $X_2$, hence its chord gives a lower bound. The identity
+$\|q_1-2q_2-e/2\|^2\le 1/4+2X_2$ follows by the first two
+comparisons and allows a tangent to the square root. Alternatively,
+with $X\ge X_2$, $p=\|q_2\|^2$, $D=2p-X>0$,
+$0\le K\le V\cdot q_2$ and $E\ge\|V\|$, the unit ball of
+$2q_1-e$ gives
+\[
+ 2V\cdot q_1-i\ \ge\ DK/p-\sqrt{(1-D^2/p)(E^2-K^2/p)}.
+\]
+If $E(2p+X)\ge K\sqrt{1+8X}$ the right side is nondecreasing
+in $p$. Indeed it equals the supremum of $\lambda D-Z$ with
+$\lambda\ge0$, $Z^2=E^2-2\lambda K+\lambda^2p$. At an interior
+optimum $\lambda p=K+DZ$, and $2\lambda-\lambda^2/(2Z)\ge0$
+reduces to the stated condition by squaring. Use continuity at
+the limiting endpoints and $p\ge K^2/E^2$.
+
+For 122 choose $q_1/R$ on 10642, $q_2/R$ on 11766.
+Respectively $3RG_6(-R)\ge1$ gives $R>.478$ and the two-step
+test gives $a=e\cdot q_2>.55$. The earlier rectangles can be
+taken as $[1,1.27]\times[0,1.85]$ and
+$[.79,1.27]\times[0,1.52]$. Indeed
+$e\cdot q_2/R^2\ge\max(.55/R^2,2-1/R)>.79$ by splitting at
+$.83$, and the transverse part of $e/R$ is at most $1/(2a)$.
+All axial maxima are bounded by $3G_6(-1)=81/64$.
+Relative to the new unit axis $n$ there are just two second
+poles $r_i(c_i n+s_i u_i)$ with remaining heights at most three,
+$s_i=\sqrt{1-c_i^2}$. Order the arms by $M_i=r_i G_4(-c_i)$
+so $M_1\ge M_2$, $M_1\ge1/3$. If $c_2\le b$ use
+$r_2\le\min((1+b)/2,M_1/G_4(-b))$. Put $F=-u_1\cdot u_2$.
+For $F\ge .25$ and $r_2 s_2\ge .4$ take $w$ along $u_1-u_2$
+and $h$ along $u_1+u_2$, completing orthogonally if necessary.
+Use a common shear along $h$ and $L=x$ in both half-planes.
+On the complementary twelve regions take $w=u_1$, $L=12x+ty$,
+$t=2$ or $3$. This ordering avoids requiring that arm one
+attain the actual minimum.
+
+\subsection{An extra leaf and a shared terminal projection}\label{mar:extra}
+
+For an attachment to an interior vertex one must retain the
+\emph{order} on the principal path. Use running maxima of distances
+from the pivot direction, clipping at the terminal angle. The
+successive increments are bounded by the corresponding turns.
+Up to any target angle the clipped product still bounds every
+projection. Indeed a pole that has passed the target is bounded
+by the traversed product, and an earlier pole must pay at least
+the cosine loss for the missing distance. The same reasoning up
+to the attachment gives a common prefactor. Beyond that record
+angle the extra child pays at least a two-gap loss, with upper
+factor $D(u)=\cos^2(u/2)$ at distance $u$. Replace the next two
+gaps of the principal path by one gap of size $b$, using
+$D(\min(u,b))$ for their product. Write $b=\rho_0\le\cdots\le
+\rho_r=T$ for the remaining breakpoints. Then the upper factor
+for this path is
+\[
+ M_b(u)=D(\min(u,b))\prod_{i=1}^r
+ \cos_+\big(\min(u,\rho_i)-\min(u,\rho_{i-1})\big).
+\]
+
+\begin{lemma}\label{mar:double}
+Let $T\le\pi$ and let a bounded weight $w$ be positive on a
+final interval, zero earlier, bounded away from zero near $T$,
+with $w(v)\ge w(u)/2$ for $v\ge u$. Then
+\[
+ \inf\int_0^T w\max(M_b,D)^{-4}
+     =\inf\int_0^T w M_b^{-4},
+\]
+with the same number of breakpoints and optimization over $b$
+and the internal $\rho_i$ on both sides.
+\end{lemma}
+\begin{proof}
+Assume $T>0$, $r>0$. A finite minimum on the left exists by
+compactness and lower semicontinuity. For $T=\pi$ take $b$ just
+below $\pi$ for a finite competitor. At any finite optimum with
+$T=\pi$, $M_b(T)>0$ by Lipschitz continuity and divergence of
+the reciprocal fourth power at a common zero.
+There is positive weight with $M_b>D$, since choosing $b$
+inside the positive interval gives strict improvement over $D$
+immediately after $b$. Thus $b<T$. If $b=0$, moving $b$ and
+coincident initial points a little to the right improves the
+product on that active set by shortening the first positive gap.
+A repeated ordinary breakpoint could likewise be moved to split
+the first positive gap after $b$, before part of the active set.
+Hence all gaps are positive.
+
+If $M_b<D$ somewhere, take the first contact after $b$, at
+$\alpha+t$ in a gap starting at $\alpha$, using the preceding
+gap for a contact at its right endpoint. Then $0<t<\pi/2$,
+$\alpha+t<\pi$ and $D(\alpha)\cos t\le D(\alpha+t)$, so
+$\tan(t/2)\ge\sin\alpha$. For $\alpha\ge\pi/2$ this implies
+$t\ge\pi-\alpha$, impossible. Thus $\alpha<\pi/2$ and
+$\tan t\ge 2\tan\alpha/\cos\alpha$.
+Let $\delta$ be the preceding gap or $b/2$ when $\alpha=b$.
+Varying $\alpha$ gives $\tan\delta$ equal to the mean of
+$\tan(\min(u,\alpha_{\rm next})-\alpha)$ on the active part
+after $\alpha$ with density $w M_b^{-4}$. This part has positive
+mass by the final-interval condition and the first contact choice.
+Contacts after $b$ are isolated on each gap. The maximum stays
+locally bounded away from zero and breakpoint terms cancel by
+continuity, justifying differentiation.
+
+Up to contact the density in $z=\tan(u-\alpha)$ is proportional to
+$w(\alpha+\arctan z)(1+z^2)$. On $[0,Z]$ such a density with
+positive mass has mean at least $.4 Z$. Indeed to the right of
+$.4Z$ it is at least half the essential supremum to the left,
+and $.6^2/2>.4^2$. All later active mass has tangent at least
+$\tan t$. Consequently $\tan\delta\ge .4\tan t\ge .8\tan\alpha$.
+This excludes $\delta=\alpha/2$. The same argument on the preceding
+ordinary gap, active up to $\alpha$ wherever the weight is positive,
+gives $\tan\delta'\ge .4\tan\delta$ for the gap before that,
+using half of $b$ if required. Hence $\delta'\ge .4\delta$
+and $\alpha\ge1.4\delta$. Convexity gives
+$\tan\delta\le\tan\alpha/1.4$, a contradiction. Therefore
+$M_b\ge D$ at the optimum.
+\end{proof}
+
+For a double gap in Lemma~\ref{mar:shot} replace $\tan v$
+by $\tan(v/2)$ and $\sec^4 v$ by $\sec^8(v/2)$ throughout.
+The logarithmic derivative is again four times the new tangent
+and its derivative is positive. Reconstruction rotates by
+$2\arctan z$ using $1-z^2,2z$. The weight condition is imposed
+by stopping the arc within $3\pi/4$ of the sine zero.
+In particular this applies to the interior attachments of 109.
+An exterior support switch must be taken \emph{before} applying
+Lemma~\ref{mar:double}, since the lemma compares integrals.
+
+\paragraph{Batches 25--29.}
+In 123 the paths have lengths seven and four, with one extra leaf
+at the root, first long pole, or first or second short pole.
+Use the $.07$ tilt of 114 on the third short parent. With
+$E=\sqrt{1+.07^2}$ the long pivots $m=2,3,4$ satisfy
+$R E G_{8-m}((-s+.07\sqrt{1-s^2})/E)\ge 1/3$.
+The successive cosine intervals are $[-.34,.75]$,
+$[-.50,.75]$, $[-.50,.975]$. For first short projection $(p,-B)$
+one has $B^2\le p(1-p)$. With $L=Xx+ty$, $X,t>0$, the bound on
+$96 I_+$ in the fourth quadrant from $x\le1$ decreases from
+$8X^3/t$ by at least
+\[
+ J=\frac{8(XB-t(1-p))_+^4}{t(XB+tp)B^3}\quad(B>0).
+\]
+Integrate the removed triangle cut off by $px-By\le1$.
+Set $J=0$ for $B\le0$. The difficult part uses $(X,t)=(24,5)$
+at the first two pivots, $s\ge0$, with $B\ge .42p$ or
+$0\le B\le .42p$ and $R\ge .58$. Use a single band $j\le J\le K$
+through the entire section. At $V_i=(-x_i,y_i)$, $y_i\le0$,
+bound the first three and all four short positions by
+\[
+ H_d(i)=\sup_{p,B} F_d(\sqrt p\,\|V_i\|,-x_i p-y_i B),
+ \qquad d=3,4,
+\]
+using the disk, $B\ge0$, $J\le K$ and any applicable upper
+slope restriction. Indeed the first norm is at most $\sqrt p$.
+The largest feasible $B$ is a concave function of $p$, since
+$XB-t(1-p)\le(Kt/8)^{1/4}(XB+tp)^{1/4}B^{3/4}$
+defines a convex set. Concavity permits secant extrapolation on
+each side of a cell or maximization of supporting tangents.
+
+For the last pole $(-a,-b)$ use $[-1,0]$ and bands of width
+$.0035$ through $.35$ for $a$. From any $y_j<0$ use
+$b\le(H_4(j)-x_j a)/(-y_j)$ in every $x_i a-y_i b$.
+Maximize this affine expression at the two endpoints to get
+$U_i$. Use $\min(H_4(i),\max(H_3(i),U_i))$ for the short path.
+This preserves the essential coupling. Running maxima of normalized
+exterior bounds on a square grid of radius $N$ are enlarged by
+$6N^2/(6N^2-1)$. Linear interpolation in angle then majorizes
+the support by subadditivity, since $\Delta/\sin\Delta$ is at
+most that factor when $\Delta\le1/N$. The sine-weighted chord
+of the enlarged endpoints in turn dominates the linear interpolant.
+The increasing envelope switches at most once with the decreasing
+principal product. Test every possible switching sector with
+ordinary bounds on that sector, Lemma~\ref{mar:shot} before it
+and the increasing envelope after it, only on the designated arc.
+
+In 124 use the doubled gap for interior attachments still ahead
+of the pivot. For an attachment at the second pole already passed,
+write $(A,B)$ for that pole and $(s,w)$ for the third direction.
+On $R>s\ge0$ use $wB\ge R-sA\ge0$ in the diameter ball.
+In 125 the earlier-parent cut applies to every child of the
+marked fifth pole. For 126 rescale the common first edge of
+10463, charging any protrusion of the old pole on the initial arc
+against its cut of the positive unit disk. For 127 use that support
+of poles of norm at most one is $1$-Lipschitz in angle. In particular
+a bound at any later grid ray increases by at most the angular
+distance when carried backwards. In 128 the two separate covers
+on 7507 use 32 and 61 intervals of the minimum, for a shared
+penultimate parent and a fork at position four respectively.
+
+\subsection{Simultaneous arms and finite terminal sets}\label{mar:arms}
+
+We describe the additional estimates in batches 30--36 in geometric
+order. The single-path entries use a different method given below.
+We write $p_j$ on a long path of length six and $v_j$ on a
+short path of length five. For the sixth-depth minimum the
+height-six iteration gives $H>.34$. Let $b_L,b_S$ denote the
+transverse norms of $p_2,v_2$ and $F$ the negative scalar product
+of their unit transverse directions. For any second pivot $rd$
+write $d=ce+su$, $s=\sqrt{1-c^2}$. Thus
+\[
+ b=rs\le (1+c)\sqrt{1-c^2}/2\le 3\sqrt3/8<.66 .
+\]
+Extra poles of depth at most two or single additional children
+of $p_2,\ldots,p_5,v_2,\ldots,v_4$ are allowed in the first test.
+
+\paragraph{Two pivots.}
+The conclusion of the first test is
+\begin{equation}\label{mar:bands}
+ b_L>.53,\qquad b_S>.53,\qquad F>.311.
+\end{equation}
+With $b_L\ge.35$ take the two second poles as pivots with orders
+$5,4$ and $r G_5(-c)\ge .34$ on the long side. The 123 regions
+in \texttt{mid-78} have length ranges in thousandths
+\[
+\begin{array}{ccc}
+ [350,450]\times[530,660]&[450,530]\times[530,660]&[350,530]\times[0,530]\\
+ {}[530,660]\times[0,430]&[530,660]\times[430,530]&[530,660]^2.
+\end{array}
+\]
+The last uses $-1\le F\le .311$, all others the full range.
+For $b_L\le .35$ take $p_3,v_2$ with orders $4,4$ on
+27 regions divided at $b_S=.53$, using the entire range of
+the \emph{new} angle. Now $r G_4(-c)\ge .34$, and for any
+$\mu\ge0$ the third-pivot radius obeys
+\[
+ r\le p_2\cdot d\le F_3(\sqrt{c^2+(s-\mu)_+^2},c)+.35\mu .
+\]
+This removes up to $\mu$ from the transverse coefficient.
+For a child of $p_2$ left outside the third subtree use the
+diameter ball, with $\|p_2\|\le\min((1+a)/2,.35/\sqrt{1-a^2})$
+at second cosine $a$, omitting an infinite cap.
+
+In either test set $\cos\gamma=F$ in the current coordinates.
+Use directions $\cos\alpha\,w+\sin\alpha\,h$ and
+$-\cos(\gamma-\alpha)w+\sin(\gamma-\alpha)h$, with
+$\alpha=\gamma/2$ or rational $\tan(\alpha/2)$.
+Use $x(e+\tau h)+yw$ and $L=x+(t/48)y$. On each local side
+the square grid of radius 48 proceeds from $(48,0)$ through
+$(48,48)$ and $(-t,48)$ to $(-48,48)$ and $(-48,z)$.
+Reflect $w,t,z$ together on the other side. Thus the two
+nonpositive arcs meet at exactly one ray. On each side keep
+the current radius and cosine throughout the grid, bounding the
+other arm separately on each ray. Apply \eqref{mar:sector} and
+the common-pole rule on the two signs. The summed lower bound
+for $I_--8I_+$ is strictly positive on these regions.
+
+\paragraph{Integrating the loss from each arm.}
+In the closed region corresponding to \eqref{mar:bands},
+$.06\le c\le .85$ and $0<2r-c\le1$.
+Take $u_i=\pm kw+vh$, $k^2=(1+F)/2$, $v^2=(1-F)/2$,
+$k,v\ge0$. Use the same section, and $L=x+\kappa y$ with
+$\kappa=0$ unless a tilt is specified. In the coordinates of
+either arm $w$ points towards it and $\kappa$ takes the local sign.
+Set $a=\sqrt{1+\tau^2}$, $b_*=\sqrt{1+a^2\kappa^2}$,
+$\lambda=\arctan(a\kappa)$. For $0\le\theta\le\pi$ put
+\[
+ V=-\frac{e+\tau h}{a}\sin(\theta+\lambda)+w\cos(\theta+\lambda).
+\]
+Then $L(V)=-(b_*/a)\sin\theta$, so
+\[
+ \frac{12I_-}{b_*^2}=a^{-3}\int_0^\pi h_Q(V)^{-4}\,dW,\qquad
+ W(t)=3(t-\sin t\cos t)/2 .
+\]
+Reflection takes $\theta$ to $\pi-\theta$. Fix one common
+$C>0$. If $H_0,H_1,H_2$ bound the nonnegative contributions
+of the background and the two subtrees, respectively, then
+\begin{equation}\label{mar:debit}
+ h_Q(V)^{-4}\ge C^{-4}-\sum_{i=0}^2 L_C(H_i),\qquad
+ L_C(u)=(C^{-4}-u^{-4})_+,\quad L_C(0)=0 .
+\end{equation}
+The actual loss is bounded by the maximum of the three losses.
+Give each arm half the constant, its \emph{entire} subtree loss,
+the background loss on its own half of the arc, and the cost
+$96 I_+/b_*^2$ on its own positive side. A root and its children
+use $H_0=(1-\sin(\theta+\lambda)/a)/2$. The signed targets
+on the two arms may be opposite. Both must be beaten strictly.
+
+Write $A=c+\tau vs$, $B=ks$,
+$X=(A/a+a\kappa B)/b_*$, $Y=(B-\kappa A)/b_*$, so
+$d\cdot V=-X\sin\theta+Y\cos\theta$. Positive lower bounds
+on $X,Y$ are used. For $T$ with $\cot T=-7/25$ and
+$0\le z=\tan\delta<25/7$, the condition
+$25X+7Y\ge(25z+7)/\sqrt{1+z^2}$ proves
+$\angle(d,V(T))\ge T+\delta$, hence
+$\angle(d,V(\theta))\ge\theta+\delta$ through $T$ by the
+triangle inequality. Alternatively use $T=\pi/2$ and
+$\sin\delta\le X$. For $j$ subsequent poles, take the sorted
+product of Section~\ref{mar:euler} at distance $\theta+\delta$.
+The resulting bound $rM$ exceeds $C$ on at most one prefix.
+If it ends in $[q,Q']$ the half constant minus the loss up to
+$T$, before multiplication by $a^{-3}$, is at least
+\begin{align*}
+ &\frac{W(\pi/2)-W(q)}{C^4}
+ +\frac{1}{r^4}\inf\int_0^q M(\theta+\delta)^{-4}\,dW\\
+ &\hspace{9mm}+(W(Q')-W(q))
+  \min\{0,(rG_{j+1}(\cos(q+\delta)))^{-4}-C^{-4}\}.
+\end{align*}
+Take all switching cells including empty and full prefixes.
+For the last term round the weight increment \emph{up}.
+After multiplication by $r^4$ this is a minimum of affine
+functions of $(r/C)^4$. Sorting by slope and discarding lines
+with intersections in reversed order evaluates the lower envelope.
+The integral uses Lemma~\ref{mar:shot} with start $-\delta$.
+On the zero-weight part it is convex in $\delta$ because the
+derivative is $4B_n\mu_n$ and both factors are nondecreasing
+in that displacement. Thus even a backward displacement can
+use a tangent, with an upper bound on the derivative.
+Past $T$ the ordinary angular bound applies, using endpoints
+for the maximum of the nonpositive convex projected cosine.
+
+On the positive side take $u=y/L\ge0$. At $L=1$ set
+$x=1-\kappa u$, $Z=x(e+\tau h)+uw$, $z=d\cdot Z$.
+The required upper cost is $24b_*^{-2}\int_0^\infty
+h_Q(Z)^{-4}\,du$. Use the root, the first pole by
+\eqref{mar:pred}, and the pivot in that order. With two
+positive bounds $l,h'$ from the same pole on an interval of
+length $D$, use $8D(l^2+lh'+h'^2)/(lh')^3$ before division
+by $b_*^2$. On the last interval with initial bound $l$ and
+positive lower slope $s_0$ use $8/(s_0 l^3)$.
+
+The 37 bands of this calculation cover 132 on 2923, 7498,
+7504 and 7704. Their extra leaf is attached respectively to
+$e,p_2,p_3,v_2$. After a pivot, use Lemma~\ref{mar:double}
+at the attachment and the corresponding number of gaps of
+the main path. In particular $j$ in the switching cell can
+then count the remaining length on that path, since a direct
+extra child is no deeper. Lemma~\ref{mar:double} applies to
+the untruncated integral up to $q$ after fixing all preceding
+angles. The cutoff $T<3\pi/4$ gives the required weight ratio.
+For 134 the attachments on 7481, 7653 and 7716 are $p_1,v_1,v_3$.
+Use the doubled interval on the last. For the first two the
+background may cost $B_0=G_3(-\sin\theta/a)$ when $\kappa=0$.
+Enlarge the arm factor to include all hypothetical children
+of its second pole. Its upper profile now includes
+$rD(\theta+\delta)$ with $D(t)=\cos^2(t/2)$.
+Only $[L_C(B_0)-L_C(rD(\theta+\delta))]_+$ need be added on
+the assigned half, since the loss is a maximum. This comparison
+precedes the application of Lemma~\ref{mar:double} at index zero.
+
+For sharper background bounds let $y=2p_1-e$, so $\|y\|\le1$
+and $y\cdot d\ge p=2r-c$. Each child $b$ of this first parent
+satisfies
+\[
+ 4b\cdot V\le e\cdot V+\tfrac32+y\cdot(V+e/2).
+\]
+Use $\|e+y\|\le1+\|e+y\|^2/4$ in the diameter ball.
+For $Z=V+e/2$ one has $y\cdot Z\le\|Z+j'd\|-j'p$ for
+$j'\ge0$. Equivalently, with $d\cdot Z\le A'$ and $\|Z\|^2\le L'$,
+use $pA'+\sqrt{(1-p^2)(L'-A'^2)}$ for $A'<p\sqrt{L'}$,
+and $\sqrt{L'}$ otherwise. For the opposite first parent use
+$y\cdot w\le .08$. Indeed the contrary would require
+\[
+ 1.06/s-c\le -.08ks+\sqrt{1-k^2s^2}\sqrt{1-.08^2}
+\]
+for its pivot. This fails on $[.06,.85]$ by intervals of width
+$.001$ with $k\ge .809$. Thus on this half,
+$y\cdot Z\le .08+\sqrt{\sin^2\theta+e\cdot V+1/4}$.
+The three sets of sibling bounds are kept separate. In particular
+the last nine long-side bands using a common parent require
+replacement when the background is changed below.
+
+\paragraph{A terminal parent with two children.}
+The following terminal form is used with ordinary preceding gaps.
+At the last parent take the two nonnegative angular excesses over
+its running record, sorted as $0\le\beta_1\le\beta_2\le\pi/2$.
+At distance $u$ after this record the factor for the three
+poles is at most
+\[
+ M(u)=\max_{i=0,1,2}(\cos\beta_i\cos(u-\beta_i))_+,
+ \qquad\beta_0=0 .
+\]
+A child below the record uses the parent factor. The others pay
+their excess in the edge and the absolute angular difference in
+the last projection. Subtracting the uncut product from
+$\cos^2(u/2)$ gives $\sin^2(u/2-\beta_i)$. Thus the switches
+occur at $\beta_1$ and $\beta_1+\beta_2$, and $M$ is nonincreasing.
+
+\begin{lemma}\label{mar:twoend}
+Let $0<T-a<\pi$ and use the squared sine weight of
+Lemma~\ref{mar:shot}, including a possible hard cutoff $c<T$.
+The minimum $B(a)$ of $\int_a^T w(\theta)M(\theta-a)^{-4}\,d\theta$
+has a unique minimizing pair. Write $\tau$ for the mean, with
+this optimal density, of $\tan u$ on the first interval and
+$z_1=\tan\beta_1,z_2=\tan\beta_2$ on the next two, respectively.
+Then $\tau$ is nonincreasing in $a$ and
+$B'(a)=-w(a)-4B(a)\tau$, with one-sided derivatives at $c$.
+\end{lemma}
+\begin{proof}
+Compactness gives a finite optimum with positive final support.
+A redundant child could be placed at half an interior
+positive-weight angle for strict improvement. Hence
+$0<\beta_1<\beta_2<\pi/2$ and $c<a+\beta_1+\beta_2<T$.
+Let $U(s,l,r)$ be the mean of $z$ on $[l,r]$ with density
+$w(s+\arctan z)(1+z^2)$. Varying each child, the switch
+terms cancel and the two equations are
+\[
+ z_1=U(a+\beta_1,0,z_2),\qquad
+ z_2=U(a+\beta_2,z_1,\tan(T-a-\beta_2)).
+\]
+Indeed the two first variations average
+$4(z_i-\tan(u-\beta_i))$ on the respective intervals.
+The density in $z$ is a squared affine function after clipping.
+Both endpoint derivatives of its mean lie in $[0,3/4]$.
+For example if the nonnegative affine values at the two active
+endpoints are $A,D$, the right derivative is
+$3D^2(3A^2+2AD+D^2)/(4(A^2+AD+D^2)^2)$.
+The origin derivative is nonpositive by the weight ratio argument,
+also when the final angle is kept fixed.
+
+If $z_1$ increases between two solutions then $z_2$ must increase.
+Compare at the later first origin, increasing its right endpoint
+from the old $z_2$ to the new. The old endpoint there is still
+after the cutoff. Thus $\Delta z_1\le(3/4)\Delta z_2$.
+The same comparison at the later second origin gives
+$\Delta z_2\le(3/4)\Delta z_1$, a contradiction.
+The solution is continuous by compactness. The implicit Jacobian
+has diagonal entries at least one and off-diagonal entries in
+$[-3/4,0]$. Consequently for $d=-a$ and primes denoting
+$d$ derivatives, $z_i'\ge0$. At a cutoff these computations
+hold piecewise. Indeed locally parameterizing by
+$\tan((a-a_0)/2)$ makes the equations and cutoff conditions
+semialgebraic, by polynomial integration of the affine squares.
+There are finitely many smooth pieces on compact subintervals,
+including any piece with the first switch equal to the cutoff.
+The same one-sided formulas apply along such a piece.
+
+Differentiating the cost at fixed absolute angle and using
+the two means gives $dB/dd=w(a)+4B\tau$. For monotonicity of
+$\tau$ first hold the two relative positions fixed. Increasing
+$d$ extends the interval on the right and the weight ratio is
+nondecreasing in $u$, so the mean cannot decrease. Now vary
+the positions. Density derivatives integrate to zero on the
+child intervals by stationarity, and the mean integrand is
+constant there. The first switch has no jump. If the second
+switch density is $\sigma$, $\Delta=z_2-z_1$ and the child
+masses are $Z_i$, then
+\[
+ B\tau'\ge Z_1z_1'+Z_2z_2'-\sigma\Delta(\beta_1'+\beta_2').
+\]
+Write $k_1,k_2$ for the relative right and left endpoint
+derivatives at this switch, $R=(1+z_2^2)/(1+z_1^2)$.
+The endpoint derivative formula gives
+\[
+ Z_1z_1'+Z_2z_2'=\sigma\Delta
+   \left(\frac{\beta_1'}{k_1R}+\frac{R\beta_2'}{k_2}\right).
+\]
+If $\beta_1'>1$ the first origin moves right so
+$z_1'\le k_1 z_2'$. Thus $\beta_1'\le k_1 R\beta_2'$,
+which gives the claim whether $k_1R$ is above or below one.
+Otherwise differentiate the second mean as its origin moves
+left at unit speed with lower tangent and $T$ fixed.
+The derivative is
+$1+z_2^2+5\operatorname{Var}(z)-k_2(1+z_1^2)$
+by differentiating $\tan(\theta-s)$, the density and the lower
+endpoint. With $v=k_2/R$, $w_*=5\operatorname{Var}(z)/(1+z_2^2)$
+this gives
+$\beta_2'=(1-v+w_*+v\beta_1')/(2-v+w_*)\ge\beta_1'/2$.
+Now $1/(k_1 R)+R/(2k_2)\ge4/(3R)+2R/3>3/2$.
+Continuity completes the proof across all joins.
+\end{proof}
+
+One may therefore prepend ordinary gaps by Lemma~\ref{mar:shot}.
+For its tail-mass argument just retain the old terminal positions
+on the translated shorter interval. For exact evaluation bracket
+the two mean equations on a rational rectangle. Opposite signs
+at the lower and upper corners give the respective signs on
+opposite faces by monotonicity in the other variable. Clipping
+the continuous map of means to the rectangle gives a fixed
+point there, which by those signs solves the equations.
+Check the order of the two angles, positive masses and final
+support, and the quadrant of $T-a-\beta_2$ before using its
+tangent. Uniqueness then identifies the enclosed minimum.
+
+For $(7718,12,186)$ in 135 the short arm has two terminal children,
+with 39 closed angle bands. For $(7508,11,86)$ in 136 the
+long arm uses this rule after three ordinary steps from its
+second pole, with 49 bands. For $(7507,12,86)$ the extra child
+is attached to the fourth long position. Use $L=x-.04y$
+towards the short side, with 25 bands and the third and fourth
+of five long-side gaps doubled into one. In each of these cases
+use the preliminary regions of \eqref{mar:bands} first.
+
+\paragraph{The marked fifth position.}
+For 129 the shared fourth parent $p$ of norm $R$ is two
+steps past the marked branch's second pole $rd$. The diameter
+ball contains the true mark below $p$. Thus
+$d\cdot p\ge2R^2/r-R$, $e\cdot p\le R-2H$.
+For any child $b$ of $p$, any $\lambda>0,\mu\ge0$,
+\[
+ b\cdot V\le\frac{r}{16\lambda}
+  (\|V+\lambda d-\mu e\|+\|V\|+\lambda+\mu)^2-\mu H .
+\]
+Indeed bound $2b\cdot V$ by $p\cdot V+R\|V\|$,
+apply both inequalities and maximize the quadratic in $R$.
+Keep one axial interval for the opposite final pole throughout.
+The three covers have 450, 128 and 161 boxes.
+
+For $(7719,5,0)$ in 136 there is one marked fifth position
+on one branch, its children and one sixth position on the
+other. Use $H_-\le H\le H_+$ in $(.34,27/64]$. On the marked
+side $rd$ is again the second pole. A bound on the transverse
+norm of the mark is
+\[
+ D=\min_{t}\bigl\{1,\ r F_4(\sqrt{1+t^2},s-tc)-tH_-\bigr\},
+\]
+over any finite set of $t\ge0$, by testing a unit vector in
+that transverse direction minus $te$. For $V=-e+W$ with
+$W\perp e$, $h=\|W\|$, let $g$ bound $f\cdot V$ by
+\eqref{mar:shift}. Then for the mark or any child $b$ of it
+\[
+ 2b\cdot V\le g+
+ \begin{cases}
+ H_++Dh &D\ge H_+h,\\
+ \sqrt{H_+^2+D^2}\sqrt{1+h^2}&\text{otherwise}.
+ \end{cases}
+\]
+Indeed $2b-f$ lies in the radius $\|f\|$ ball and has reverse
+axial coordinate at most $H_+$. The two expressions result
+from maximizing a linear form on this truncated ball.
+
+If $A_i(\xi), B_i(\zeta)$ are lower bounds for the two assigned
+half contributions to $I_--8I_+$ on section $i$, then
+\[
+ \inf_\xi\sum_i\gamma_i A_i(\xi)
+ +\inf_\zeta\sum_i\gamma_i B_i(\zeta)\le0
+ \qquad(\gamma_i\ge0)
+\]
+by applying the inequality to the actual fixed parameters.
+The two infima are taken \emph{after} summing over sections.
+Rows of jobs \texttt{35-02} through \texttt{35-06} contradict
+this on 756 rows for $F\ge0,b_{\rm other}\ge.38$ and 424
+on the complementary region. The tests bound the opposite arm
+in each half by all its feasible boxes. They allow an arbitrary
+completion of a zero transverse direction.
+
+\paragraph{A two-child disk on the short arm.}
+For 133, tree 7461, use the seven-step and four-step test
+of 123 with two children of the third short parent $p$ of
+norm $\rho$. On the remaining charts $m=2,3$ use
+$L=48x+ty$, $B\ge0$, with $B/p_0$ for first short projection
+$(p_0,-B)$ split at $.28,.43,.55$, taking $t=12,10,9,8$
+respectively. Here $p_0>0$. Use the same $J$ bands and $H_3,H_4$
+as before. Put
+\[
+ U=\rho+(-3,-4)\cdot p/5,\quad b=(4,-3)\cdot p/5,\quad
+ u=3x-4y,\quad v=-4x-3y
+\]
+in the projected plane. On ray $V=(-x,y)$ of norm $E$ the
+diameter ball has support
+$10 h=(5E-u)\rho+uU+vb$. The \emph{whole} ball satisfies
+$h\le H_4$, and $(U-\rho)^2+b^2\le\rho^2$. Multiply by
+$2U\ge0$, use $u^2+v^2=25E^2$ and solve the quadratic to get
+\[
+ U\le\frac{D-vb+\sqrt{D(D-2vb)}}{5E+u},\qquad D=10H_4.
+\]
+This includes $U=0$. Take one auxiliary ray to obtain an affine
+majorant in $b$ by a tangent to the radical. Write $r=13/15$,
+$\lambda=8r^3-4r$, $\mu=4r^6-r^4$. The inequality
+$e\cdot p\ge\lambda\rho-\mu$ is the tangent to
+$4\rho^2-3\rho^{4/3}$ at $r^3$ for $\rho\ge1/8$, using
+the inverse three-step bound. Below $1/8$ use $-\rho$.
+Thus $\rho\le(5\mu-3U+4b)/(5\lambda-3)$. Substitution leaves
+the coefficient of $U$ positive since $\lambda u>3E$ on the
+tested rays. This justifies the common affine line throughout
+the suffix. Take endpoint maxima with the earlier poles and
+interpolate upwards. The triangle cost \eqref{mar:sector} is
+convex decreasing in its two positive support arguments, as
+one sees by integrating the inverse fourth power of the
+interpolated support on the ray segment. Its tangent at the
+midpoint is a lower bound. Sum the tangents before minimizing
+at the two endpoints of the $b$ band.
+
+The disk alone may overestimate the pair. Write the children
+as $(p+\rho w_j)/2$, $\|w_j\|\le1$. At grid indices 22 through
+78 relative to $\pi/2$, raise the bound $M_i$ for a unit ray
+$Z_i$ to at least the bound for every other pole divided by
+$1-D_0$, $D_0=.022$. The true support is at most
+\[
+ M_i(1-d_i),\qquad
+ d_i=\min\{D_0,(1-Z_i\cdot w_1)/2,(1-Z_i\cdot w_2)/2\}.
+\]
+Indeed ball support is at most $\rho$ and the deficit of a
+child from that support is exactly $\rho(1-Z_i\cdot w_j)/2$.
+For each interior index sum the weights $-M_i\partial_i C$
+of the two incident triangle costs $C$. They are positive and
+decrease with the support bounds, directly from the monomials in
+\eqref{mar:sector}. Thus upper caps yield lower weights $\omega_i$
+and the net gain is at least $\sum\omega_i d_i$. For this
+correction one can also cap by the four-step root bound divided
+by $1-D_0$, checking the adjacent rays 21 and 79 as well,
+since the principal estimate is below that root bound there
+and throughout. The correction uses the capped bounds only
+to minorize gains relative to the uncorrected triangle costs.
+
+Project the $w_j$ into the plane and normalize, which can only
+reduce the costs since a nonpositive dot product already costs
+$D_0$. A direction contributing anywhere may be clipped to the
+arc, of length less than $\pi/2$, after unwrapping within
+$2\arcsin\sqrt{D_0}$ of a contributing point. Take every split
+into two consecutive nearest-direction groups. In either group
+the indices costing below $D_0$ form one interval $I$. Their
+cost is at least
+$(\sum_{i\in I}\omega_i-\|\sum_{i\in I}\omega_i Z_i\|)/2$
+by the unit norm bound. Try all such intervals including the
+empty one and charge the rest $D_0\omega_i$.
+For each band one can retain the better of this lower bound
+with the raised floor and the uncorrected result without it.
+
+For 137, tree 7076, the pair is on the seven-step arm.
+The preliminary estimates are valid on either placement since
+they use the full height and diameter ball. Use the same slopes
+and tilts, now with a single common affine terminal bound on the
+short arm, and the two-child terminal rule of Lemma~\ref{mar:twoend}
+at position six of the long arm. This covers the four slope
+bands by $25+66+83+109=283$ intervals of $J$. On sectors not
+requiring the pair refinement the factor $\cos^2(u/2)$ suffices.
+
+\subsection{Long paths and changed axes}\label{mar:path}
+
+For clarity here are the principal transitions for 130, 131,
+135, 138 and 139. In the meridian of $q_m=Rn$ write
+$n=se+wu$, $\nu=-we+su$, $w=\sqrt{1-s^2}>0$.
+Each interval starts with the previous cosine above the preceding
+upper threshold, or the listed prior $\beta$. At a negative
+left endpoint $-h$ the test
+$\sqrt{1-\beta^2}\sqrt{1-h^2}-\beta h<1/3$ suffices to
+exclude the region farther left when $\beta>0$. Use
+$1/3\le R G_{k+1-m}(-s)$ for an upper index $k$ on the
+minimum, and the full height for unconstrained support.
+\begin{center}\small
+\begin{tabular}{@{}rcccp{76mm}@{}}
+\toprule
+Tree&Minimum&First $m$&$\beta$&Successive intervals\\\midrule
+4765&8&4&$.155$&
+$[-.90,.50],[-.805,.65],[-.60,.78]$\\
+4765&9,10&4&$.155$&
+$[-.90,.50],[-.805,.65],[-.60,.78],[-.40,.99]$\\
+12485&7&4&$.06$&
+$[-.93,.45],[-.85,.65],[-.60,.78]$\\
+12485&8&4&$.06$&
+$[-.93,.50],[-.805,.65],[-.60,.78],[-.40,.90]$\\
+12485&9,10&4&$.06$&
+$[-.93,.32],[-.85,.65],[-.60,.78],[-.40,.90]$\\
+3813&6--9&3&$.01$&
+$[0,.55],[-.70,.76],[-.42,.85],[-.25,.99]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row uses the separate prior $e\cdot q_3>0$ and
+divides the first interval at $.10,.40$. Its path is
+$0,2,5,6,\ldots,12$ with an extra child of $0$ and a path
+$2,3,4$. Include this \emph{two-edge} branch in the exterior
+bound. For 4765 there is one additional root child.
+Use the maximizing first three edges for the early projection
+minorants on that path. Jobs \texttt{30-05}, \texttt{30-06}
+use the common eighth-position calculation followed by the fixed
+grid replacement for 9 and 10. The subtraction and replacement
+of any sector sums use exactly the same grid.
+
+For instance, with pivot normalized to $n$, denote the
+penultimate pole after $d$ edges by $p$. On rays
+$V=Cn+B\nu$ with $B(\nu\cdot p)\le0$, $E=\|V\|$, the entire
+path through its last child is bounded by
+\[
+ \max\left\{F_d(E,C),\
+     \tfrac12\max_{-1\le z\le1}G_d(z)(E+Cz)\right\}.
+\]
+The last two poles lie in the diameter ball of $p$,
+$z=n\cdot p/\|p\|$, and $E+Cz\ge0$. Test both signs of the
+\emph{same} $\nu\cdot p$ over the arc, reverting to the ordinary
+bound where the sign test cannot be certified.
+
+The job \texttt{20-00} gives $e\cdot q_2>1/8$, $s_3>.06$
+on 12485. Job \texttt{82-00} uses the preceding eleven-step
+work to bound $\|q_1\|<431/500$ for 131. The stronger radius
+$D=.8$ is used for 135 and 138 by the additional old-root
+calculation in \texttt{34-00} and \texttt{138A.0}. Here is the
+mechanism. If the first radius is at least $r_0$, rescale at
+$q_1$ and let $(A,B)$ be the projected old root. Then $A\ge1$,
+$A^2+B^2\le r_0^{-2}$, so for $x\le3/4$,
+$Ax\pm B\le x+h$, with $h=.59$ or $.75$, respectively,
+by maximizing on the disk. On the negative arc use baseline
+$U(x)=(x+\sqrt{1+x^2})/2$ in addition to the inner poles.
+For $L=x+\lambda y$, $0<\lambda\le3/4$, writing a ray as
+$(x,\epsilon)$, $\epsilon=\pm1$, the possible decrease
+of the lower estimate of $12I_-$ on insertion is bounded by
+\[
+ 3\sum_{\epsilon=\pm1}
+ \int_{x+\lambda\epsilon\le0}
+ (x+\lambda\epsilon)^2
+ \big(U(x)^{-4}-\max(U(x),Ax+\epsilon B)^{-4}\big)\,dx .
+\]
+This follows since the decrease is largest at the baseline.
+For $B\ge0$ only $y=1$ can lose and loss requires $B>1/2$.
+On $(1,y)$, $0\le y\le1$, the old pole then contributes
+at least $1+y/2$, the others at most $\sqrt{1+y^2}$.
+The corresponding positive saving uses the difference of the
+inverse fourth powers where positive. For $B<0$ only $y=-1$
+can lose. The positive saving from the root bound in quadrant
+IV is at least $8(\lambda^{-1}-1/(A^3(A\lambda-B)))$
+by integration. These comparisons suffice at $.59$.
+For the larger range in the second test one also checks
+$\lambda=5/12$ on the third chart by 75 bins of $-B$.
+Thereafter, if $t_0=3(A-1)/4-B\in[d,k]\subset[.59,.75]$
+and $B<0$, then $A^3(A\lambda-B)\ge\lambda+d$.
+Indeed the derivative at fixed $t_0$ divided by $A^2$
+is at least $3t_0-3/2>0$. Use that improvement on the positive
+side and $x+k(-y)_+$ on negative rays with $x\le3|y|/4$.
+The old-root test repeats the later meridians with these bounds,
+changing the projection $(A,B)$ at every pivot. At the end of either shifted calculation $s_7>.90$.
+The sum of the three largest nonnegative reverse projections
+padded with zeros must be at least one by the three-projection
+inequality. Divide the last four poles and their predecessor
+by the norm of this predecessor, calling them $a_0,\ldots,a_4$
+in path order. Every subset of at most three of the last four
+except $\{2,3,4\}$ gives at most
+$G_2(-.9)+G_4(-.9)+G_5(-.9)<1$. For the exceptional triple add
+$\sum_{i=1}^4 t_i(a_{i-1}\cdot a_i-\|a_i\|^2)$ to its reverse
+sum with $t=(1.85,3.48,3.62,2.16)$. Completing squares gives
+at most $1875726887/1919482704<1$ using $e\cdot a_0\ge.9$.
+All prior poles have positive axial coordinate. Multiplication
+by the predecessor norm, at most one, preserves the contradiction.
+
+For an upper radius $D$ on $q_1$ the following cap applies
+with $\alpha=\arccos D$, $\alpha\le\theta=\arccos s\le m\alpha$,
+\[
+ R\le D\cos^{m-1}((\theta-\alpha)/(m-1)).
+\]
+Put $\phi=\arccos\|q_1\|$. The first turn is at most $\phi$.
+When $\phi\le\theta$, the logarithmic derivative of the
+corresponding bound with $\phi$ in place of $\alpha$ is
+$-\tan\phi+\tan((\theta-\phi)/(m-1))\le0$.
+For $\phi>\theta$ use $R\le\cos\phi$. For $\theta>m\alpha$
+use $R\le D^m$. The cap applies in particular on
+$[-.54,.32]$ in 138. The fourth-chart part of 135 uses the
+ordinary $G_4$ cap. Common positive estimates there write
+$r=\|q_2\|$, $A=e\cdot q_2/r=2r-1+d$, $X=rA$, $\ell\le R$.
+For $V=i e+j u$ in the first quadrant and $0\le\eta\le1$,
+\[
+ ((1-\eta)q_2+2\eta q_3)\cdot V\ge
+ i X+j(2\ell-sX)/w-r\sqrt{(\eta i-js/w)^2+(1-\eta)^2j^2}.
+\]
+Subtract $2j q_3\cdot n/w$ and use the diameter ball
+$\|2q_3-q_2\|\le r$. Divide by $1+\eta$ for a convex
+combination fixed over each sector. On a rectangle in $r,d$
+the bilinear interpolation of $X$ exceeds $X$ by
+$2(r-r_0)(r_1-r)$, so subtract $(r_1-r_0)^2/2$ when a lower
+bound is needed. For $0\le\xi\le1/2$ the additional bound
+$\|q_1-\xi e\|^2\le(1-2\xi)D^2+\xi^2$ couples to
+$(q_1-\xi e)\cdot(q_2/r)\ge r-\xi A$. Resolve along the latter
+unit vector as in \eqref{mar:pred} or subtract a nonnegative
+multiple of it and use Cauchy's inequality on the remainder.
+
+For the high fourth-pivot cells of 135 put
+$p_i=q_{4+i}/R$. Select $j=5,6,7$, $v=p_j/\|p_j\|$, $z=n\cdot v$.
+Split $\nu\cdot v$ at $g\in(0,1)$ for the entire calculation.
+With $V/E=Cn+B\nu$ use the lower branch if $B\ge0$ and the
+upper if $B\le0$ for the improvement
+\[
+ E G_j(z)G_{9-j}(\min(1,Cz+Bg)).
+\]
+This bounds the support after the cut by the turns before and
+after $v$, applied at true arguments and then majorized by
+tangents. The preceding positions use $E G_j(C)$.
+For the upper branch also $|z|\le\sqrt{1-g^2}$. Round $C$
+according to the sign of $z$, and revert to ordinary estimates
+where the sign of $B$ is uncertain. To certify the product
+bound on any interval, subtract the product of two rational
+tangents from the trial bound, and substitute
+$z=(z_+X+z_-Y)/(X+Y)$, $X,Y\ge0$. Clear positive denominators.
+A quadratic $aX^2+bXY+cY^2$ passes if $a,c\ge0$ and either
+$b\ge0$ or $b^2\le4ac$. This checks 122350 quadratic claims
+on the 20 high bands with 17973 accepted boxes.
+
+In 138 a second type of split uses the actual $\nu\cdot p_j$
+in place of $\nu\cdot v$. With $V=Cn+B\nu$ and tangent
+$A+D'z$ to $G_{9-j}$ the bound becomes
+$(AE+D'Cz)G_j(z)+D'Bg$ since $AE+D'Cz\ge0$.
+All 19 upper bands, 14789 accepted leaves, complement the
+six direct regions. At the final cutoff $s_7>.90$ the bound
+$D G_4(-.90)<1/3$ excludes both marks. On $[-.54,.25]$ the join radius is $.50$,
+on $[.25,.32]$ it is $.55$. In any use of the tridiagonal
+bound of 121 with either possible mark, take the weaker result
+unless the actual mark has been fixed.
+
+\paragraph{The ten-step path on 5888.}
+Receipts 140, 142 and 144 use positions 6, 7 and 10,
+respectively, of the long path. Keep a direct two-edge arm
+$e,g,h$ at the root. The two-step test gives $e\cdot q_2>.12$
+and for 7 and 10 the third test gives $s_3>0$. The following
+lists begin at pivot three.
+\begin{center}\small
+\begin{tabular}{@{}rp{120mm}@{}}
+\toprule
+Mark&Intervals\\\midrule
+6&$[-.93,.55],[-.70,.80]$, with initial cuts at $0,.30$\\
+7&$[0,.55],[-.70,.76],[-.42,.80]$, with cuts at $.20,.40$\\
+10&$[0,.76],[-.40,.76],[-.42,.80],[-.35,.82],[-.30,.975]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For 7, the third-chart join radii are $.54,.60,.70$ in
+order. Above them use 18 bands with 5495 leaves. For 10 use
+20 bands with 5450 leaves above $.333333$ in chart three.
+The rest are direct tests. Use the common coordinates of
+$g$ and its diameter ball for $h$ over all rays. On the third
+chart write $p_i=q_{3+i}/R$. For mark 7 bound
+$X=-e\cdot p_4$, $Y=u\cdot p_4$ with
+$X^2+Y^2\le r^2=\|p_4\|^2$. A tangent $A+Bz$ to $G_4$ gives
+$r^2\le A r+B(-sX+wY)$. Use $r\le(v^2+r^2)/(2v)$,
+$2v>A$. This bounds $X$ by a quadratic over a common interval
+of $Y$. After the mark use the three-step square completion
+of 121 with the marked vector fixed. The resulting bound is
+affine in $r^2,X,Y$ by expanding the quadratic terms.
+The additional checks invert the three-by-three matrix by
+cofactors and test 805 rows and the positive principal minors.
+
+For mark 10 put $X=-e\cdot p_7>0$, $Y=-u\cdot p_7$,
+$U=-e\cdot p_6$, $t=u\cdot p_6$. Given a tangent bound
+$\|p_6\|^2\le A+B n\cdot p_6$ with $A,B\ge0$ and $2X\ge Bs$,
+\[
+ X^2+BsX+2BwY+(t+2Y-Bw/2)^2\le A+B^2w^2/4.
+\]
+Use $\|2p_7-p_6\|^2\le\|p_6\|^2$ and
+$(X-U)(3X-U-Bs)\ge0$. The $Bw$ endpoint for $Y<0$ must be
+the upper one. For any previous $U_i=-e\cdot p_i$ with
+$u\cdot p_i\ge M X-N-DU_i$, a lower ray $(-x,y)$ uses
+$(x-yD)U_i+y(MX-N)$ and selects the endpoint according to
+$x-yD$. The earlier third-chart exterior estimate also requires
+care when $\ell\le R$, $s\le b$, $\ell<b$.
+With $w_0$ a positive lower bound on $w$ and $x\ge0,y'>0$,
+\[
+ (-xe-y'u)\cdot q_2\le
+ \max(0,-x\ell^2+y'(1+b-2\ell)/w_0).
+\]
+Indeed for $x/y'\ge(b-\ell)/(.12w_0)$ use $e\cdot q_2>.12$
+and $w u\cdot q_2\ge\ell-b$. Otherwise the same bounds suffice
+since $(b-\ell)(\ell^2-.12)_+\le .12(1-\ell)$ for
+$.333\le\ell\le b\le.76$, checked at spacing $.001$ with
+outward endpoints. These sign tests avoid treating a terminal
+ordinate as necessarily positive.
+
+\paragraph{A new minimum in receipt 141.}
+On tree 10643 rescale so the original first child is a unit
+vector $e'$ with arms of lengths six and five. The old root
+becomes $E=Ae'+Bw$ with $A\ge1$, $B\ge0$, $w\perp e'$ unit.
+For the first pole $r$ of either arm, maximality in the original
+tree gives $(A-1)e'\cdot r+B w\cdot r\le0$. Hence $B=0$
+would force $A=1$, impossible for distinct poles. The inner
+poles have unit norm bound and reverse support at most
+$G_7(-1)<1/2$. Centroid inclusion gives $A\le1.5$, $B\le3$.
+The exterior calculation proves
+\begin{equation}\label{mar:old}
+ B+3(A-1)/8\le .64.
+\end{equation}
+For $B\le.45$ this is immediate. Otherwise on $V=xe'+yw$
+with $x\le0\le y$ each first pole has projection at most
+$\rho^2 x$ for $\rho=\|r\|$. The entire inner support there
+is at most $\max_{0\le\rho\le1}\rho F_6(\|V\|,\rho x)$.
+Use $F_7(\|V\|,x)$ elsewhere and always include $Ax+By$.
+For $L=x+ky$, $0<kA<B$, integrate up to $x=1$ using
+$By\le1-Ax$ to obtain
+\[
+ 96 I_+\le\frac{8(1+k(1-A)/B)^4}{k(1-kA/B)} .
+\]
+The radius-50 negative grid contradicts this on 62 rectangles,
+bounding the numerator and denominator separately. One
+verification maximizes the quadratic from each tangent in
+$\rho$. The other rectangles pass \eqref{mar:old} by their
+upper corner.
+
+Let $H'=h_Q(-e')$ in the new scale. Re-establish $H'>.34$
+without carrying over the old mark. Otherwise $A\le1.02$.
+A disk of rescaled radius $R_i$ at $x=-s$ in the height-six
+iteration fits the exterior pole if
+$BR_i(1-.34s)\le1+s$. The first round permits $B$ up to
+more than $.898$, hence \eqref{mar:old} suffices. Its last
+test uses $a=.95,b=.225,k=.025$. For $B\ge b$ use
+$(1-ax)/b$ on $0\le x\le1$ and the upper axial coefficient
+$1.02$ on the negative side. Repeating the slope tests and
+initial integral with this coefficient gives $B<.225$.
+Subsequent rounds permit $B$ up to more than $.594$ and
+bound $H'$ by $.33273157544735<1/3$.
+
+By $G_4(-1)=1/4$ the new mark must be on the short arm at
+4 or 5 or on the long arm at 4, 5 or 6. On the short arm
+repeat position four if it is minimal. This puts it also at
+position five, with the old last pole its child. The weak
+comparison at the repeat adds no inequality to the solid.
+Apply the weighted tests of 136, retaining both sets of rows.
+The background of order at least three covers the old root on
+all the negative rays $V=xe'+Y$, $x\le0$, $Y\perp e'$, since
+\[
+ E\cdot V\le x+.64\|Y\|\le
+ 3x/8+3\sqrt3\,\|Y\|/8\le F_3(\|V\|,x).
+\]
+The last expression dominates the value obtained by two
+turns of $\pi/6$ towards $Y$. Extra inequalities can only
+decrease the positive integral.
+
+For the long arm pad the path to the new minimum with stationary
+steps in the reverse bound and keep the true height in all
+other directions. In the preliminary 123 and 27 regions the
+negative rays may have $x>0$ but satisfy $x/\|Y\|\le3/8$
+there. Include $x+.64\|Y\|$ by \eqref{mar:old} in the
+augmented computations \texttt{141.3} and \texttt{141.4}.
+In the remaining region use the 37 short and 28 upper long
+rows of 134, jobs \texttt{33-00}, \texttt{33-05} and
+\texttt{33-02}, with their arithmetic prerequisites.
+On the nine remaining long-side bands through $.418$ use
+\texttt{141.5} with background $\max((1+x)/2,.64+x)$ on
+negative unit rays. In these rows the common-parent estimate
+would be unjustified for the old root. The two signed margins
+have positive sum on each band. This covers all five new
+placements, irrespective of ties.
+
+\subsection{Shortening one half of a section}\label{mar:finish}
+
+For the remaining two-arm calculations write $p_i$ on the
+long path and $v_i$ on the other, with $p_k$ minimizing.
+Take the meridian of $e,p_m$, $m<k$, using the positive
+transverse axis $u$ towards $p_m$. Put
+$\gamma_i=\angle(e,p_i)$, $R=\|p_m\|$, $s=\cos\gamma_m$,
+$w=\sin\gamma_m$. For a unit ray $V$ on that side at
+$\phi=\angle(e,V)\ge\max(\pi/2,\gamma_m)$, the entire
+subtree of $p_m$ has bound
+\begin{equation}\label{mar:shorten}
+ R G_{k-m+1}(\cos(\phi-\gamma_m)).
+\end{equation}
+For a descendant after the minimum at angle $\gamma>\gamma_k$,
+its reverse and transverse projections are bounded by those
+of the point of norm $\|p_k\|$ at angle $\gamma_k$ in this
+plane. The first assertion uses minimality and the second
+uses norm decrease and $\gamma_k>\pi/2$. Otherwise use the
+descendant norm and $\gamma$. The resulting angle
+$\beta=\min(\gamma,\gamma_k)$, if below $\gamma_m$, requires
+at least the projection loss from $\gamma_m$ to $\phi$.
+If above, the turns to $p_k$ sum to at least
+$\beta-\gamma_m$. Append the angle $|\phi-\beta|$ to obtain
+\eqref{mar:shorten}. Earlier positions allow stationary
+padding. The same proof with the running maxima of
+$\gamma_m,\ldots,\gamma_k$ preserves the ordered product
+on this arc. In particular, on $(-x,y)$ use the shorter
+order only when $y\ge0$, $x\ge0$, $xw+ys\ge0$. Elsewhere
+allow the full length.
+
+For 140 on 7077 the paths have lengths eight and four,
+$k=5$. At pivots 2, 3 and 4 test respectively
+$[-.34,.75],[-.50,.75],[-.50,.975]$, changing pivot only
+after the preceding upper threshold. At positions 3 and 4
+the previous cosine above $.75$ excludes $s\le-.50$ by
+the last turn. Test both signs of $B_1$ when $v_1$ projects
+to $(P_1,-B_1)$, with $L=12x+ty$, $t=2,3,4$.
+The same ordinary ranges suffice as a first step for $k=6$
+in 145. For $x\ge0,y\le0$ the bound
+$xG_{k+1-m}(-s)-yG_{9-m}(-w)$ after division by $R$
+retains the true minimum in one coordinate only.
+
+\paragraph{The six-step mark on 6597.}
+In 143 there are nine and three steps. Take the same pivot
+order with intervals $[-.34,.33],[-.80,.75],[-.50,.80]$.
+The last-turn inequality with thresholds $.33,.75$ at the
+two changes and $G_3(-.80)<1/3$ justify the outer limits.
+Apply \eqref{mar:shorten} with $k=6$ but retain order
+$10-m$ for unrestricted principal support. For the short arm
+at $V=(-x,y)$, $E=\|V\|$, $B_1 y\ge0$, use
+$\max_{0\le z\le1} z F_3(E,-xz)$ with $z=\sqrt{P_1}$.
+For $x>0$ this is at most $E^2/(4x)$ by the stationary
+point at $\arccos(-xz/E)/3=\pi/4$. For $x/E\le1/\sqrt2$
+the maximum occurs at $z=1$. For $B_1\ge0$, $y<0$ use
+the 22 bands of $J$ and a mesh of width $.0025$ for $P_1$.
+
+At $m=3$ keep a fixed interval of $e\cdot p_2$ across the
+positive sectors as in 121. On the negative side write
+$p_6/R=(-X,Y,*)$, $r=\|p_6/R\|$. For $s\in[a,b]$,
+$R\le R_+$ one has $1/(3R_+)\le X\le G_4(-a)$,
+$X^2+Y^2\le r^2$ and $4r^2-3r^{4/3}\le-sX+wY$
+by inversion of $G_3$. The tangent of $4z-3z^{2/3}$
+at $h^3$ gives $(4-2/h)r^2\le-sX+wY+h^2$.
+On each common $Y$ interval let $\chi$ be the resulting
+upper bound on $X$. Then for any $\lambda\ge0$ use
+\[
+ \lambda\chi+
+ F_4(r\|V+\lambda e\|,(x-\lambda)X+yY)
+\]
+for the last four positions, and order three from the pivot
+through $p_5$. Propagate the reverse bound $\chi$ towards
+the axis by subadditivity. There are 13 outer regions on this
+chart, twelve for $B_1\ge0$ and one for $B_1\le0$.
+Both checks cover the complete subdivision, with 9627 outer
+nodes and respective minimum integral margins 5 and 6 in
+the integer scales.
+
+\paragraph{The two ancestors on 7077.}
+For 145, $k=6$, after the ordinary tests there are three
+possible regions. At the third pivot the region has
+$B_1>0$, $.13<s<.60$, $R>.645$. At the second pivot
+the two regions have $B_1\le0$, $.22<s\le.75$, $R>.58$
+and $B_1\ge0$, $.13<s\le.75$, $R>.53$, respectively.
+The first two use $L=48x+ty$ with $t=13,15$ and the single
+terminal line of Section~\ref{mar:extra}. In the second,
+$B_1$ may be replaced by zero in the lower-ray upper bound
+from $v_1$. The last region uses the following joint estimates.
+
+Let $p=p_6$, $\rho=\|p\|$, $p_2=Rd$. Take tangents
+$A+Bz$ and $C+Dz$ of $G_3,G_4$, respectively, with positive
+coefficients. For $\lambda,\omega\ge0$, $\mu>0$ put
+$K=B(V+\lambda e)-(\lambda+\omega)e$.
+For $q=p_6,p_7,p_8$, \eqref{mar:shift} gives
+\[
+ q\cdot V\le A\rho\|V+\lambda e\|+K\cdot p-\omega/3.
+\]
+Add $\mu(d\cdot p+C\rho/D-\rho^2/(RD))\ge0$ by the
+four preceding comparisons. Maximization over $\rho$ gives
+\[
+ \frac{RD}{4\mu}
+   (A\|V+\lambda e\|+\|K+\mu d\|+\mu C/D)^2-\omega/3 .
+\]
+The third-pivot version uses order three instead of four in
+the preceding comparisons. These bounds at an upper radius
+scale by at most the ratio of radii when the radius decreases.
+
+For the two projected exterior ancestors $(P_i,-B_i)$ take
+$J=\max(J_1,J_2)$ from Section~\ref{mar:extra} with $X=48$.
+This only deducts a guaranteed portion of the cut. If $J\le K_0$,
+then for $u_0>0$ set
+\[
+ k_0=1-K_0t/(32u_0^3),\qquad
+ L(u_0)=(tk_0,48k_0-3u_0/4).
+\]
+Require nonnegative coefficients. Then in downward coordinates
+$L(u_0)\cdot v_i\le t$ for $i=1,2$. Indeed, with
+$D_i=48B_i+tP_i$, if $D_i>t$ and $B_i>0$, then
+\[
+ D_i-t\le(K_0t D_i B_i^3/8)^{1/4}
+ \le K_0tD_i/(32u_0^3)+3u_0 B_i/4 .
+\]
+Otherwise use $P_i\le1$ and the signs.
+
+For a normalized ray $\|V\|\le1$ take
+$v_j\cdot V\le A'\|v_2\|+B'v_2\cdot V$ for $j=3,4$
+using the diameter ball or an order-three tangent. Take
+$\phi,\psi\ge0$, $\mu>0$, $0<\eta<1$,
+$Q'=B'V-\phi L(r)$. Add the loss constraint with multiplier
+$\phi$ and the comparison at $v_2$ with multiplier $\mu$.
+Complete two squares in proportions $\eta,1-\eta$ to obtain
+\[
+ v_j\cdot V\le \phi t+\frac{(A')^2}{4\mu\eta}
+     +\frac{\|Q'+\mu v_1\|^2}{4\mu(1-\eta)}.
+\]
+Use $\|v_1\|^2\le P_1$ and add $\mu\psi(t-L(r')\cdot v_1)$
+in the last numerator. For $(H_1,H_2)=2Q'+\mu e-\psi L(r')$
+the numerator is at most
+\[
+ \|Q'\|^2+\mu\left(\psi t+
+ \max\left(0,\sup_{\zeta\in I}
+            \frac{H_1+H_2\zeta}{1+\zeta^2}\right)\right),
+\]
+since $\zeta=B_1/P_1$ and $P_1\le1/(1+\zeta^2)$. The three
+$I$ are $[0,.22],[.22,.40],[.40,\infty)$ with $t=12,11,11$
+and $10,30,35$ loss bands. At infinity take limit zero.
+A cap is tested by the sign of a quadratic on that closed
+interval or half-line. Use the upper endpoint for constraints
+and the lower for the deduction in each loss band.
+
+On the upper arc the shortened ordered product ends at
+the reverse axis. On the lower arc the principal formula uses
+2480 cosine cells of width $.00025$ and upper radii $(1+s)/2$.
+Writing $c=1+s-2R$, the ratios on $s\le b$ can be multiplied
+by $1-c/(1+b)$ by the radius scaling above. On the first 37
+rays retain a common ratio to the reference caps of the cell
+beginning at $.50$. Its interpolation range includes ratios
+above one. On each rectangle in this ratio and the common
+terminal axial coordinate, the maximum of the affine supports
+lies below the bilinear interpolation of the four corner maxima.
+Use the tangent of the convex triangle cost at the mean pair,
+sum over the whole arc and only then minimize at endpoints.
+The 75 bands are checked in two orders. The smaller illustrative
+subregion of this proof is unnecessary for coverage.
+
+\paragraph{Both fifth positions on 7509.}
+For 146 the mark is on the seven-step arm, opposite five steps.
+Use $k=5$, $m=2,3$ with $s\in[-.34,.75],[-.50,.75]$,
+$L=48x+ty$, $t=9,10$, and
+$1/3\le H\le\min(27/64,R G_{6-m}(-s))$.
+At the third pivot the preceding pole $(a_2,b_2,*)$
+has $a_2\ge.75R/C$ where $C$ bounds
+$.75s+\sqrt{1-.75^2}\,w$ above, and
+$b_2\ge(R-sa_2)/w$. The minimum of the resulting concave
+positive-ray bound is taken at the interval endpoints.
+Use order $8-m$ on the long arm except where
+\eqref{mar:shorten} applies. On the lower arc use nonnegative
+axial shifts. For $v_5=(-a,b,*)$ condition on
+$-1\le a\le H$ and both signs of $b$, imposing the same
+affine line from the order-five path support on every ray.
+
+More explicitly, let $k_0$ denote the fraction of the
+fourth-quadrant allowance removed by one exterior pole,
+$k_0=tJ/(8\cdot48^3)$. For $B_1\ge0$ use $v_1$ and 64
+intervals for $k_0$. For $B_1\le0$ instead use
+$v_2=(P,-B,*)$, $B'=\max(B,0)$, $r=\|v_2\|$.
+Maximizing $v_1\cdot v_2$ over the first comparison ball with
+this sign gives $2r^2\le P+\sqrt{r^2-(B')^2}$.
+Use fourth powers of $0,8/20,11/20,14/20,17/20,1$ as knots.
+If $k_0\le v^4$, arithmetic-geometric means give
+\[
+ t(1-v/4)P+48(1-v)B'\le t .
+\]
+At $V=(-x,y)$ with $y<0$ and a tangent $A+D z$ to
+$G_{j-1}$, $j=4,5$, put
+$b=Dx+\mu t(1-v/4)>0$, $d=(-Dy-48\mu(1-v))_+$
+for $\mu\ge0$. The corresponding upper bound through $v_j$
+from $v_2$ is
+\[
+ \mu t+(A\|V\|+\sqrt{b^2+d^2})^2/(8b).
+\]
+Indeed $-bP+dB'\le-2br^2+r\sqrt{b^2+d^2}$ and one
+completes the square. Include $v_1$ separately by the
+diameter ball. The four outer partitions for the two pivots
+and signs have $139,249,1729,5575$ nodes in the order
+$3-,3+,2-,2+$. The long-fifth job reconstructs these partitions
+and checks the integral margins. For 147, the short fifth,
+apply Proposition~\ref{mar:short}.
+
+\subsection{Arithmetic and conclusion}\label{mar:end}
+
+\begin{proof}[Proof of Proposition~\ref{mar:main}]
+Form the ordered sets of triples in the indicated receipt
+ranges, beginning with the maximizing table. Each application
+above requires either an ordinary placement already established,
+a specified maximizing placement with its true mark, or one
+of the independently proved weaker hypotheses in the
+corresponding geometric test. The old-root applications use
+only bounds stated independently of the minimizing index
+when that index changes. The forbidden comparisons are justified
+before their use, with the ordering given above.
+The finite part of the proof is the conjunction of the jobs of
+\texttt{marked.py --full}. Its reconstruction and arithmetic
+conventions are detailed in \texttt{marked.md}.
+
+For precision, in a binary cover the two children must cover
+the parent up to and including the cutting plane. Empty boxes
+require a proved infeasibility. An accepted integral box has
+a strict positive lower margin over the upper cost. Continuous
+parameters used for an entire arc are fixed before summation.
+Supporting tangents, rotation parameters and choices of
+multipliers can be proposed by approximate arithmetic since
+each bound used in the implication is tested again on the
+closed region. Negative numbers use floor division towards
+$-\infty$ for lower bounds and the negated floor of the
+negative for upper bounds. Square roots are bounded by integer
+squaring. In the angle tables one can independently invert
+a proposed upper entry $h$ at scale $N$. Take the greatest
+integer $r$ with $r^j\le h N^{j-1}$, check the principal
+branch $r/N\ge\cos(\pi/j)$, and check $T_j(r/N)$ above the
+target cosine. This verifies the upper enclosure directly.
+The separate tests cover 1998 rational tangent rows and
+1800006 table entries at the two angle scales.
+
+For example, the additional ancestor check uses a feasible
+section point $(3/4,-B/100)$, $B>0$. A projected ancestor
+of norm $r$ and axial projection $\alpha$ has value on
+$(-a,-b)$, $b>0$, at most
+$(100b-(aB+75b)\alpha)/B$.
+Use $\alpha\ge2r^2-r$ at two steps, and at three steps
+$\alpha\ge4r^2-3r^{4/3}$ for $r\ge1/8$ or
+$\alpha\ge-1/8$ otherwise, including interior minima on
+each cell. The independent profile check covers 17472 distinct
+inputs. For a third-order upper bound $H'$ on $F_3(N,Z)$
+it suffices to check $8H'\ge N$ and
+$(4H'-Z)^3\ge27N^2H'$. For order four use
+$8H'-3N-Z\ge0$ and $(8H'-3N-Z)^2\ge8N(N+Z)$.
+The extra sign checks prevent taking a wrong algebraic branch.
+
+The public entry point separates the structural verification
+from numerical replay. It specifies 297 jobs including
+233 middle commands and the supplemental invocations behind
+aggregate records. The same arithmetic may be shared by
+different jobs. A count of agreement between such runs carries
+no geometric implication beyond the inequalities actually
+checked. The structural test compares the actual excluded
+arrays with the remaining set at each step, including the
+exceptional position-five assignments of the first 53
+receipts. The disjoint differences are $148,730,19$ in
+ranges $1$--$53$, $54$--$137$, $138$--$147$ respectively.
+Their sum is $897$, and the remaining set is precisely the
+displayed ten triples.
+\end{proof}
+
+\end{document}
