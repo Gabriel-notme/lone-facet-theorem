@@ -1,9 +1,16 @@
 # The Lone Facet Theorem
 
-**The minimum number of facets of a strictly monostable homogeneous convex polyhedron**  
+**We prove that a solid convex polyhedron of uniform density needs at least 14 faces to rest stably on exactly one face and tip over on every other face.**
+
+A. Reshetov constructed such a solid with 14 faces. Our computer-assisted proof rules out every possible shape with 13 faces. **This proves that 14 is the exact minimum.**
+
+Why does ruling out 13 also rule out every smaller number? Cutting off a sufficiently small corner in the right direction adds exactly one face and preserves the unique stable face. Any example with fewer than 13 faces could therefore be turned into one with 13. Starting from Reshetov’s example, the same construction gives **every face count from 14 onward**.
+
 Kexin Jiang · [Preprint, 23 pages](Lone_Facet_Theorem.pdf) · [LaTeX source](article/main.tex) · [Verification guide](reproduction/README.md)
 
-For a solid of uniform density, drop the perpendicular from the volume centroid to the plane of each maximal facet. We require exactly one foot in the relative interior of its facet and every other foot outside its closed facet. The paper gives a computer-assisted argument that the attainable facet counts are exactly the integers **14 and above**. The upper bound uses Reshetov's construction. The new part is the obstruction at thirteen facets.
+## What counts as stable?
+
+We count only maximal flat faces, called *facets*. Project the solid’s volume centroid perpendicularly onto the plane of each facet. Exactly one projection must lie in the relative interior of its facet. Every other projection must lie strictly outside the corresponding closed facet. This excludes projections on the boundary of a facet.
 
 ## How to read the proof
 
