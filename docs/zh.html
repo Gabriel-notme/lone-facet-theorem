@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>蒋可欣（Kexin Jiang）｜孤面定理与单稳态凸多面体</title>
+  <meta name="description" content="蒋可欣（Kexin Jiang）的数学预印本《孤面定理》研究三维均质实心严格单稳态凸多面体的最小面数，给出最小面数为 14 的计算机辅助证明。">
+  <link rel="canonical" href="https://gabriel-notme.github.io/lone-facet-theorem/zh.html">
+  <link rel="alternate" hreflang="en" href="https://gabriel-notme.github.io/lone-facet-theorem/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://gabriel-notme.github.io/lone-facet-theorem/zh.html">
+  <link rel="alternate" hreflang="x-default" href="https://gabriel-notme.github.io/lone-facet-theorem/">
+  <style>
+    :root {color-scheme:light;--ink:#162e41;--muted:#445d66;--accent:#006462;--line:#b3cfca}
+    * {box-sizing:border-box}
+    body {margin:0;background:#fdfcf8;color:var(--ink);font:1.0625rem/1.85 system-ui,"Microsoft YaHei",sans-serif}
+    main {width:min(47rem,90%);margin:clamp(1.2rem,5vw,3.4rem) auto 2.5rem;border-top:4px solid var(--accent)}
+    header,nav {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem 1.4rem}
+    header {font-size:.94rem;margin:1.1rem 0 1.25rem;color:var(--muted)}
+    h1,h2 {font-family:Georgia,"Songti SC","SimSun",serif;text-wrap:balance}
+    h1 {font-size:clamp(1.85rem,4.2vw,2.6rem);line-height:1.4;letter-spacing:.01em;margin:0}
+    h2 {font-size:1.32rem;line-height:1.45;margin:1.5rem 0 .5rem}
+    p {margin:.6rem 0 1rem}
+    .author {font-size:1.15rem;margin:.5rem 0 1.4rem}
+    .lead {font-size:1.13rem;padding-left:1rem;border-left:3px solid var(--accent)}
+    strong {color:var(--accent)}
+    a {color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+    a:hover,a:focus-visible {color:#91381b}
+    nav {border-top:1px solid var(--line);justify-content:flex-start;padding:1rem 0;font-size:1rem}
+    nav a:first-child {color:white;background:var(--accent);padding:.32rem 1rem;border-radius:.2rem;text-decoration:none}
+    nav a:first-child:hover,nav a:first-child:focus-visible {background:var(--ink)}
+    footer {color:var(--muted);font-size:.98rem;line-height:1.65}
+  </style>
+</head>
+<body>
+<main>
+  <header><span>凸几何与离散几何 · 2026 年预印本</span><a href="https://gabriel-notme.github.io/lone-facet-theorem/" lang="en" hreflang="en">English abstract</a></header>
+  <article>
+    <h1>孤面定理与严格单稳态凸多面体的最小面数</h1>
+    <p class="author">蒋可欣（<span lang="en">Kexin Jiang</span>）</p>
+    <p class="lead">把一个密度均匀的实心凸多面体放在水平桌面上。如果它只有一个面能稳定支撑自身，换成其余任何面着地都会倾倒，它最少需要多少个面？预印本《孤面定理》（<span lang="en">The Lone Facet Theorem</span>）给出的答案是<strong>14 个面</strong>。</p>
+    <h2>怎样判断一个面能否稳定着地？</h2>
+    <p>从实体的体积质心向每个面所在的平面作垂线。严格单稳态要求恰有一个垂足落在对应面的相对内部，其余垂足都严格落在各自的闭面之外。垂足恰好落在棱或顶点上的情况不符合这个定义。面数只计极大二维面，给一个平面多边形画上对角线不会增加面数。</p>
+    <h2>为什么关键在于排除 13 面？</h2>
+    <p>Reshetov 已构造出符合条件的十四面体。对任一符合条件的多面体，选好方向并截去足够小的一个顶角，可以让面数恰好增加一，同时保持严格单稳态。因此，只要有一个面数小于 13 的例子，就能逐步得到一个十三面体。</p>
+    <p>论文给出排除十三面情形的计算机辅助证明。结合已有构造和上述截角方法，可以得到完整的面数范围。对每个整数 <i>n</i> ≥ 4，恰有 <i>n</i> 个面的三维均质实心严格单稳态凸多面体存在，当且仅当 <i>n</i> ≥ 14。</p>
+    <nav aria-label="论文与复核材料">
+      <a href="https://gabriel-notme.github.io/lone-facet-theorem/Lone_Facet_Theorem.pdf">阅读英文论文（PDF，23 页）</a>
+      <a href="https://github.com/Gabriel-notme/lone-facet-theorem/blob/main/reproduction/README.md">计算复核说明</a>
+      <a href="https://github.com/Gabriel-notme/lone-facet-theorem/releases/tag/proof-data-v1">证明数据包</a>
+    </nav>
+    <footer lang="en">Kexin Jiang (2026). <cite>The Lone Facet Theorem: The minimum number of facets of a strictly monostable homogeneous convex polyhedron</cite>. Preprint, Zenodo. <a href="https://doi.org/10.5281/zenodo.25196536">DOI 10.5281/zenodo.25196536</a></footer>
+  </article>
+</main>
+</body>
+</html>

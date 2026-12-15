@@ -6,7 +6,7 @@ A. Reshetov constructed such a solid with 14 faces. Our computer-assisted proof 
 
 Why does ruling out 13 also rule out every smaller number? Cutting off a sufficiently small corner in the right direction adds exactly one face and preserves the unique stable face. Any example with fewer than 13 faces could therefore be turned into one with 13. Starting from Reshetov’s example, the same construction gives **every face count from 14 onward**.
 
-Kexin Jiang · [Paper and abstract](https://gabriel-notme.github.io/lone-facet-theorem/) · [Preprint, 23 pages](Lone_Facet_Theorem.pdf) · [DOI 10.5281/zenodo.25196536](https://doi.org/10.5281/zenodo.25196536) · [LaTeX source](article/main.tex) · [Verification guide](reproduction/README.md)
+Kexin Jiang（蒋可欣） · [中文介绍](https://gabriel-notme.github.io/lone-facet-theorem/zh.html) · [Paper and abstract](https://gabriel-notme.github.io/lone-facet-theorem/) · [Preprint, 23 pages](Lone_Facet_Theorem.pdf) · [DOI 10.5281/zenodo.25196536](https://doi.org/10.5281/zenodo.25196536) · [LaTeX source](article/main.tex) · [Verification guide](reproduction/README.md)
 
 ## Proof data
 
