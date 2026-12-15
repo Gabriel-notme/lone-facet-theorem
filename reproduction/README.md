@@ -37,7 +37,25 @@ The output of `upper.py --json` uses integers and strings of the form `numerator
 
 ## External inputs
 
-The [Zenodo record](https://zenodo.org/records/25196536) for [DOI 10.5281/zenodo.25196536](https://doi.org/10.5281/zenodo.25196536) contains the preprint and both required archives. The links in the table download the original ZIP files. Save each with the indicated filename in the parent of this directory, beside `Lone_Facet_Theorem.pdf`, or pass their paths to `prepare.py`. Leave both ZIPs intact. The executable toolchain is installed separately.
+Both archives are required for `--check` and `--full`. Choose either GitHub or Zenodo. Both supply the same 7,749,764,014 bytes. Allow extra space for extraction and the compiler as described [below](#reference-environment). Keep both ZIPs intact for `prepare.py`.
+
+### Download from GitHub
+
+Start in `reproduction`, the directory containing this README. The [downloader](fetch_data.py) uses only the Python 3.12 standard library.
+
+~~~powershell
+py -3.12 -B -S -X utf8 .\fetch_data.py
+~~~
+
+This downloads the [release assets](https://github.com/Gabriel-notme/lone-facet-theorem/releases/tag/proof-data-v1) to the repository root beside `Lone_Facet_Theorem.pdf`. The main archive is split into consecutive byte ranges named `proof-data.zip.001` through `proof-data.zip.014`. The helper joins them in numeric order and checks each part and both complete archives against [data.json](data.json). The supplement is a single `proof-extra.zip`.
+
+- **Interrupted transfer.** Rerun the same command. The script rechecks completed parts in `*.zip.partial` and fetches any incomplete or damaged part again. Use one downloader at a time per directory. If an existing final ZIP fails verification, inspect it and move it aside before retrying.
+- **Offline assembly.** If you already downloaded the 14 parts and the supplement into `E:\parts`, run `py -3.12 -B -S -X utf8 .\fetch_data.py --from-dir E:\parts`. This reads the local assets and needs space for the assembled ZIPs.
+- **Different destination.** Add `--output E:\data` to write the ZIPs there. Pass both paths to `prepare.py` using `--archive` and `--extra` as shown below.
+
+### Download whole ZIPs from Zenodo
+
+The [Zenodo record](https://zenodo.org/records/25196536) has DOI [10.5281/zenodo.25196536](https://doi.org/10.5281/zenodo.25196536). Use the two direct links below and save both files with the indicated names in the parent of this directory. To check the ZIPs offline, run `py -3.12 -B -S -X utf8 .\fetch_data.py --verify-only`.
 
 | Archive | Files | Compressed bytes | Expanded bytes |
 |---|---:|---:|---:|

@@ -10,9 +10,19 @@ Kexin Jiang · [Preprint, 23 pages](Lone_Facet_Theorem.pdf) · [DOI 10.5281/zeno
 
 ## Proof data
 
-Download **both** archives from [Zenodo](https://zenodo.org/records/25196536). Keep them beside this README with the filenames shown.
+**[Verification data on GitHub](https://github.com/Gabriel-notme/lone-facet-theorem/releases/tag/proof-data-v1)** · [Zenodo archive](https://zenodo.org/records/25196536)
 
-| Direct download | Contents | Files | Size |
+Cloning this repository gives you the paper and verification programs. To fetch **both** data archives from GitHub, run the following command at the repository root with Python 3.12.
+
+~~~powershell
+py -3.12 -B -S -X utf8 .\reproduction\fetch_data.py
+~~~
+
+The [download script](reproduction/fetch_data.py) retrieves the supplement, joins the 14 parts of the main archive and [checks SHA-256](reproduction/data.json) for each part and both complete ZIPs. Run the same command again to resume after an interruption.
+
+For manual download, the links below give the same two archives as whole ZIP files from Zenodo. Save both beside this README.
+
+| Direct download from Zenodo | Contents | Files | Size |
 |---|---|---:|---:|
 | [proof-data.zip](https://zenodo.org/api/records/25196536/files/proof-data.zip/content) | Main evidence archive | 15,604 | 7.35 GB |
 | [proof-extra.zip](https://zenodo.org/api/records/25196536/files/proof-extra.zip/content) | Additional inputs and log | 403 | 400 MB |

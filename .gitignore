@@ -1,5 +1,7 @@
 # Keep the large proof archives and private scratch trees outside Git.
 *.zip
+proof-*.zip.partial
+proof-data.zip.[0-9][0-9][0-9]
 *.tar.gz
 /tmp/
 /scratch/

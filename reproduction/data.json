@@ -1,0 +1,89 @@
+{
+  "proof-extra.zip": {
+    "size": 400034279,
+    "sha256": "c32756c2b4fcdf32acc7bab5f343713d796bd46062cd7fa091e8e35040eef868",
+    "assets": [
+      {
+        "name": "proof-extra.zip",
+        "size": 400034279,
+        "sha256": "c32756c2b4fcdf32acc7bab5f343713d796bd46062cd7fa091e8e35040eef868"
+      }
+    ]
+  },
+  "proof-data.zip": {
+    "size": 7349729735,
+    "sha256": "1896f8d1297a7f9015bc83645c7ec4a53804e984c1e7ac671449244955dd063d",
+    "assets": [
+      {
+        "name": "proof-data.zip.001",
+        "size": 536870912,
+        "sha256": "3ba2fe20d52dc7c3be3b8fd399b189017e90f3ad8a7c116fb6718dfde525f559"
+      },
+      {
+        "name": "proof-data.zip.002",
+        "size": 536870912,
+        "sha256": "9c516870103a9f6a7dab0becd23cb7f092d70ecafd19ff8cc9b16a1ff4917dea"
+      },
+      {
+        "name": "proof-data.zip.003",
+        "size": 536870912,
+        "sha256": "3c336a76dc2c59151dff544db6719a9c6d5afb863281f7170fa3dc7b8fa98d1a"
+      },
+      {
+        "name": "proof-data.zip.004",
+        "size": 536870912,
+        "sha256": "73ae44f458f990ad64a79e4a4d46aa5437e114be538aab5ee8c07091952be454"
+      },
+      {
+        "name": "proof-data.zip.005",
+        "size": 536870912,
+        "sha256": "89b267c3942872df9f1940a7aa345d77b0f22d2760e55a4af193fbd7f67f517d"
+      },
+      {
+        "name": "proof-data.zip.006",
+        "size": 536870912,
+        "sha256": "cec5fb65e14364d3e3756d52b75a6c84099c06ed423e9c61f4b43666b1ec7fd0"
+      },
+      {
+        "name": "proof-data.zip.007",
+        "size": 536870912,
+        "sha256": "533d800107271312b50a4030a56515184d9f0624bb746771e7f1c5b08f02f68c"
+      },
+      {
+        "name": "proof-data.zip.008",
+        "size": 536870912,
+        "sha256": "99ce3cbf534e7f60d826d473e88ab867e6773f6288ffacfee43697c0ed2d2ed9"
+      },
+      {
+        "name": "proof-data.zip.009",
+        "size": 536870912,
+        "sha256": "781d48ba05ae1a83ac341d5bc3b8ba9856ead102d3f2b4b3890ef09ba73a35e9"
+      },
+      {
+        "name": "proof-data.zip.010",
+        "size": 536870912,
+        "sha256": "80ef7f9b0fa68b5885bf62d5c532b2588e22b807a3483ca5ede21cd7f5e50b5f"
+      },
+      {
+        "name": "proof-data.zip.011",
+        "size": 536870912,
+        "sha256": "0aa9010da07c44c42c6dbfcab2359dbed314bee17a412a416171156f17057a2b"
+      },
+      {
+        "name": "proof-data.zip.012",
+        "size": 536870912,
+        "sha256": "28538f34afc3b5f4ae0d399823a1033fc6d6d39220de9b11a290b3d21bf9855c"
+      },
+      {
+        "name": "proof-data.zip.013",
+        "size": 536870912,
+        "sha256": "3b862e35180ae754c1dc87bd3b12ed067381b91f1d6d2dc7a3bdde434a2e63d9"
+      },
+      {
+        "name": "proof-data.zip.014",
+        "size": 370407879,
+        "sha256": "fcd8a60a915ace5ccf52078055226501dcca05b5380b23919d3f8832320ee6a0"
+      }
+    ]
+  }
+}
