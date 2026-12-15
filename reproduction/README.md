@@ -37,12 +37,12 @@ The output of `upper.py --json` uses integers and strings of the form `numerator
 
 ## External inputs
 
-Keep the two data archives under the following names in the parent of this directory, or pass their paths to `prepare.py`. Both are required, even when starting from the ancillary files of the preprint. The executable toolchain is separate. If using a source-only copy, request the two archives from the author by the names and digests below.
+The [Zenodo record](https://zenodo.org/records/25196536) for [DOI 10.5281/zenodo.25196536](https://doi.org/10.5281/zenodo.25196536) contains the preprint and both required archives. The links in the table download the original ZIP files. Save each with the indicated filename in the parent of this directory, beside `Lone_Facet_Theorem.pdf`, or pass their paths to `prepare.py`. Leave both ZIPs intact. The executable toolchain is installed separately.
 
 | Archive | Files | Compressed bytes | Expanded bytes |
 |---|---:|---:|---:|
-| `proof-data.zip` | 15,604 | 7,349,729,735 | 14,208,328,901 |
-| `proof-extra.zip` | 403 | 400,034,279 | 970,928,184 |
+| [proof-data.zip](https://zenodo.org/api/records/25196536/files/proof-data.zip/content) | 15,604 | 7,349,729,735 | 14,208,328,901 |
+| [proof-extra.zip](https://zenodo.org/api/records/25196536/files/proof-extra.zip/content) | 403 | 400,034,279 | 970,928,184 |
 
 SHA-256 of the archives, in that order
 

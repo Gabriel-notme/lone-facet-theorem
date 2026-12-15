@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite the accompanying preprint if you use these results or verification programs."
 type: software
+repository-code: "https://github.com/Gabriel-notme/lone-facet-theorem"
 title: "The Lone Facet Theorem: verification programs and mathematical documentation"
 authors:
   - family-names: Jiang
@@ -12,4 +13,6 @@ preferred-citation:
     - family-names: Jiang
       given-names: Kexin
   year: 2026
+  doi: "10.5281/zenodo.25196536"
+  url: "https://zenodo.org/records/25196536"
   notes: "Preprint with computational supplement"

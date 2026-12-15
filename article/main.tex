@@ -77,6 +77,20 @@
 \fancyhead[L]{\small\itshape\color{ink}\pdfrunning}
 \fancyhead[R]{\small\color{ink}\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
+% The link identifies the archived preprint (Zenodo, version 1).
+\newcommand{\PreprintDOI}{10.5281/zenodo.25196536}
+\newcommand{\DOIFooter}{%
+  \normalfont\footnotesize
+  \href{https://doi.org/\PreprintDOI}{https://doi.org/\PreprintDOI}}
+\fancyfoot[L]{\DOIFooter}
+% Add a zero-width link before the original title-page footer.
+\makeatletter
+\newcommand{\ps@titlewithdoi}{%
+  \ps@plain
+  \let\OriginalTitleFooter\@oddfoot
+  \def\@oddfoot{\rlap{\DOIFooter}\OriginalTitleFooter}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
 \title{\bfseries\color{ink}\Mtitle\\[6pt]
   \large\mdseries The minimum number of facets of a strictly monostable\\
   homogeneous convex polyhedron}
@@ -84,6 +98,7 @@
 \date{}
 \begin{document}
 \maketitle
+\thispagestyle{titlewithdoi}
 \input{intro}
 \input{setup}
 \input{four}

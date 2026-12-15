@@ -6,7 +6,18 @@ A. Reshetov constructed such a solid with 14 faces. Our computer-assisted proof 
 
 Why does ruling out 13 also rule out every smaller number? Cutting off a sufficiently small corner in the right direction adds exactly one face and preserves the unique stable face. Any example with fewer than 13 faces could therefore be turned into one with 13. Starting from Reshetov’s example, the same construction gives **every face count from 14 onward**.
 
-Kexin Jiang · [Preprint, 23 pages](Lone_Facet_Theorem.pdf) · [LaTeX source](article/main.tex) · [Verification guide](reproduction/README.md)
+Kexin Jiang · [Preprint, 23 pages](Lone_Facet_Theorem.pdf) · [DOI 10.5281/zenodo.25196536](https://doi.org/10.5281/zenodo.25196536) · [LaTeX source](article/main.tex) · [Verification guide](reproduction/README.md)
+
+## Proof data
+
+Download **both** archives from [Zenodo](https://zenodo.org/records/25196536). Keep them beside this README with the filenames shown.
+
+| Direct download | Contents | Files | Size |
+|---|---|---:|---:|
+| [proof-data.zip](https://zenodo.org/api/records/25196536/files/proof-data.zip/content) | Main evidence archive | 15,604 | 7.35 GB |
+| [proof-extra.zip](https://zenodo.org/api/records/25196536/files/proof-extra.zip/content) | Additional inputs and log | 403 | 400 MB |
+
+The [verification guide](reproduction/README.md#external-inputs) gives SHA-256 digests, extraction instructions and commands for all four computational drivers.
 
 ## What counts as stable?
 
@@ -33,7 +44,10 @@ The first command reconstructs the example and checks the small rational inequal
 
 ## Full verification
 
-Obtain **both** `proof-data.zip` and `proof-extra.zip` from the accompanying data record or the author. These files are external to this repository. Put them beside this README, keeping both names unchanged. Follow the [extraction, integrity and replay instructions](reproduction/README.md). The reference environment for the long computation is 64-bit Windows with CPython 3.12. The verification guide specifies all four drivers, their dependencies and the two archive digests. The modes `--check` and `--full` have different scopes. Only the latter schedules all the numerical calculations.
+With [both archives](#proof-data) in place, follow the [setup instructions](reproduction/README.md#reference-environment) for 64-bit Windows and CPython 3.12. The [replay commands](reproduction/README.md#recompute) serve different purposes.
+
+- `--check` verifies file integrity, coverage, recorded evidence and selected calculations.
+- `--full` repeats these checks and runs all four numerical schedules. Allow several days.
 
 The manuscript is a preprint. The verification notes and calculations form part of the proof. This is not a formalization in a proof assistant.
 
